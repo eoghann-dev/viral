@@ -5,11 +5,16 @@ export interface NewsroomView {
   readonly hud: HudSummary;
   readonly onInterview: (npcId: string) => void;
   readonly onDesk: () => void;
+  /**
+   * Puts the 3D room into `host` (T-015). It may finish later; if the room
+   * cannot be shown (no WebGL), it calls `fallback` to show the list instead.
+   */
+  readonly mountRoom?: (host: HTMLElement, fallback: () => void) => void;
 }
 
 /**
- * Newsroom: the hub of the round (fig08). A placeholder list of sources and the
- * records desk until the 3D newsroom is built (T-015).
+ * Newsroom: the hub of the round (fig08). The 3D room (T-015) when the browser
+ * can draw it; otherwise a list of the sources and the records desk.
  */
 export function renderNewsroom(view: NewsroomView): HTMLElement {
   const screen = document.createElement('section');
@@ -28,6 +33,29 @@ export function renderNewsroom(view: NewsroomView): HTMLElement {
   tip.className = 'tip';
   tip.textContent = view.scenario.tip;
 
+  screen.append(label, title, tip);
+  if (!view.mountRoom) {
+    screen.append(...renderNewsroomList(view));
+    return screen;
+  }
+  screen.classList.add('newsroom-3d');
+  const host = document.createElement('div');
+  host.className = 'room-host';
+  const hint = document.createElement('p');
+  hint.className = 'muted room-hint';
+  hint.textContent = 'Click a source to interview them, or the records desk to request documents.';
+  screen.append(host, hint);
+  view.mountRoom(host, () => {
+    screen.classList.remove('newsroom-3d');
+    host.remove();
+    hint.remove();
+    screen.append(...renderNewsroomList(view));
+  });
+  return screen;
+}
+
+/** The list form of the newsroom: source cards and the records desk. */
+function renderNewsroomList(view: NewsroomView): HTMLElement[] {
   const sourcesHeading = document.createElement('h2');
   sourcesHeading.textContent = 'Sources';
   const sources = document.createElement('ul');
@@ -62,8 +90,7 @@ export function renderNewsroom(view: NewsroomView): HTMLElement {
   deskButton.addEventListener('click', view.onDesk);
   desk.append(deskText, deskButton);
 
-  screen.append(label, title, tip, sourcesHeading, sources, deskHeading, desk);
-  return screen;
+  return [sourcesHeading, sources, deskHeading, desk];
 }
 
 /** Plain-language NPC progress, shared by the newsroom and the HUD. */

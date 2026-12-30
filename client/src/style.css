@@ -725,3 +725,123 @@ button:disabled {
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* 3D newsroom (T-015) */
+
+.round-main:has(> .newsroom-3d) {
+  padding: 1.25rem 1.5rem;
+}
+
+.newsroom-3d {
+  max-width: 64rem;
+}
+
+.newsroom-3d h1 {
+  margin-bottom: 0.5rem;
+}
+
+.newsroom-3d .tip {
+  margin-bottom: 1rem;
+}
+
+.room-host {
+  position: relative;
+  height: min(62vh, 36rem);
+  min-height: 20rem;
+  border: 1px solid #c4b8a6;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e8e0d0;
+}
+
+.room,
+.room canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.room {
+  position: relative;
+}
+
+.room canvas {
+  display: block;
+}
+
+.room-loading {
+  margin: 0;
+  padding: 1rem;
+}
+
+.room-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+.room-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.room-label {
+  position: absolute;
+  display: grid;
+  max-width: 11rem;
+  padding: 0.25rem 0.55rem;
+  transform: translate(-50%, -100%);
+  border: 1px solid #1d1d1f;
+  border-radius: 4px;
+  background: #fffdf8;
+  color: #1d1d1f;
+  text-align: center;
+  line-height: 1.2;
+  pointer-events: auto;
+}
+
+.room-label.hover,
+.room-label:focus-visible {
+  border-color: #f0a04b;
+  box-shadow: 0 0 0 2px #f0a04b;
+}
+
+.room-label-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.room-label-detail {
+  font-size: 0.7rem;
+  color: #6b6256;
+}
+
+.room-fps {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  margin: 0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: #1d1d1f;
+  color: #fffdf8;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.setting {
+  margin: 0.5rem 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.setting legend {
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.setting-option {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}

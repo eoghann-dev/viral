@@ -22,12 +22,17 @@ import { renderBrief } from './screens/brief';
 import { renderDocuments, renderDocumentViewer } from './screens/documents';
 import { renderInterview } from './screens/interview';
 import { renderMenu } from './screens/menu';
-import { renderNewsroom } from './screens/newsroom';
+import { progressText, renderNewsroom } from './screens/newsroom';
 import { renderPublish } from './screens/publish';
 import { renderResults } from './screens/results';
 import { updateClocks } from './ui/clock';
 import { renderRoundLayout, type HudActions, type HudPlace } from './ui/hud';
+import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from './ui/graphics';
 import { openPauseDialog } from './ui/pause';
+import type { NewsroomScene } from './scene/newsroomScene';
+
+/** Loads the Three.js room on first use, so the menu and brief load without it. */
+const loadSceneModule = () => import('./scene/newsroomScene');
 
 /**
  * Screen flow (research/figures/fig08_screen_flow_diagram.md): Main Menu →
@@ -54,6 +59,13 @@ export class Game {
 
   /** The scenario being played, chosen on the Main Menu. */
   private scenario: Scenario;
+  private graphics: GraphicsQuality = loadGraphics();
+  /** The 3D room, kept between visits to the newsroom; rebuilt for a new scenario or setting. */
+  private room: NewsroomScene | undefined;
+  /** Set once the 3D room has failed to start: the newsroom then stays a list. */
+  private roomUnavailable = !webglAvailable();
+  /** Whether the newsroom is the screen shown now (to redraw it when the setting changes). */
+  private onNewsroom = false;
 
   constructor(
     private readonly root: HTMLElement,
@@ -89,7 +101,8 @@ export class Game {
         appTitle: this.appTitle,
         onSelect: (id) => this.selectScenario(id),
         onStart: () => this.showBrief(),
-        onSettings: () => openPauseDialog({ onClose: () => undefined }),
+        onSettings: () =>
+          openPauseDialog({ graphics: this.graphicsSetting(), onClose: () => undefined }),
       }),
     );
   }
@@ -100,6 +113,7 @@ export class Game {
     if (!next || next === this.scenario) return;
     this.scenario = next;
     this.setTitle();
+    this.disposeRoom();
     this.restart(() => undefined);
   }
 
@@ -127,8 +141,72 @@ export class Game {
         hud: hudSummary(this.scenario, this.round),
         onInterview: (npcId) => this.showInterview(npcId),
         onDesk: () => this.showDesk(),
+        ...(this.roomUnavailable
+          ? {}
+          : {
+              mountRoom: (host: HTMLElement, fallback: () => void) =>
+                this.mountRoom(host, fallback),
+            }),
       }),
     );
+    this.onNewsroom = true;
+  }
+
+  /** Shows the 3D room in `host`, creating it on first use; falls back to the list if it fails. */
+  private mountRoom(host: HTMLElement, fallback: () => void): void {
+    const npcs = hudSummary(this.scenario, this.round).npcs.map((npc) => ({
+      id: npc.npcId,
+      name: npc.name,
+      detail: `${npc.reliability} · ${progressText(npc)}`,
+    }));
+    const attach = (room: NewsroomScene) => {
+      room.updateNpcs(npcs);
+      host.replaceChildren(room.element);
+    };
+    if (this.room) {
+      attach(this.room);
+      return;
+    }
+    const loading = document.createElement('p');
+    loading.className = 'muted room-loading';
+    loading.textContent = 'Loading the newsroom…';
+    host.replaceChildren(loading);
+    const scenario = this.scenario;
+    const quality = this.graphics;
+    loadSceneModule()
+      .then(({ NewsroomScene }) => {
+        if (this.scenario !== scenario || this.graphics !== quality) return;
+        this.room ??= new NewsroomScene({
+          quality,
+          npcs,
+          onNpc: (npcId) => this.showInterview(npcId),
+          onDesk: () => this.showDesk(),
+          measureFps: new URLSearchParams(window.location.search).has('fps'),
+        });
+        if (host.isConnected) attach(this.room);
+      })
+      .catch((error: unknown) => {
+        console.warn('The 3D newsroom could not start; showing the list instead.', error);
+        this.roomUnavailable = true;
+        if (host.isConnected) fallback();
+      });
+  }
+
+  private disposeRoom(): void {
+    this.room?.dispose();
+    this.room = undefined;
+  }
+
+  private graphicsSetting() {
+    return {
+      quality: this.graphics,
+      onChange: (quality: GraphicsQuality) => {
+        this.graphics = quality;
+        saveGraphics(quality);
+        this.disposeRoom();
+        if (this.onNewsroom) this.showNewsroom();
+      },
+    };
   }
 
   private showInterview(npcId: string | undefined = this.npcId): void {
@@ -319,6 +397,7 @@ export class Game {
 
   private show(screen: HTMLElement, refresh?: () => void): void {
     this.refresh = refresh;
+    this.onNewsroom = false;
     this.root.replaceChildren(screen);
     updateClocks(this.root, this.round.timeRemaining, this.paused);
   }
@@ -345,6 +424,7 @@ export class Game {
     this.stopClock();
     updateClocks(this.root, this.round.timeRemaining, true);
     openPauseDialog({
+      graphics: this.graphicsSetting(),
       round: {
         timeRemaining: this.round.timeRemaining,
         onRestart: () => {
