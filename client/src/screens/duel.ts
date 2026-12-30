@@ -109,7 +109,51 @@ export interface DuelRevealView {
   readonly opponent: RevealedPage;
   /** Points as [you, opponent]. */
   readonly decisive?: Decision;
+  readonly rematch: RematchState;
+  readonly onRematch: () => void;
   readonly onLobby: () => void;
+}
+
+/**
+ * The rematch offer after the reveal: open; asked by you (waiting); asked by
+ * the opponent (accept); or gone (the opponent left).
+ */
+export type RematchState = 'open' | 'asked' | 'invited' | 'gone';
+
+/** The Rematch control: a different story, started once both reporters press it. */
+export function renderRematch(
+  state: RematchState,
+  opponent: string,
+  onRematch: () => void,
+): HTMLElement {
+  const box = el('div', 'duel-rematch');
+  const note = el(
+    'p',
+    'duel-rematch-note',
+    state === 'open'
+      ? `Rematch: a different story, starting as soon as ${opponent} agrees.`
+      : state === 'asked'
+        ? `Waiting for ${opponent} to accept the rematch…`
+        : state === 'invited'
+          ? `${opponent} wants a rematch on a different story.`
+          : `${opponent} left, so there is no rematch.`,
+  );
+  note.setAttribute('role', 'status');
+  const button = el('button', 'primary', state === 'invited' ? 'Accept rematch' : 'Rematch');
+  button.type = 'button';
+  button.disabled = state === 'asked' || state === 'gone';
+  button.addEventListener('click', onRematch);
+  box.append(button, note);
+  return box;
+}
+
+export function updateRematch(
+  root: ParentNode,
+  state: RematchState,
+  opponent: string,
+  onRematch: () => void,
+): void {
+  root.querySelector('.duel-rematch')?.replaceWith(renderRematch(state, opponent, onRematch));
 }
 
 const SECONDARY_NAME: Record<SecondaryDecision, string> = {
@@ -210,11 +254,11 @@ export function renderDuelReveal(view: DuelRevealView): HTMLElement {
   }
   truth.append(truthTitle, table);
 
-  const back = el('button', 'primary', 'Back to the lobby');
+  const back = el('button', 'secondary', 'Back to the lobby');
   back.type = 'button';
   back.addEventListener('click', view.onLobby);
   const actions = el('div', 'duel-reveal-actions');
-  actions.append(back);
+  actions.append(renderRematch(view.rematch, opponent.name, view.onRematch), back);
   screen.append(head, pages, truth, actions);
   return screen;
 }

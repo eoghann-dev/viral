@@ -53,7 +53,9 @@ export type ClientMessage =
   | { readonly type: 'start'; readonly scenarioId: string }
   | DuelAction
   /** File this player's front page (T-020); it cannot be changed afterwards. */
-  | { readonly type: 'publish'; readonly page: FrontPage };
+  | { readonly type: 'publish'; readonly page: FrontPage }
+  /** After the reveal: ask for a rematch; it starts once both have asked. */
+  | { readonly type: 'rematch' };
 
 /** One reporter's side of the reveal (T-020). */
 export interface RevealedPage {
@@ -105,7 +107,8 @@ export type ErrorReason =
   | 'NOT_HOST'
   | 'NEED_OPPONENT'
   | 'ALREADY_STARTED'
-  | 'UNKNOWN_SCENARIO';
+  | 'UNKNOWN_SCENARIO'
+  | 'NO_REMATCH';
 
 export type ServerMessage =
   /** You are in a room: its code, your role, and everyone in it (you included). */
@@ -149,6 +152,8 @@ export type ServerMessage =
       /** For a refused front page (reason BAD_PAGE): what is wrong with it. */
       readonly issues?: readonly FrontPageIssue[];
     }
+  /** The opponent asked for a rematch after the reveal. */
+  | { readonly type: 'rematch-requested'; readonly by: string }
   /** This player's front page was filed; the scores come with the reveal. */
   | { readonly type: 'filed' }
   /** The opponent filed their front page. */
@@ -201,4 +206,5 @@ export const ERROR_TEXT: Readonly<Record<ErrorReason, string>> = {
   NEED_OPPONENT: 'Wait for an opponent to join before starting.',
   ALREADY_STARTED: 'The duel has already started.',
   UNKNOWN_SCENARIO: 'That scenario is not available on the server.',
+  NO_REMATCH: 'There is no finished duel to rematch.',
 };
