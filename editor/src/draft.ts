@@ -10,7 +10,13 @@
  * - Optional booleans keep "not set" apart from `false`, so a round trip gives
  *   back an equal `Scenario`.
  */
-import { validateScenario, type Scenario, type ScenarioIssue, type Stance } from '@viral/engine';
+import {
+  validateScenario,
+  type Scenario,
+  type ScenarioIssue,
+  type ScenarioResult,
+  type Stance,
+} from '@viral/engine';
 
 export interface DraftChoice {
   readonly key: string;
@@ -361,6 +367,11 @@ export function draftToJson(draft: ScenarioDraft): Record<string, unknown> {
       claimIds: option.claimKeys.map(claimId),
     })),
   });
+}
+
+/** The draft as the ScenarioLoader reads it: the loaded `Scenario`, or the issues. */
+export function loadDraft(draft: ScenarioDraft): ScenarioResult {
+  return validateScenario(draftToJson(draft));
 }
 
 /** The loader's issues for the draft as it would be exported (empty when it can be exported). */

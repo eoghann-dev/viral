@@ -22,7 +22,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-009 | Newsroom HUD, Main Menu, and Pause/Settings                | Done   | T-004, T-005      | 2026-12-30 |
 | T-010 | Secondary scores and per-claim debrief                     | Done   | T-007             | 2026-12-30 |
 | T-011 | Editor: author a scenario and export JSON                  | Done   | T-006             | 2026-12-30 |
-| T-012 | Editor: live claim-state preview                           | Todo   | T-011             |      |
+| T-012 | Editor: live claim-state preview                           | Done   | T-011             | 2026-12-30 |
 | T-013 | Second scenario built in the editor and playable           | Todo   | T-010, T-012      |      |
 | T-014 | Deploy the client to free static hosting                   | Todo   | T-009             |      |
 | T-015 | Top-down placeholder newsroom in Three.js                  | Todo   | T-009             |      |
@@ -224,11 +224,12 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-011
 **Read first:** docs/specs/architecture.md (Scenario editor, VerificationEngine)
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. The author ticks player actions (questions asked, documents requested, cross-references, sides chosen), which the preview replays through the engine's RoundController, so budget, slot, and deadline refusals show too. The preview needs a scenario the loader accepts. Rules in decisions.md.
 
 **Acceptance criteria**
-- [ ] The author ticks which evidence a hypothetical player has gathered; each claim's computed state is shown with the F13 colours.
-- [ ] The preview calls the shared `VerificationEngine`; the editor has no verification logic of its own.
-- [ ] The preview updates when the scenario data changes, without reloading the page.
+- [x] The author ticks which evidence a hypothetical player has gathered; each claim's computed state is shown with the F13 colours.
+- [x] The preview calls the shared `VerificationEngine`; the editor has no verification logic of its own.
+- [x] The preview updates when the scenario data changes, without reloading the page.
 
 ---
 
