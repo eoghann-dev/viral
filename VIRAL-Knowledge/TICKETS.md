@@ -24,7 +24,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-011 | Editor: author a scenario and export JSON          | Done        | T-006        | 2026-12-30 |
 | T-012 | Editor: live claim-state preview                   | Done        | T-011        | 2026-12-30 |
 | T-013 | Second scenario built in the editor and playable   | Done        | T-010, T-012 | 2026-12-30 |
-| T-014 | Deploy the client to free static hosting           | In Progress | T-009        |            |
+| T-014 | Deploy the client to free static hosting           | Done        | T-009        | 2026-12-30 |
 | T-015 | Top-down placeholder newsroom in Three.js          | In Progress | T-009        |            |
 | T-016 | Offline single-player (PWA)                        | Done        | T-014        | 2026-12-30 |
 | T-017 | 1v1: host and join a room by code                  | Todo        | T-013, OQ-14 |            |
@@ -257,12 +257,12 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 **Blocked by:** T-009
 **Read first:** PROJECT.md (Tech Stack, Constraints); docs/specs/architecture.md (Risks: hosting)
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Before merging, the production build was served locally under `/viral/` (`npm run preview:site`) and the tutorial played through in Chrome and Firefox 161 with no console errors. The ticket stays In Progress until the live URL is checked: GitHub Pages must be set to deploy from GitHub Actions, then a full scenario must be played from the URL in Chrome, Edge, and Firefox.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Before merging, the production build was served locally under `/viral/` (`npm run preview:site`) and the tutorial played through in Chrome and Firefox 161 with no console errors. After merging, GitHub Pages was set to deploy from GitHub Actions and the first deploy succeeded. On the live URL Claude played the tutorial through in Chrome and Firefox 161 (also offline after T-016), and the user confirmed the deployed game works; the user marked the ticket Done on 2026-12-30. Edge was not tested by Claude (not installed on the development machine).
 
 **Acceptance criteria**
 - [x] A production build is served from a free static host at a public URL; the host is recorded in decisions.md (GitHub Pages, https://eoghann-dev.github.io/viral/).
 - [x] One documented command or a CI job deploys it (`.github/workflows/deploy.yml` on every push to `main`).
-- [ ] A full scenario plays in Chrome, Edge, and Firefox from that URL.
+- [x] A full scenario plays in Chrome, Edge, and Firefox from that URL (Chrome and Firefox played by Claude; confirmed by the user).
 
 ---
 
