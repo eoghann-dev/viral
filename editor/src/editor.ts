@@ -2,17 +2,14 @@
  * Scenario editor (T-011; NFR 4): a web form that imports and exports scenario
  * JSON. The ScenarioLoader validates the draft on every change; its issues are
  * listed beside the form and under each field, and export waits until there
- * are none.
+ * are none. Beside them, the claim-state preview (T-012) runs the engine on
+ * the current draft.
  */
-import type { ScenarioIssue } from '@viral/engine';
-import {
-  draftIssues,
-  emptyDraft,
-  exportScenario,
-  importScenario,
-  type ScenarioDraft,
-} from './draft';
+import type { Scenario, ScenarioIssue } from '@viral/engine';
+import { emptyDraft, loadDraft, exportScenario, importScenario, type ScenarioDraft } from './draft';
 import { claimLabel, renderForm } from './form';
+import { emptySelection } from './preview';
+import { renderPreview } from './previewPanel';
 
 export class Editor {
   private draft: ScenarioDraft = emptyDraft();
@@ -20,9 +17,12 @@ export class Editor {
   private dirty = false;
   private issues: readonly ScenarioIssue[] = [];
   private fields = new Map<string, HTMLElement>();
+  /** The hypothetical player's actions for the preview; kept across edits, reset on new or import. */
+  private selection = emptySelection();
 
   private readonly formHost = document.createElement('div');
-  private readonly problems = document.createElement('aside');
+  private readonly problems = document.createElement('section');
+  private readonly preview = document.createElement('div');
   private readonly exportButton = document.createElement('button');
   private readonly notice = document.createElement('div');
   private readonly fileInput = document.createElement('input');
@@ -82,7 +82,10 @@ export class Editor {
     risks.id = 'risk-levels';
     for (const risk of ['low', 'medium', 'high']) risks.append(new Option(risk));
 
-    body.append(this.formHost, this.problems, risks);
+    const side = document.createElement('aside');
+    side.className = 'side';
+    side.append(this.problems, this.preview);
+    body.append(this.formHost, side, risks);
     return body;
   }
 
@@ -109,7 +112,8 @@ export class Editor {
 
   /** Re-validates and updates the field errors, reference labels, problem list, and export button. */
   private refresh(): void {
-    this.issues = draftIssues(this.draft);
+    const loaded = loadDraft(this.draft);
+    this.issues = loaded.ok ? [] : loaded.issues;
 
     for (const field of this.fields.values()) {
       field.classList.remove('invalid');
@@ -159,9 +163,21 @@ export class Editor {
     }
 
     this.renderProblems();
+    this.renderPreviewPanel(loaded.ok ? loaded.scenario : undefined);
     this.exportButton.disabled = this.issues.length > 0;
     this.exportButton.title =
       this.issues.length > 0 ? 'Fix the problems listed beside the form to export.' : '';
+  }
+
+  private renderPreviewPanel(scenario: Scenario | undefined): void {
+    // Keep focus on the tick being changed across the re-render.
+    const focused = (document.activeElement as HTMLElement | null)?.dataset['previewId'];
+    this.preview.replaceChildren(
+      renderPreview(this.draft, scenario, this.selection, () => this.refresh()),
+    );
+    if (focused !== undefined) {
+      this.preview.querySelector<HTMLElement>(`[data-preview-id="${focused}"]`)?.focus();
+    }
   }
 
   private renderProblems(): void {
@@ -224,6 +240,7 @@ export class Editor {
   private replaceDraft(draft: ScenarioDraft, message: string): void {
     this.draft = draft;
     this.dirty = false;
+    this.selection = emptySelection();
     this.render();
     this.showNotice(message);
     window.scrollTo({ top: 0 });
