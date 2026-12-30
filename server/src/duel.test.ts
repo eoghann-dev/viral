@@ -535,3 +535,77 @@ describe('the deadline timer (T-020)', () => {
     }
   });
 });
+
+describe('rematch', () => {
+  /** A fire duel that both players let run out, so it is revealed. */
+  async function revealed() {
+    const { host, guest } = await room();
+    host.send({ type: 'start', scenarioId: fire.id });
+    await host.next('duel-start');
+    await guest.next('duel-start');
+    clock += (fire.deadlineSeconds + 1) * 1000;
+    host.send({ type: 'ask', npcId: 'npc_berto', choiceIndex: 0 });
+    guest.send({ type: 'ask', npcId: 'npc_berto', choiceIndex: 0 });
+    await Promise.all([host.next('reveal'), guest.next('reveal')]);
+    // Drop the TIME_UP refusals and notices that led to the reveal.
+    host.clear();
+    guest.clear();
+    return { host, guest };
+  }
+
+  it('starts once both have asked, on a different story, with fresh rounds', async () => {
+    const { host, guest } = await revealed();
+    host.send({ type: 'rematch' });
+    expect(await guest.next('rematch-requested')).toEqual({
+      type: 'rematch-requested',
+      by: 'Mika',
+    });
+    // One request is not enough: still only the first duel's start.
+    expect(host.all.filter((m) => m.type === 'duel-start')).toHaveLength(1);
+    guest.send({ type: 'rematch' });
+    const [a, b] = await Promise.all([host.next('duel-start'), guest.next('duel-start')]);
+    expect(a.scenario.id).not.toBe(fire.id);
+    expect(b.scenario.id).toBe(a.scenario.id);
+    expect(a.opponent).toBe('Dante');
+    expect(b.opponent).toBe('Mika');
+    const next = DUEL_SCENARIOS.find((s) => s.id === a.scenario.id);
+    expect(a.round.timeRemaining).toBe(next?.deadlineSeconds);
+    expect(a.round.interview.budget).toBe(next?.interviewBudget);
+    expect(a.round.interview.asked).toEqual([]);
+    // The new duel runs: actions are accepted again.
+    const npc = next?.npcs.find((n) => !n.hidden && !n.exclusive);
+    host.send({ type: 'ask', npcId: npc?.id, choiceIndex: 0 });
+    expect((await host.next('update')).outcome).toMatchObject({ type: 'ask', npcId: npc?.id });
+    // A second rematch request mid-duel is refused.
+    guest.send({ type: 'rematch' });
+    expect(await guest.next('error')).toMatchObject({ reason: 'NO_REMATCH' });
+  });
+
+  it('asking twice does not count as both players', async () => {
+    const { host, guest } = await revealed();
+    host.send({ type: 'rematch' });
+    host.send({ type: 'rematch' });
+    await guest.next('rematch-requested');
+    // Only one request reached the guest, and no duel started.
+    guest.send({ type: 'publish', page: { headline: '', story: '', claimIds: [] } });
+    expect(await guest.next('rejected')).toMatchObject({ reason: 'NO_DUEL' });
+    expect(guest.all.filter((m) => m.type === 'rematch-requested')).toHaveLength(1);
+  });
+
+  it('is refused before any duel has been revealed', async () => {
+    const { host } = await room();
+    host.send({ type: 'rematch' });
+    expect(await host.next('error')).toMatchObject({ reason: 'NO_REMATCH' });
+  });
+
+  it('is off once a player leaves after the reveal', async () => {
+    const { host, guest } = await revealed();
+    guest.send({ type: 'rematch' });
+    await host.next('rematch-requested');
+    guest.send({ type: 'leave' });
+    const notice = await host.next('room');
+    expect(notice.players).toHaveLength(1);
+    host.send({ type: 'rematch' });
+    expect(await host.next('error')).toMatchObject({ reason: 'NO_REMATCH' });
+  });
+});

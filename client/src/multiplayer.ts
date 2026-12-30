@@ -26,10 +26,17 @@ const NAME_KEY = 'viral.reporterName';
 
 /** What the game gets to run a duel: send actions, hear the server, leave. */
 export interface DuelLink {
-  readonly send: (action: DuelAction | Extract<ClientMessage, { type: 'publish' }>) => void;
+  readonly send: (
+    action: DuelAction | Extract<ClientMessage, { type: 'publish' | 'rematch' }>,
+  ) => void;
   readonly listen: (listener: (message: ServerMessage) => void) => () => void;
   /** Leaves the room and goes back to the lobby. */
   readonly leave: () => void;
+  /**
+   * The duel is over and the room changed (the opponent left, or the room
+   * closed): the multiplayer screens take over again, showing `note` in the room.
+   */
+  readonly release: (message: ServerMessage, note?: string) => void;
 }
 
 export type DuelStart = Extract<ServerMessage, { type: 'duel-start' }>;
@@ -196,6 +203,15 @@ export class MultiplayerFlow {
             this.connection.send({ type: 'leave' });
             this.room = undefined;
             this.showLobby();
+          },
+          release: (released, note) => {
+            this.place = 'room';
+            if (released.type === 'room') {
+              this.room = released;
+              this.showRoom(note);
+            } else {
+              this.receive(released);
+            }
           },
         });
         return;

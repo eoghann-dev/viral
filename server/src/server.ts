@@ -71,6 +71,11 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
   const sockets = new Map<string, WebSocket>();
   /** Room code → its running duel. */
   const duels = new Map<string, Duel>();
+  /**
+   * Room code → after a reveal: the story just played and who has asked for
+   * a rematch. Cleared when the rematch starts or a player leaves.
+   */
+  const rematches = new Map<string, { lastScenarioId: string; wants: Set<string> }>();
   /** Player id → the timer that tells them their deadline has passed. */
   const deadlines = new Map<string, ReturnType<typeof setTimeout>>();
   let nextId = 1;
@@ -116,6 +121,7 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
     const code = [...duels].find(([, d]) => d === duel)?.[0];
     if (code === undefined) return;
     endDuel(code);
+    rematches.set(code, { lastScenarioId: duel.scenario.id, wants: new Set() });
     for (const id of duel.playerIds)
       sendTo(
         id,
@@ -170,8 +176,36 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
         ? scenarios[Math.floor(random() * scenarios.length)]
         : scenarios.find((s) => s.id === scenarioId);
     if (!scenario) return fail(playerId, 'UNKNOWN_SCENARIO');
-    const duel = new Duel(scenario, room.playerIds, now());
-    duels.set(room.code, duel);
+    begin(room.code, room.playerIds, scenario);
+  };
+
+  /**
+   * After a reveal, each player can ask for a rematch; when both have, a new
+   * duel starts at once on a different story (any story if there is only one).
+   */
+  const rematch = (playerId: string) => {
+    const room = rooms.roomOfPlayer(playerId);
+    const pending = room ? rematches.get(room.code) : undefined;
+    if (!room || !pending || room.playerIds.length < 2) return fail(playerId, 'NO_REMATCH');
+    if (pending.wants.has(playerId)) return;
+    pending.wants.add(playerId);
+    const opponent = room.playerIds.find((id) => id !== playerId);
+    if (!room.playerIds.every((id) => pending.wants.has(id))) {
+      if (opponent)
+        sendTo(opponent, { type: 'rematch-requested', by: rooms.nameOf(playerId) ?? '' });
+      return;
+    }
+    rematches.delete(room.code);
+    const others = scenarios.filter((s) => s.id !== pending.lastScenarioId);
+    const pool = others.length > 0 ? others : scenarios;
+    const scenario = pool[Math.floor(random() * pool.length)] ?? pool[0];
+    if (scenario) begin(room.code, room.playerIds, scenario);
+  };
+
+  /** Starts a duel in the room: both players get the same tip and deadline. */
+  const begin = (code: string, playerIds: readonly string[], scenario: Scenario) => {
+    const duel = new Duel(scenario, playerIds, now());
+    duels.set(code, duel);
     for (const id of duel.playerIds) {
       const view = duel.view(id, now());
       const opponent = opponentOf(duel, id);
@@ -220,6 +254,8 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
 
   /** The player leaves their room (or disconnects); a running duel ends for the other player. */
   const leave = (playerId: string) => {
+    const room = rooms.roomOfPlayer(playerId);
+    if (room) rematches.delete(room.code);
     const found = duelOf(playerId);
     if (found) {
       const opponent = opponentOf(found.duel, playerId);
@@ -255,6 +291,8 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
           return start(id, message.scenarioId);
         case 'publish':
           return publish(id, message.page);
+        case 'rematch':
+          return rematch(id);
         default:
           return act(id, message);
       }
@@ -338,6 +376,8 @@ function parse(text: string): ClientMessage | undefined {
     }
     case 'publish':
       return parsePage(m.page);
+    case 'rematch':
+      return { type: 'rematch' };
     default:
       return undefined;
   }

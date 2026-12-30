@@ -39,6 +39,8 @@ import { MultiplayerFlow, type DuelLink, type DuelStart } from './multiplayer';
 import {
   markOpponentFiled,
   renderDuelOver,
+  updateRematch,
+  type RematchState,
   renderDuelReveal,
   renderDuelWaiting,
   renderOpponentStrip,
@@ -101,6 +103,8 @@ export class Game {
         /** This player is done (T-020): filed, or out of time. */
         done?: 'filed' | 'time-up';
         opponentFiled: boolean;
+        /** Set once both pages are revealed: the rematch offer (after the reveal only). */
+        rematch?: RematchState;
         readonly stopListening: () => void;
         over: boolean;
       }
@@ -688,7 +692,9 @@ export class Game {
 
   private onDuelMessage(message: ServerMessage): void {
     const duel = this.duel;
-    if (!duel || duel.over) return;
+    if (!duel) return;
+    if (duel.rematch) return this.afterReveal(message);
+    if (duel.over) return;
     switch (message.type) {
       case 'update': {
         this.scenario = message.scenario;
@@ -741,6 +747,7 @@ export class Game {
         return;
       case 'reveal':
         duel.over = true;
+        duel.rematch = 'open';
         this.endRound();
         this.show(
           renderDuelReveal({
@@ -748,6 +755,8 @@ export class Game {
             you: message.you,
             opponent: message.opponent,
             ...(message.decisive ? { decisive: message.decisive } : {}),
+            rematch: duel.rematch,
+            onRematch: () => this.askRematch(),
             onLobby: () => this.leaveDuel(),
           }),
         );
@@ -757,6 +766,56 @@ export class Game {
       default:
         return;
     }
+  }
+
+  /** After the reveal: the rematch offer, a new duel, or the room changing. */
+  private afterReveal(message: ServerMessage): void {
+    const duel = this.duel;
+    if (!duel) return;
+    switch (message.type) {
+      case 'rematch-requested':
+        if (duel.rematch === 'open') this.setRematch('invited');
+        return;
+      case 'duel-start':
+        return this.startDuel(message, duel.link);
+      case 'error':
+        if (message.reason === 'NO_REMATCH') this.setRematch('gone');
+        return;
+      case 'room':
+        // The opponent left after the reveal: back to the room, waiting for a new one.
+        if (message.players.length < 2) {
+          const { link, opponent } = duel;
+          this.stopDuel();
+          link.release(
+            message,
+            `${opponent} left after the duel. Wait here for a new opponent, or leave the room.`,
+          );
+        }
+        return;
+      case 'closed': {
+        const { link } = duel;
+        this.stopDuel();
+        link.release(message);
+        return;
+      }
+      default:
+        return;
+    }
+  }
+
+  private askRematch(): void {
+    const duel = this.duel;
+    if (!duel?.rematch || duel.rematch === 'asked' || duel.rematch === 'gone') return;
+    duel.link.send({ type: 'rematch' });
+    // If the opponent asked first, the new duel starts now; otherwise wait for them.
+    this.setRematch('asked');
+  }
+
+  private setRematch(state: RematchState): void {
+    const duel = this.duel;
+    if (!duel) return;
+    duel.rematch = state;
+    updateRematch(this.root, state, duel.opponent, () => this.askRematch());
   }
 
   /** This player is done (filed, or out of time): wait for the reveal (T-020). */
