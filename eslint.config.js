@@ -4,7 +4,15 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', 'VIRAL-Knowledge/**'] },
+  {
+    ignores: [
+      'site/**',
+      '**/dist/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      'VIRAL-Knowledge/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -12,7 +20,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['*.js', '**/*.config.{js,ts}'],
+    files: ['*.js', 'scripts/**/*.js', '**/*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
   {

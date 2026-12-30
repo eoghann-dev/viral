@@ -64,6 +64,7 @@ Root scripts: `dev` / `dev:client`, `dev:editor`, `build` (client and editor), `
 - **Assumption:** The concrete time cost for document requests, round deadline, accuracy threshold, confidence handling beyond the fixed documented multiplier, and exact secondary-score formulas will be tuned during prototyping; the supplied example values are starting points.
 - **Risk:** Scenario JSON delivered to the browser exposes ground truth to anyone using developer tools. Acceptable for single-player practice; in 1v1, send clients only unlocked content and score on the server.
 - **Risk:** Lab internet may be unreliable. Single-player must work offline through the PWA cache; 1v1 needs a connection to the match server (or a server run on one lab PC).
+- **Deployment (T-014):** the client is deployed to GitHub Pages (https://eoghann-dev.github.io/viral/) by `.github/workflows/deploy.yml` on every push to `main`, after the checks pass; see decisions.md (Static hosting).
 - **Risk:** Free hosting tiers may sleep or impose quotas. Wake the server before sessions and keep a local fallback.
 - **Assumption:** WebGL performance for a low-poly flat-shaded room is acceptable on integrated graphics; verify early on the weakest lab PC and provide a low-graphics setting.
 
@@ -76,4 +77,4 @@ Measured with `?fps` in the URL (the room then renders every frame; normally it 
 | Development machine, software WebGL (SwiftShader in headless Chrome; no GPU), 2026-12-30, primitive figures | Chrome 158 (headless) | 37–46 fps | 60 fps (display cap) |
 | Same machine, after the character-art pass (people, warm room), 2026-12-30 | Chrome 158 (headless) | 24 fps | 60 fps (display cap) |
 | Weakest lab PC: `[TO BE MEASURED: model, CPU, GPU]` | `[TO BE MEASURED]` | `[TO BE MEASURED]` | `[TO BE MEASURED]` |
-- **Assumption:** The scenario editor is a lightweight authoring tool built with the same Vite/TypeScript tooling; its hosting is not yet selected.
+- **Assumption:** The scenario editor is a lightweight authoring tool built with the same Vite/TypeScript tooling; it is deployed with the game, at /viral/editor/ on GitHub Pages (T-014).

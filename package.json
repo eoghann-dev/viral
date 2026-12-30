@@ -16,6 +16,8 @@
     "dev:client": "npm run dev -w @viral/client",
     "dev:editor": "npm run dev -w @viral/editor",
     "build": "npm run build -w @viral/client -w @viral/editor",
+    "build:site": "npm run build && node scripts/build-site.js",
+    "preview:site": "npm run build:site && node scripts/serve-site.js",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:watch": "npm run test:watch -w @viral/engine",
