@@ -35,6 +35,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-022 | Neutral sources: heard, but not backing                    | Done   | T-008             | 2026-12-30 |
 | T-023 | Newspaper UI: front-page Publish and Results               | Done   | T-015             | 2026-12-30 |
 | T-024 | Newspaper look for the other screens                       | Done   | T-023             | 2026-12-30 |
+| T-025 | Main menu, Singleplayer, tutorial, sepia palette           | Done   | T-024             | 2026-12-30 |
 
 ---
 
@@ -408,5 +409,22 @@ Requested by the user (2026-12-30): give the rest of the game the newspaper look
 - [x] The records desk shows documents as manila folders with an "On file" stamp once requested; the Document Viewer shows a typed record.
 - [x] The Fact-Check Board is a corkboard of pinned index cards (claims) and clippings (documents); the HUD side panel and Pause dialog use newsprint.
 - [x] Labels, roles, and keyboard use are unchanged; both scenarios play through with no console errors.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above).
+
+## T-025 · Main menu, Singleplayer, tutorial, sepia palette
+
+**Blocked by:** T-024
+**Read first:** docs/specs/decisions.md (Main menu, Singleplayer, tutorial, and sepia palette)
+
+Requested by the user (2026-12-30): a main menu modelled on a circled newspaper ad, with Singleplayer (random scenario by default, or a chosen one), a tutorial, and a sepia ink palette.
+
+**Acceptance criteria**
+- [x] The Main Menu shows the title at the top, then Singleplayer, Multiplayer, Settings, and Exit, as a classified ad circled in red pen on a newspaper page; Multiplayer is disabled and marked "Coming soon" until T-017.
+- [x] Singleplayer selects "Random assignment" by default, which picks one of the scenarios; the player can choose a scenario instead.
+- [x] A tutorial scenario (`scenarios/tutorial.json`) is offered in Singleplayer and kept out of the random pool; the editor's note walks the player through interviewing, a second source, cross-referencing, a document, and publishing, following the round state.
+- [x] Exit closes the tab when the browser allows it and otherwise shows a goodbye page with a way back.
+- [x] The UI uses a sepia and ink palette; claim-state colours are unchanged; the pen circle respects reduced motion.
+- [x] Engine tests play the tutorial to a documented story and show the rumour costs a retraction; all scenarios play through with no console errors.
 
 **Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above).

@@ -22,7 +22,7 @@ import { renderBoard } from './screens/board';
 import { renderBrief } from './screens/brief';
 import { renderDocuments, renderDocumentViewer } from './screens/documents';
 import { renderInterview } from './screens/interview';
-import { renderMenu } from './screens/menu';
+import { RANDOM, renderExit, renderMainMenu, renderSingleplayer } from './screens/menu';
 import { progressText, renderNewsroom } from './screens/newsroom';
 import { renderPublish } from './screens/publish';
 import { renderResults } from './screens/results';
@@ -31,6 +31,7 @@ import { renderRoundLayout, type HudActions, type HudPlace } from './ui/hud';
 import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from './ui/graphics';
 import { openPauseDialog } from './ui/pause';
 import type { NewsroomScene } from './scene/newsroomScene';
+import { renderTutorialNote, TUTORIAL_ID, tutorialNote } from './tutorial';
 
 /** Loads the Three.js room on first use, so the menu and brief load without it. */
 const loadSceneModule = () => import('./scene/newsroomScene');
@@ -78,6 +79,8 @@ export class Game {
     private readonly root: HTMLElement,
     private readonly scenarios: readonly Scenario[],
     private readonly appTitle: string,
+    /** The guided tutorial (T-025), started from Singleplayer; not in the random pool. */
+    private readonly tutorial: Scenario,
   ) {
     const first = scenarios[0];
     if (!first) throw new Error('No scenarios to play.');
@@ -97,26 +100,58 @@ export class Game {
     this.showMenu();
   }
 
+  /** Singleplayer's choice: RANDOM (the default) or a scenario id. */
+  private selection: string = RANDOM;
+
   // -------------------------------------------------------------------------
   // Screens outside the round
 
   private showMenu(): void {
     this.show(
-      renderMenu({
-        scenarios: this.scenarios,
-        selectedId: this.scenario.id,
+      renderMainMenu({
         appTitle: this.appTitle,
-        onSelect: (id) => this.selectScenario(id),
-        onStart: () => this.showBrief(),
+        onSingleplayer: () => this.showSingleplayer(),
         onSettings: () =>
           openPauseDialog({ graphics: this.graphicsSetting(), onClose: () => undefined }),
+        onExit: () => this.exit(),
       }),
     );
   }
 
-  /** Switches to another scenario; only offered on the Main Menu, outside a round. */
+  private showSingleplayer(): void {
+    this.show(
+      renderSingleplayer({
+        scenarios: this.scenarios,
+        tutorial: this.tutorial,
+        selection: this.selection,
+        onSelect: (selection) => (this.selection = selection),
+        onStart: () => {
+          this.selectScenario(this.selection === RANDOM ? this.randomScenarioId() : this.selection);
+          this.showBrief();
+        },
+        onTutorial: () => {
+          this.selectScenario(this.tutorial.id);
+          this.showBrief();
+        },
+        onBack: () => this.showMenu(),
+      }),
+    );
+  }
+
+  private randomScenarioId(): string {
+    const pick = this.scenarios[Math.floor(Math.random() * this.scenarios.length)];
+    return (pick ?? this.scenario).id;
+  }
+
+  /** Closes the tab if the browser allows it (only tabs a script opened); otherwise says goodbye. */
+  private exit(): void {
+    window.close();
+    this.show(renderExit(this.appTitle, () => this.showMenu()));
+  }
+
+  /** Switches to another scenario; only offered outside a round. */
   private selectScenario(id: string): void {
-    const next = this.scenarios.find((scenario) => scenario.id === id);
+    const next = [...this.scenarios, this.tutorial].find((scenario) => scenario.id === id);
     if (!next || next === this.scenario) return;
     this.scenario = next;
     this.setTitle();
@@ -402,6 +437,9 @@ export class Game {
           this.hudActions(),
           render(),
           current,
+          this.scenario.id === TUTORIAL_ID
+            ? renderTutorialNote(tutorialNote(this.scenario, this.round, place))
+            : undefined,
         ),
         refreshOnTick ? draw : undefined,
       );

@@ -23,7 +23,7 @@ function shade(hex: string, amount: number): string {
 export type PortraitStyle = 'ink' | 'color';
 
 /** Newsprint paper and ink for the `ink` style. */
-export const NEWSPRINT = { paper: '#f4ecd8', ink: '#221f1c' } as const;
+export const NEWSPRINT = { paper: '#ecdcb4', ink: '#1d140c' } as const;
 
 let patternCount = 0;
 
