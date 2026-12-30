@@ -1,0 +1,124 @@
+# Table 2. Scenario Schema Fields
+
+This table specifies the JSON fields of a VIRAL scenario across the five objects in the data model: `Scenario`, `NPC`, `Document`, `Claim`, and `PublishOption`. Field names, types, and allowed values follow `PROJECT.md` and `docs/specs/architecture.md`; scenario-level configuration fields are marked as tunable parameters so they can be confirmed when the schema is finalized.
+
+## 2.1 Scenario (root object)
+
+| Field | Type | Required | Description | Example |
+|---|---|---|---|---|
+| `id` | string | Yes | Unique scenario identifier used in logs and analytics. | `"cavite_water_tip_01"` |
+| `title` | string | Yes | Display title shown on the Scenario Brief screen. | `"The Barangay Water Advisory"` |
+| `brief` | string | Yes | Player-facing instructions and background context. | `"A resident claims the local water advisory was lifted without testing. File your front page before the deadline."` |
+| `tip` | string | Yes | The initial tip or topic that opens the round. | `"Tip: water advisory lifted early?"` |
+| `deadlineSeconds` | integer | Yes | Round deadline in seconds (tunable). | `420` |
+| `interviewBudget` | integer | Yes | Maximum interview questions per player (tunable). | `6` |
+| `documentRequestSeconds` | integer | No | Time cost for the request-document action (tunable; starting value 45). | `45` |
+| `accuracyThreshold` | number | No | Accuracy threshold above which the speed bonus is awarded (tunable). | `[TO BE COMPLETED: final threshold]` |
+| `npcs` | array of `NPC` | Yes | Non-player characters available in the scenario (4–6 per scenario in the design target). | `[ { "id": "npc_carla", "...": "..." } ]` |
+| `documents` | array of `Document` | Yes | Documents that can be requested or discovered. | `[ { "id": "doc_advisor", "...": "..." } ]` |
+| `claims` | array of `Claim` | Yes | Claims that can be unlocked, verified, and published. | `[ { "id": "claim_lifted", "...": "..." } ]` |
+| `publishOptions` | array of `PublishOption` | Yes | Selectable front-page framings and their claim sets. | `[ { "headline": "Advisory lifted, says official", "claimIds": ["claim_lifted"] } ]` |
+
+## 2.2 NPC
+
+| Field | Type | Required | Description | Example |
+|---|---|---|---|---|
+| `id` | string | Yes | Unique NPC identifier; referenced as `sourceId` in claim evidence. | `"npc_carla"` |
+| `name` | string | Yes | Display name of the source. | `"Carla, barrio health worker"` |
+| `reliability` | enum string | Yes | Source reliability: `LOW`, `MEDIUM`, or `HIGH`. | `"MEDIUM"` |
+| `interviewSlots` | integer | Yes | Number of questions the player may ask this NPC. | `2` |
+| `exclusive` | boolean | No | In 1v1, whether the first player to claim this NPC secures the source exclusively. | `true` |
+| `dialogue` | array of dialogue objects | Yes | Question/angle choices and their effects. | `[ { "angle": "Ask for the inspection record", "trustDelta": 1, "unlocks": ["claim_lifted"], "risk": "low" } ]` |
+
+### NPC.dialogue[] entry
+
+| Field | Type | Required | Description | Example |
+|---|---|---|---|---|
+| `angle` | string | Yes | The interview angle or question choice presented to the player. | `"Ask who authorized the lifting"` |
+| `trustDelta` | integer | Yes | Change in source trust resulting from the choice (positive, zero, or negative). | `1` |
+| `unlocks` | array of string | Yes | Claim ids made available by selecting this dialogue choice. | `["claim_lifted"]` |
+| `risk` | string | Yes | Risk marker used for ethics warnings and scenario balancing (e.g., low, medium, high). | `"medium"` |
+
+## 2.3 Document
+
+| Field | Type | Required | Description | Example |
+|---|---|---|---|---|
+| `id` | string | Yes | Unique document identifier; referenced in evidence and requested-document state. | `"doc_advisor"` |
+| `text` | string | Yes | Document body shown in the Document Viewer. | `"Office order dated 12 May: advisory remains in effect pending confirmatory test."` |
+| `strength` | integer (1–3) | Yes | Documentary strength; strength 3 establishes DOCUMENTED. | `3` |
+| `stanceMap` | object (claim id → stance) | Yes | Maps claim ids to the document's stance: support, contradict, or neutral. | `{ "claim_lifted": "contradict" }` |
+
+## 2.4 Claim
+
+| Field | Type | Required | Description | Example |
+|---|---|---|---|---|
+| `id` | string | Yes | Unique claim identifier; referenced by dialogue `unlocks` and `PublishOption.claimIds`. | `"claim_lifted"` |
+| `text` | string | Yes | Claim statement shown in the interface. | `"The water advisory was lifted on 12 May."` |
+| `truthStatus` | enum string | Yes | Scenario ground truth: `TRUE`, `FALSE`, or `CONTESTED`. Used only by the scorer. | `"FALSE"` |
+| `evidence` | array of evidence objects | Yes | Evidence links that the VerificationEngine uses. | `[ { "sourceId": "npc_carla", "stance": "support", "strength": 1 } ]` |
+| `verificationRequired` | boolean | Yes | Whether the claim must enter verification before it can earn verification-dependent points. | `true` |
+
+### Claim.evidence[] entry
+
+| Field | Type | Required | Description | Example |
+|---|---|---|---|---|
+| `sourceId` | string | Yes | Id of the NPC or Document that provides the evidence. | `"doc_advisor"` |
+| `stance` | enum string | Yes | Whether the source supports, contradicts, or is neutral toward the claim. | `"contradict"` |
+| `strength` | integer | Yes | Evidence strength contributed by the source (documents use 1–3; NPC evidence strength reflects the source's contribution and does not override the reliability gate). | `3` |
+
+## 2.5 PublishOption
+
+| Field | Type | Required | Description | Example |
+|---|---|---|---|---|
+| `headline` | string | Yes | Headline presented as a publication framing choice. | `"Water advisory still in effect, office says"` |
+| `claimIds` | array of string | Yes | Claim ids included in that front-page option. | `["claim_lifted"]` |
+
+## 2.6 Illustrative Minimal Scenario (One NPC, One Claim, One Document)
+
+```json
+{
+  "id": "mvp_demo_01",
+  "title": "MVP Demo",
+  "brief": "One source, one claim, one document: verify before publishing.",
+  "tip": "A resident says the advisory was lifted.",
+  "deadlineSeconds": 300,
+  "interviewBudget": 6,
+  "documentRequestSeconds": 45,
+  "npcs": [
+    {
+      "id": "npc_ana",
+      "name": "Ana, resident",
+      "reliability": "LOW",
+      "interviewSlots": 2,
+      "exclusive": false,
+      "dialogue": [
+        { "angle": "Ask what she saw", "trustDelta": 0, "unlocks": ["claim_lifted"], "risk": "low" }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_order",
+      "text": "Office order: the advisory remains in effect until confirmatory testing.",
+      "strength": 3,
+      "stanceMap": { "claim_lifted": "contradict" }
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim_lifted",
+      "text": "The water advisory was lifted.",
+      "truthStatus": "FALSE",
+      "evidence": [
+        { "sourceId": "npc_ana", "stance": "support", "strength": 1 },
+        { "sourceId": "doc_order", "stance": "contradict", "strength": 3 }
+      ],
+      "verificationRequired": true
+    }
+  ],
+  "publishOptions": [
+    { "headline": "Resident says water advisory lifted", "claimIds": ["claim_lifted"] },
+    { "headline": "Advisory remains in effect, office says", "claimIds": [] }
+  ]
+}
+```

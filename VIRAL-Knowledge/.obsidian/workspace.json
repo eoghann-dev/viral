@@ -1,0 +1,238 @@
+{
+  "main": {
+    "id": "d85a5028a7735bd4",
+    "type": "split",
+    "children": [
+      {
+        "id": "cfd02520918e6873",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "711c5b5fb36d9c18",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "New tab"
+            }
+          },
+          {
+            "id": "905dfa818445c2e8",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "TICKETS.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "TICKETS"
+            }
+          }
+        ],
+        "currentTab": 1
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "acb948d310a9a7f8",
+    "type": "split",
+    "children": [
+      {
+        "id": "0a79bab6dc16b296",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ecfe1f1d55250d52",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "407880ebbcd59970",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "7d4eba3db4ffe821",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "5a82cdcc2596661d",
+    "type": "split",
+    "children": [
+      {
+        "id": "1ced4a5299757158",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "3d548a3aa68793d7",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "6b89affd51ead809",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "badf48693b0da1d9",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "4fe7514e72149867",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "28676445a83ae130",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "905dfa818445c2e8",
+  "lastOpenFiles": [
+    "PROJECT.md",
+    "research/figures/fig07_team_roles_and_artifacts.md",
+    "research/figures/fig08_screen_flow_diagram.md",
+    "research/figures/fig06_scoring_breakdown.md",
+    "research/figures/fig04_claim_verification_state_machine.md",
+    "research/figures/fig03_core_gameplay_loop.md",
+    "research/figures/fig02_addie_development_model.md",
+    "research/figures/fig01_ipo_conceptual_framework.md",
+    "research/instruments/usability_acceptability_questionnaire_draft.md",
+    "research/instruments/fgd_interview_guide.md",
+    "research/instruments/pretest_posttest_draft.md",
+    "research/instruments/consent_form_draft.md",
+    "research/notes/open_questions.md",
+    "research/README.md",
+    "research/chapters/04_chapter4_game_design_development.md",
+    "research/chapters/03_chapter3_methodology.md",
+    "research/chapters/02_chapter2_rrl_framework.md",
+    "research/chapters/01_chapter1_introduction.md",
+    "docs/specs/decisions.md",
+    "docs/specs/requirements.md",
+    "TICKETS.md",
+    "research/figures/02_chapter2_rrl_framework.md",
+    "research/articles/game_design_technical/a05_debrief_design.md",
+    "research/articles/game_design_technical/a04_scenario_authoring_json.md",
+    "research/articles/game_design_technical/a03_mirror_fishnet.md",
+    "research/articles/game_design_technical/a02_visual_clarity_lowpoly.md",
+    "research/articles/simulation_game_based_learning",
+    "research/articles/philippine_ab_comm_context",
+    "research/articles/multiplayer_educational_games",
+    "research/articles/journalism_education",
+    "research/articles/game_design_technical",
+    "research/articles/fact_checking_misinformation",
+    "research/tables",
+    "research/references",
+    "research/notes",
+    "research/instruments"
+  ]
+}

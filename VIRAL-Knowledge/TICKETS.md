@@ -1,0 +1,322 @@
+# TICKETS
+
+Ledger for VIRAL. The user writes all code; tickets are checked against their acceptance criteria before being marked Done.
+
+Statuses: `Todo` · `In Progress` · `Done` · `Blocked`
+
+Slice rule: every ticket from T-001 on adds one thin behavior a player or author can see, end to end through every layer it needs: engine code with Vitest tests, then a plain HTML/CSS screen. Three.js is not used before T-015 (NFR 2: the engine is tested before the 3D client is built).
+
+## Status
+
+| ID    | Title                                                     | Status | Blocked by        | Done |
+|-------|-----------------------------------------------------------|--------|-------------------|------|
+| T-000 | Scaffolding: monorepo, tooling, test runner                | Todo   | —                 |      |
+| T-001 | Load the MVP scenario and show the Scenario Brief          | Todo   | T-000             |      |
+| T-002 | Interview one NPC and hear a claim                         | Todo   | T-001             |      |
+| T-003 | Publish a front page and see a basic score                 | Todo   | T-002             |      |
+| T-004 | Request a document and reach DOCUMENTED                    | Todo   | T-003             |      |
+| T-005 | Corroborate a claim with two independent sources           | Todo   | T-003             |      |
+| T-006 | Conflicting evidence becomes CONTESTED; resolve it         | Todo   | T-004, T-005      |      |
+| T-007 | Retraction penalties                                       | Todo   | T-006             |      |
+| T-008 | Ethics warning before publishing                           | Todo   | T-007             |      |
+| T-009 | Newsroom HUD, Main Menu, and Pause/Settings                | Todo   | T-004, T-005      |      |
+| T-010 | Secondary scores and per-claim debrief                     | Todo   | T-007             |      |
+| T-011 | Editor: author a scenario and export JSON                  | Todo   | T-006             |      |
+| T-012 | Editor: live claim-state preview                           | Todo   | T-011             |      |
+| T-013 | Second scenario built in the editor and playable           | Todo   | T-010, T-012      |      |
+| T-014 | Deploy the client to free static hosting                   | Todo   | T-009             |      |
+| T-015 | Top-down placeholder newsroom in Three.js                  | Todo   | T-009             |      |
+| T-016 | Offline single-player (PWA)                                | Todo   | T-014             |      |
+| T-017 | 1v1: host and join a room by code                          | Todo   | T-013, OQ-14      |      |
+| T-018 | 1v1: shared tip and opponent status                        | Todo   | T-017             |      |
+| T-019 | 1v1: exclusive sources, first claim wins                   | Todo   | T-018             |      |
+| T-020 | 1v1: server scoring and head-to-head reveal                | Todo   | T-019             |      |
+
+---
+
+## T-000 · Scaffolding: monorepo, tooling, test runner
+
+**Blocked by:** —
+**Read first:** PROJECT.md (Tech Stack, Constraints); docs/specs/architecture.md (Code Layout); docs/specs/decisions.md
+
+**Acceptance criteria**
+- [ ] Git repository initialized with a `.gitignore` (node_modules, dist, .env, coverage). Its location relative to this knowledge vault is recorded in docs/specs/architecture.md.
+- [ ] npm (or pnpm) workspaces with `engine/`, `client/`, `editor/`, and `scenarios/`; `server/` is deliberately not created yet.
+- [ ] TypeScript `strict` everywhere. `engine/tsconfig.json` excludes the `DOM` lib, so a DOM, Three.js, or network import in `engine/` fails the type check (NFR 1).
+- [ ] ESLint and Prettier run from the root with one command each; both pass on the empty project.
+- [ ] Vitest runs in `engine/` from a root `test` script; one placeholder test passes.
+- [ ] `client/` and `editor/` are Vite apps that each import one exported value from `engine/` and render it; `dev` and `build` both work.
+- [ ] `.env.example` documents the variables the apps read (`VITE_` prefix for client variables); a missing `.env` does not break dev or build.
+- [ ] README skeleton: project one-liner, prerequisites, install, dev, test, lint, build commands.
+- [ ] docs/specs/architecture.md Code Layout updated to match what exists (workspace names, scripts, and where tests live).
+
+---
+
+## T-001 · Load the MVP scenario and show the Scenario Brief
+
+**Blocked by:** T-000
+**Read first:** docs/specs/architecture.md (ScenarioLoader, Data Model); docs/specs/requirements.md (F1, F2, NFR 4); research/tables/tbl02_scenario_schema_fields.md
+
+**Acceptance criteria**
+- [ ] `scenarios/mvp.json` holds one tip, one NPC, one claim, one document, and one publish option, using the field names in the Data Model.
+- [ ] `ScenarioLoader` parses JSON into typed `Scenario`, `NPC`, `Claim`, `Document`, and `PublishOption` objects.
+- [ ] Invalid input (a missing required field, an unknown reliability value, a claim id referenced but not defined) returns or throws an error naming the field; each case has a Vitest test.
+- [ ] A test loads `scenarios/mvp.json` and asserts its counts and ids.
+- [ ] The client shows a Scenario Brief screen with the scenario title and tip, loaded through the engine (no data hard-coded in the UI).
+
+---
+
+## T-002 · Interview one NPC and hear a claim
+
+**Blocked by:** T-001
+**Read first:** docs/specs/architecture.md (InterviewSystem, Key Flow 2); docs/specs/requirements.md (F3, F6, F13); research/figures/fig04_claim_verification_state_machine.md; research/tables/tbl03_claim_state_vocabulary.md
+
+**Acceptance criteria**
+- [ ] `InterviewSystem` applies a dialogue choice and returns new state (no mutation of the input): the budget goes down by one, NPC trust changes by the choice's trust delta, and the choice's claims are unlocked.
+- [ ] An unlocked claim with one source has the evidence state `HEARD_SINGLE_SOURCE`; a claim not yet unlocked is `UNHEARD`. Vitest tests cover both.
+- [ ] When the budget is 0, a further choice is rejected and the state is unchanged (test).
+- [ ] Choices award no points (F3): the state has no score field changed by interviews.
+- [ ] Interview Screen: lists the NPC's choices and shows the remaining budget; choosing one shows the reply and disables choices when the budget runs out.
+- [ ] A claims list shows the heard claim in yellow ("Unverified") and hides unheard claims (F13).
+
+---
+
+## T-003 · Publish a front page and see a basic score
+
+**Blocked by:** T-002
+**Read first:** docs/specs/architecture.md (PublishScorer, Key Flow 5); docs/specs/requirements.md (F8, F9); research/tables/tbl04_scoring_rubric.md; research/figures/fig06_scoring_breakdown.md
+
+**Acceptance criteria**
+- [ ] `PublishScorer` is a pure function of (front page, scenario, player evidence state) that returns a breakdown with points per claim and a total.
+- [ ] Points so far: `HEARD_SINGLE_SOURCE` = 10, `UNHEARD` = 0 (tests for each).
+- [ ] An unheard claim cannot be selected on the front page (rejected in the engine, test).
+- [ ] Publish Screen: choose a headline from the publish options, type a story, tick heard claims. The publish button is disabled until at least one claim is heard (F8).
+- [ ] Results screen shows the per-claim points and the total from the scorer.
+- [ ] Playing `mvp.json` from Brief → Interview → Publish → Results works in the browser with no console errors.
+
+---
+
+## T-004 · Request a document and reach DOCUMENTED
+
+**Blocked by:** T-003
+**Read first:** docs/specs/requirements.md (F6, F7, F9); docs/specs/decisions.md (confidence multiplier); docs/specs/architecture.md (VerificationEngine, RoundController, Risks: time costs)
+
+**Acceptance criteria**
+- [ ] A round deadline exists in `RoundController` state, shown on screen as time remaining.
+- [ ] Request-document action: deducts the document's time cost from the deadline and adds the document to gathered evidence. The cost is read from scenario/config, not hard-coded in the UI.
+- [ ] `VerificationEngine`: a supporting document with strength >= 3 makes the claim `DOCUMENTED`; strength 1–2 does not on its own (tests at strength 2 and 3).
+- [ ] Scoring: `DOCUMENTED` = 40 × 1.0 (test).
+- [ ] Requesting with too little time left is rejected (test).
+- [ ] Document Viewer screen shows the document text; the claim turns blue ("Documented") on the claims list.
+
+---
+
+## T-005 · Corroborate a claim with two independent sources
+
+**Blocked by:** T-003
+**Read first:** docs/specs/requirements.md (F5, F6, F7, F13); docs/specs/architecture.md (Risks: precedence rules); research/figures/fig04_claim_verification_state_machine.md
+
+**Acceptance criteria**
+- [ ] The MVP scenario (or a test fixture) gains a second NPC whose choices also unlock the claim.
+- [ ] Two independent agreeing sources → `CORROBORATED` (test).
+- [ ] The same source counted twice (two choices with one NPC) stays `HEARD_SINGLE_SOURCE` (test).
+- [ ] A single LOW-reliability source cannot establish corroboration; the exact rule (e.g. LOW + MEDIUM) is written as a test name and recorded in docs/specs/decisions.md.
+- [ ] Precedence between `DOCUMENTED` and `CORROBORATED` when both apply is recorded in decisions.md and tested.
+- [ ] Scoring: `CORROBORATED` = 30 (test).
+- [ ] Fact-Check Board screen lists heard claims with their sources; the free cross-reference action links them, and the claim turns green.
+
+---
+
+## T-006 · Conflicting evidence becomes CONTESTED; resolve it
+
+**Blocked by:** T-004, T-005
+**Read first:** docs/specs/decisions.md (contradiction resolution); docs/specs/requirements.md (F6, F7, F9); docs/specs/architecture.md (Player evidence state, Key Flow 4)
+
+**Acceptance criteria**
+- [ ] Evidence with opposing stances on one claim → `CONTESTED`, including when one side is a strong document; the precedence is tested and recorded in decisions.md.
+- [ ] Resolve-contradiction records the player's chosen side; the evidence state stays `CONTESTED` (test).
+- [ ] Scoring: `CONTESTED` published with both sides = 5; one-sided = 0 (tests).
+- [ ] The chosen side is compared with the scenario's ground truth in the score breakdown (test for right and wrong choice).
+- [ ] Fact-Check Board shows the claim in orange ("Contested") with a resolve control and a "publish both sides" option on the Publish Screen.
+
+---
+
+## T-007 · Retraction penalties
+
+**Blocked by:** T-006
+**Read first:** docs/specs/requirements.md (F7, F9); research/tables/tbl04_scoring_rubric.md
+
+**Acceptance criteria**
+- [ ] -25 when a claim whose ground truth is `FALSE` is published as true (test).
+- [ ] -25 when a claim backed only by a single LOW-reliability source is published as fact (test).
+- [ ] A wrong contradiction choice triggers the retraction rule as specified; the case is tested.
+- [ ] Whether penalties stack on one claim is decided, recorded in decisions.md, and tested.
+- [ ] Results screen shows each penalty as its own line with the reason.
+
+---
+
+## T-008 · Ethics warning before publishing
+
+**Blocked by:** T-007
+**Read first:** docs/specs/requirements.md (F11); docs/specs/architecture.md (Data Model: dialogue-choice risk, Key Flow 5)
+
+**Acceptance criteria**
+- [ ] An engine function returns the list of warnings for a draft front page; no UI logic decides them.
+- [ ] Warnings fire for selected claims that carry dialogue-choice risk and for reliance on a single anonymous source (tests). The anonymous-source field is added to the schema and documented in the Data Model.
+- [ ] A clean draft returns no warnings (test).
+- [ ] The Publish Screen shows warnings in a confirm step; the player can go back or publish anyway.
+
+---
+
+## T-009 · Newsroom HUD, Main Menu, and Pause/Settings
+
+**Blocked by:** T-004, T-005
+**Read first:** docs/specs/requirements.md (F12, F13); research/figures/fig08_screen_flow_diagram.md
+
+**Acceptance criteria**
+- [ ] Main Menu starts the scenario and leads to the Scenario Brief.
+- [ ] HUD (HTML/CSS) shows deadline, interview budget, each NPC's status, each claim's colour state, and buttons for Fact-Check Board and Publish; Publish follows F8.
+- [ ] HUD values come from engine/RoundController state and update after every action without a reload.
+- [ ] Pause/Settings opens with Esc, stops the deadline clock while open, and resumes it.
+- [ ] Every screen in F12 except the 3D newsroom is reachable per the screen-flow figure.
+
+---
+
+## T-010 · Secondary scores and per-claim debrief
+
+**Blocked by:** T-007
+**Read first:** docs/specs/requirements.md (F10); docs/specs/architecture.md (Risks: tunable formulas); research/tables/tbl04_scoring_rubric.md; research/figures/fig06_scoring_breakdown.md
+
+**Acceptance criteria**
+- [ ] Scorer adds verification depth (0–25), source quality (0–15), newsworthiness (0–10), and speed bonus (0–10), each clamped to its range (tests at the bounds).
+- [ ] Speed bonus is 0 unless accuracy exceeds the threshold (tests just under and just over).
+- [ ] Formulas and starting constants live in one config object and are written down in decisions.md as tunable.
+- [ ] Results/Debrief lists each published claim: its evidence state, ground truth, points, and penalties, plus the secondary scores.
+
+---
+
+## T-011 · Editor: author a scenario and export JSON
+
+**Blocked by:** T-006
+**Read first:** docs/specs/architecture.md (Scenario editor); docs/specs/requirements.md (NFR 4); research/tables/tbl02_scenario_schema_fields.md
+
+**Acceptance criteria**
+- [ ] The editor form adds and edits NPCs (with dialogue choices), claims (with evidence refs), documents, and publish options.
+- [ ] Export downloads a `.json` file; importing an existing scenario fills the form.
+- [ ] Round-trip test: `mvp.json` → import → export → `ScenarioLoader` gives an equal `Scenario`.
+- [ ] Validation errors from `ScenarioLoader` are shown next to the form, and export is blocked while they exist.
+
+---
+
+## T-012 · Editor: live claim-state preview
+
+**Blocked by:** T-011
+**Read first:** docs/specs/architecture.md (Scenario editor, VerificationEngine)
+
+**Acceptance criteria**
+- [ ] The author ticks which evidence a hypothetical player has gathered; each claim's computed state is shown with the F13 colours.
+- [ ] The preview calls the shared `VerificationEngine`; the editor has no verification logic of its own.
+- [ ] The preview updates when the scenario data changes, without reloading the page.
+
+---
+
+## T-013 · Second scenario built in the editor and playable
+
+**Blocked by:** T-010, T-012
+**Read first:** research/chapters/04_chapter4_game_design_development.md; research/tables/tbl01_competency_matrix.md
+
+**Acceptance criteria**
+- [ ] A scenario with at least 3 NPCs (one per reliability level), at least 3 claims (one `TRUE`, one `FALSE`, one `CONTESTED`), and at least 2 documents is made with the editor and saved in `scenarios/`.
+- [ ] The Main Menu lets the player choose between scenarios.
+- [ ] A Vitest "playthrough" test runs a scripted sequence of actions on it and asserts the final score.
+- [ ] Every claim state can be reached in play (checked by tests or the editor preview).
+
+---
+
+## T-014 · Deploy the client to free static hosting
+
+**Blocked by:** T-009
+**Read first:** PROJECT.md (Tech Stack, Constraints); docs/specs/architecture.md (Risks: hosting)
+
+**Acceptance criteria**
+- [ ] A production build is served from a free static host at a public URL; the host is recorded in decisions.md.
+- [ ] One documented command or a CI job deploys it.
+- [ ] A full scenario plays in Chrome, Edge, and Firefox from that URL.
+
+---
+
+## T-015 · Top-down placeholder newsroom in Three.js
+
+**Blocked by:** T-009
+**Read first:** PROJECT.md (Constraints: art style); docs/specs/requirements.md (NFR 3, NFR 5); docs/specs/architecture.md (Browser client, Assumption: WebGL performance)
+
+**Acceptance criteria**
+- [ ] A top-down, flat-shaded room with one placeholder object per NPC and a documents desk, using a 5–8 colour palette and one accent colour for interactables.
+- [ ] Clicking an NPC opens their Interview Screen; clicking the desk opens documents. The HTML HUD is shown over the canvas.
+- [ ] The Three.js code is only in `client/`; `engine/` is unchanged.
+- [ ] A low-graphics setting (lower pixel ratio, no shadows/antialias) exists in Settings.
+- [ ] Frame rate on the weakest available lab PC is recorded in architecture.md, with low-graphics on and off.
+
+---
+
+## T-016 · Offline single-player (PWA)
+
+**Blocked by:** T-014
+**Read first:** docs/specs/requirements.md (NFR 6); docs/specs/architecture.md (Risks: lab internet)
+
+**Acceptance criteria**
+- [ ] The app has a web manifest and a service worker and can be installed from Chrome/Edge.
+- [ ] After one online load, a full scenario plays with the network off (DevTools Offline), including models and scenario JSON.
+- [ ] A new deploy is picked up on the next online load (the update strategy is documented).
+
+---
+
+## T-017 · 1v1: host and join a room by code
+
+**Blocked by:** T-013, OQ-14 (choose `ws` or Colyseus, and the free server host; record in decisions.md)
+**Read first:** docs/specs/decisions.md (1v1 networking); docs/specs/requirements.md (F14); docs/specs/architecture.md (Match server, Build Order 4)
+
+**Acceptance criteria**
+- [ ] `server/` workspace: a Node.js WebSocket server that creates a room and returns a short room code.
+- [ ] Lobby screen: Host shows the code; Join takes a code; both see "opponent connected".
+- [ ] A wrong or full room code gives a clear error (server test).
+- [ ] The server runs locally with one command (lab fallback) and on the chosen host.
+
+---
+
+## T-018 · 1v1: shared tip and opponent status
+
+**Blocked by:** T-017
+**Read first:** docs/specs/requirements.md (F4, F15); docs/specs/architecture.md (Key Flow 1, Risks: ground truth exposure)
+
+**Acceptance criteria**
+- [ ] Both players get the same scenario tip and the same timer from the server.
+- [ ] Only events are sent (interviewed NPC id, unlocked claim id, requested document id), never per-frame data.
+- [ ] The client receives only content it has unlocked; ground-truth fields are never sent (server test inspects outgoing messages).
+- [ ] Each player sees opponent status (e.g. counts of NPCs interviewed and claims heard) but not their content.
+- [ ] Players cannot change each other's state (F4).
+
+---
+
+## T-019 · 1v1: exclusive sources, first claim wins
+
+**Blocked by:** T-018
+**Read first:** docs/specs/requirements.md (F4); docs/specs/architecture.md (Key Flow 2, Risks: exclusive-source races)
+
+**Acceptance criteria**
+- [ ] A source marked exclusive in the scenario is given to the first player whose interview request reaches the server; the other is told it is taken.
+- [ ] Two requests arriving together give exactly one winner (server test).
+- [ ] The losing player's budget is not spent.
+
+---
+
+## T-020 · 1v1: server scoring and head-to-head reveal
+
+**Blocked by:** T-019
+**Read first:** docs/specs/requirements.md (F14, F15); docs/specs/architecture.md (Key Flows 5–6)
+
+**Acceptance criteria**
+- [ ] Each client submits its front page; the server scores it with the shared `PublishScorer`.
+- [ ] When both have published (or the timer ends), both front pages are revealed together.
+- [ ] The debrief shows both pages, both score breakdowns, and the decision that made the biggest point difference (the rule for choosing it is tested).
+- [ ] A disconnect before publishing ends the match cleanly for the other player.

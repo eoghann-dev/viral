@@ -1,0 +1,57 @@
+# Architecture
+
+## Components
+
+- **ScenarioLoader:** Parses JSON into `Scenario`, `NPC`, `Claim`, `Document`, and `PublishOption` objects.
+- **InterviewSystem:** Enforces question/interview budgets, updates trust, and unlocks claims from dialogue choices.
+- **VerificationEngine:** Pure TypeScript function of a claim and gathered evidence returning the computed verification state.
+- **PublishScorer:** Pure TypeScript function of a submitted front page and scenario returning a score breakdown, including penalties and secondary categories.
+- **RoundController:** Owns round timer and local game state; later coordinates host-client state synchronization.
+- **Scenario editor:** Web form that exports JSON for the loader and imports the rules engine to preview claim states while authoring.
+- **Browser client:** Three.js (WebGL) renders the top-down low-poly newsroom from glTF models made in Blender; HTML/CSS presents interviews, evidence, documents, publishing, results, and settings. Placeholder newsroom art is acceptable while the rules engine is being validated. Packaged as a PWA so single-player works offline after the first load.
+- **Match server (1v1 only):** Small Node.js WebSocket server. The host creates a room and receives a room code; the client joins with it. The server relays investigation events, arbitrates exclusive-source claims, holds scenario ground truth, and runs the PublishScorer.
+
+## Code Layout
+
+- `engine/`: rules engine package (ScenarioLoader, InterviewSystem, VerificationEngine, PublishScorer) with Vitest tests; no DOM, Three.js, or network imports.
+- `client/`: browser game (Vite, Three.js, HTML/CSS UI).
+- `editor/`: scenario editor web form.
+- `server/`: 1v1 match server (added in phase 4).
+- `scenarios/`: scenario JSON files.
+
+## Data Model
+
+- **Scenario:** NPCs, documents, claims, and publish options.
+- **NPC:** id, name, reliability (`LOW`/`MEDIUM`/`HIGH`), interview slots, and dialogue choices with angle, trust delta, unlocked claims, and risk.
+- **Document:** id, text, strength (1-3), and stance map.
+- **Claim:** id, text, ground-truth status (`TRUE`/`FALSE`/`CONTESTED`), evidence references (source id, stance, strength), and verification-required flag.
+- **PublishOption:** headline and claim ids.
+- **Player evidence state:** gathered evidence, verification state, and any chosen side for a contested claim. The chosen side does not change the evidence state.
+- **Front page:** headline, story, and selected claims.
+
+## Key Flows
+
+1. Load a scenario; in 1v1, both players receive the same tip and work in independent workspaces.
+2. Interview NPCs within the question budget. Choices adjust trust and unlock claims; in 1v1, an exclusive source is claimed by the first player to reach it.
+3. Gather documents and cross-reference evidence. The verification engine derives claim states from independent sources, reliability, document strength, and conflicts.
+4. Resolve contradictions by choosing a side or publish both sides. A chosen side is checked against scenario ground truth at scoring; incorrect choices can incur a retraction.
+5. Submit the front page. The scorer calculates claim points, penalties, secondary scores, and any eligible speed bonus. Show an ethics warning before publication when appropriate.
+6. Present a results/debrief. In 1v1, reveal both front pages and compare scores and decisive choices.
+
+## Build Order
+
+1. Implement the deterministic rules engine as a TypeScript package with Vitest unit tests, beginning with one scenario, one NPC, one claim, and one document.
+2. Build the web scenario editor and JSON output before creating 3D scenes.
+3. Expand scenarios and build the single-player browser client; test it on the lowest-spec lab PC available.
+4. Add the 1v1 match server and lobby after validating the single-player loop. Synchronize only investigation and publishing events/state, not per-frame movement.
+
+## Risks and Assumptions
+
+- **Risk:** Conflicting evidence, source reliability, and primary-document precedence can interact. Keep precedence rules explicit and cover combinations with unit tests.
+- **Risk:** Networking and exclusive-source races can expand scope; defer multiplayer until the single-player loop is stable.
+- **Assumption:** The concrete time cost for document requests, round deadline, accuracy threshold, confidence handling beyond the fixed documented multiplier, and exact secondary-score formulas will be tuned during prototyping; the supplied example values are starting points.
+- **Risk:** Scenario JSON delivered to the browser exposes ground truth to anyone using developer tools. Acceptable for single-player practice; in 1v1, send clients only unlocked content and score on the server.
+- **Risk:** Lab internet may be unreliable. Single-player must work offline through the PWA cache; 1v1 needs a connection to the match server (or a server run on one lab PC).
+- **Risk:** Free hosting tiers may sleep or impose quotas. Wake the server before sessions and keep a local fallback.
+- **Assumption:** WebGL performance for a low-poly flat-shaded room is acceptable on integrated graphics; verify early on the weakest lab PC and provide a low-graphics setting.
+- **Assumption:** The scenario editor is a lightweight authoring tool built with the same Vite/TypeScript tooling; its hosting is not yet selected.
