@@ -243,6 +243,58 @@ export const CAST: Readonly<Record<string, Appearance>> = {
     headwearColor: COLORS.navy,
     accessory: 'badge',
   },
+  // ayuda_bagong_pagasa.json
+  npc_bong: {
+    ...base,
+    skin: SKIN.medium,
+    hairStyle: 'short',
+    clothes: COLORS.teal,
+    headwear: 'cap',
+    headwearColor: COLORS.ink,
+  },
+  npc_carmen: {
+    ...base,
+    skin: SKIN.light,
+    hair: HAIR.brown,
+    hairStyle: 'bun',
+    outfit: 'apron',
+    clothes: COLORS.wood,
+    accessory: 'earrings',
+  },
+  npc_salazar: {
+    ...base,
+    skin: SKIN.deep,
+    hairStyle: 'short',
+    outfit: 'uniform',
+    clothes: COLORS.brick,
+    facialHair: 'mustache',
+  },
+  npc_pascual: {
+    ...base,
+    skin: SKIN.medium,
+    hair: HAIR.gray,
+    hairStyle: 'side',
+    outfit: 'polo',
+    clothes: COLORS.cream,
+    glasses: true,
+  },
+  npc_rosing: {
+    ...base,
+    skin: SKIN.deep,
+    hair: HAIR.gray,
+    hairStyle: 'long',
+    clothes: COLORS.navy,
+  },
+  npc_manalo: {
+    ...base,
+    skin: SKIN.light,
+    hair: HAIR.black,
+    hairStyle: 'bun',
+    outfit: 'blazer',
+    clothes: COLORS.teal,
+    glasses: true,
+    accessory: 'badge',
+  },
 };
 
 const FALLBACK_SKIN = Object.values(SKIN);
