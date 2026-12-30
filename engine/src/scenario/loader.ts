@@ -264,6 +264,7 @@ function readDialogue(r: Reader, input: unknown, path: string): DialogueChoice {
   const obj = r.object(input, path);
   return {
     angle: r.string(obj, 'angle', path),
+    reply: r.string(obj, 'reply', path),
     trustDelta: r.integer(obj, 'trustDelta', path),
     unlocks: r.stringArray(obj, 'unlocks', path),
     risk: r.string(obj, 'risk', path),

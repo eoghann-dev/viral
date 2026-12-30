@@ -196,8 +196,9 @@
       "bases:Create new base": false
     }
   },
-  "active": "905dfa818445c2e8",
+  "active": "ecfe1f1d55250d52",
   "lastOpenFiles": [
+    "research/tables/sedCxuYju",
     "sedn61RtC",
     "docs/specs/architecture.md.tmp.8415.ad35826d8935",
     "PROJECT.md",
@@ -232,7 +233,6 @@
     "research/articles/game_design_technical",
     "research/articles/fact_checking_misinformation",
     "research/tables",
-    "research/references",
-    "research/notes"
+    "research/references"
   ]
 }

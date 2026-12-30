@@ -2,7 +2,7 @@
 
 A choice-based newsroom simulation in the browser: receive a tip, interview sources, fact-check claims, and publish a front page.
 
-> Status: the client loads `scenarios/mvp.json` through the engine's ScenarioLoader and shows the Scenario Brief (T-001). See `VIRAL-Knowledge/TICKETS.md` for the plan.
+> Status: the client loads `scenarios/mvp.json` through the engine's ScenarioLoader and shows the Scenario Brief (T-001); from there the player interviews an NPC and hears a claim, shown as Unverified (T-002). See `VIRAL-Knowledge/TICKETS.md` for the plan.
 
 ## Prerequisites
 

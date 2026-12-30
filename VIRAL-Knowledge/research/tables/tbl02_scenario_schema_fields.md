@@ -28,13 +28,14 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | `reliability` | enum string | Yes | Source reliability: `LOW`, `MEDIUM`, or `HIGH`. | `"MEDIUM"` |
 | `interviewSlots` | integer | Yes | Number of questions the player may ask this NPC. | `2` |
 | `exclusive` | boolean | No | In 1v1, whether the first player to claim this NPC secures the source exclusively. | `true` |
-| `dialogue` | array of dialogue objects | Yes | Question/angle choices and their effects. | `[ { "angle": "Ask for the inspection record", "trustDelta": 1, "unlocks": ["claim_lifted"], "risk": "low" } ]` |
+| `dialogue` | array of dialogue objects | Yes | Question/angle choices and their effects. | `[ { "angle": "Ask for the inspection record", "reply": "It is filed at the health office.", "trustDelta": 1, "unlocks": ["claim_lifted"], "risk": "low" } ]` |
 
 ### NPC.dialogue[] entry
 
 | Field | Type | Required | Description | Example |
 |---|---|---|---|---|
 | `angle` | string | Yes | The interview angle or question choice presented to the player. | `"Ask who authorized the lifting"` |
+| `reply` | string | Yes | What the NPC says when the player chooses this angle (added in T-002). | `"The captain signed it himself."` |
 | `trustDelta` | integer | Yes | Change in source trust resulting from the choice (positive, zero, or negative). | `1` |
 | `unlocks` | array of string | Yes | Claim ids made available by selecting this dialogue choice. | `["claim_lifted"]` |
 | `risk` | string | Yes | Risk marker used for ethics warnings and scenario balancing (e.g., low, medium, high). | `"medium"` |
@@ -92,7 +93,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
       "interviewSlots": 2,
       "exclusive": false,
       "dialogue": [
-        { "angle": "Ask what she saw", "trustDelta": 0, "unlocks": ["claim_lifted"], "risk": "low" }
+        { "angle": "Ask what she saw", "reply": "They lifted it before the test.", "trustDelta": 0, "unlocks": ["claim_lifted"], "risk": "low" }
       ]
     }
   ],

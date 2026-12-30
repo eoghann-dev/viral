@@ -1,7 +1,7 @@
 import type { Scenario } from '@viral/engine';
 
 /** Scenario Brief (F12): the title, the tip that opens the round, and the brief. */
-export function renderBrief(scenario: Scenario): HTMLElement {
+export function renderBrief(scenario: Scenario, onStart: () => void): HTMLElement {
   const screen = document.createElement('section');
   screen.className = 'screen brief';
   screen.setAttribute('aria-labelledby', 'brief-title');
@@ -22,7 +22,13 @@ export function renderBrief(scenario: Scenario): HTMLElement {
   brief.className = 'brief-text';
   brief.textContent = scenario.brief;
 
-  screen.append(label, title, tip, brief);
+  const start = document.createElement('button');
+  start.type = 'button';
+  start.className = 'primary';
+  start.textContent = 'Start investigating';
+  start.addEventListener('click', onStart);
+
+  screen.append(label, title, tip, brief, start);
   return screen;
 }
 

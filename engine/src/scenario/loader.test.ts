@@ -22,7 +22,9 @@ function validInput() {
         name: 'A',
         reliability: 'MEDIUM',
         interviewSlots: 2,
-        dialogue: [{ angle: 'Ask', trustDelta: 1, unlocks: ['claim_a'], risk: 'low' }],
+        dialogue: [
+          { angle: 'Ask', reply: 'Yes.', trustDelta: 1, unlocks: ['claim_a'], risk: 'low' },
+        ],
       },
     ],
     documents: [{ id: 'doc_a', text: 'Record.', strength: 3, stanceMap: { claim_a: 'support' } }],

@@ -24,6 +24,7 @@ npm workspaces, declared in the root `package.json`:
 - `scenarios/` (`@viral/scenarios`): scenario JSON files, imported as `@viral/scenarios/<name>.json` (the package exports `./*.json`). The client depends on it; the engine uses it only in tests (dev dependency).
 
 Engine modules: `engine/src/scenario/types.ts` (the Data Model as read-only TypeScript types) and `engine/src/scenario/loader.ts` (ScenarioLoader: `loadScenario(json value)` and `parseScenario(text)` throw a `ScenarioValidationError`; `validateScenario` returns `{ ok, scenario | issues }`). Each issue has the path of the field at fault, e.g. `npcs[0].reliability`, and every issue is reported at once. The loader checks types, the reliability, truth-status, and stance enums, document strength 1–3, unique ids (NPCs and documents share one id namespace, since evidence names either as `sourceId`), and that every referenced claim and evidence source is defined. Fields outside the schema are dropped.
+  `engine/src/interview/system.ts` (InterviewSystem): `startInterviews(scenario)` gives the start-of-round `InterviewState` (remaining budget, trust per NPC starting at 0, questions asked, and claim id → source ids heard from, each source once; no score field, F3). `askQuestion(scenario, state, npcId, choiceIndex)` returns `{ ok: true, state, reply, newlyHeard }` or `{ ok: false, state, reason }` with the input state unchanged; it rejects `UNKNOWN_NPC`, `UNKNOWN_CHOICE`, `BUDGET_EXHAUSTED`, `NPC_SLOTS_EXHAUSTED` (the NPC's `interviewSlots` used up), and `ALREADY_ASKED`. `engine/src/verification/claimState.ts` (VerificationEngine, so far): `CLAIM_STATES` and `computeClaimState(heardFrom)`, which gives `UNHEARD` or `HEARD_SINGLE_SOURCE`; later tickets add the other states.
 - `server/`: 1v1 match server, not created yet (added in phase 4, T-017).
 
 Shared config at the root: `tsconfig.base.json` (`strict`, extended by every workspace), `eslint.config.js`, `.prettierrc.json`, `.env.example`. Both Vite apps read `.env` from the root (`envDir: '..'`); only `VITE_`-prefixed variables reach browser code, and every variable has a default.
@@ -33,7 +34,7 @@ Root scripts: `dev` / `dev:client`, `dev:editor`, `build` (client and editor), `
 ## Data Model
 
 - **Scenario:** NPCs, documents, claims, and publish options.
-- **NPC:** id, name, reliability (`LOW`/`MEDIUM`/`HIGH`), interview slots, and dialogue choices with angle, trust delta, unlocked claims, and risk.
+- **NPC:** id, name, reliability (`LOW`/`MEDIUM`/`HIGH`), interview slots, and dialogue choices with angle, reply, trust delta, unlocked claims, and risk.
 - **Document:** id, text, strength (1-3), and stance map.
 - **Claim:** id, text, ground-truth status (`TRUE`/`FALSE`/`CONTESTED`), evidence references (source id, stance, strength), and verification-required flag.
 - **PublishOption:** headline and claim ids.
