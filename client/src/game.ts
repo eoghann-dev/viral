@@ -47,8 +47,8 @@ const loadSceneModule = () => import('./scene/newsroomScene');
 export class Game {
   private round: RoundState;
   private npcId: string | undefined;
-  /** NPC id → the reply to the last question asked of that NPC. */
-  private lastReplies = new Map<string, { angle: string; reply: string }>();
+  /** NPC id → the last question asked of that NPC (its index) and the reply. */
+  private lastReplies = new Map<string, { choiceIndex: number; reply: string }>();
   private draft: FrontPage;
   private clock: ReturnType<typeof setInterval> | undefined;
   /** True from "Start investigating" until the front page is published. */
@@ -226,10 +226,7 @@ export class Game {
             const result = ask(this.scenario, this.round, id, choiceIndex);
             if (!result.ok) return;
             this.round = result.state;
-            this.lastReplies.set(id, {
-              angle: npc.dialogue[choiceIndex]?.angle ?? '',
-              reply: result.reply,
-            });
+            this.lastReplies.set(id, { choiceIndex, reply: result.reply });
             this.showInterview(id);
           },
           onBack: () => this.showNewsroom(),

@@ -31,6 +31,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-018 | 1v1: shared tip and opponent status                        | Todo   | T-017             |      |
 | T-019 | 1v1: exclusive sources, first claim wins                   | Todo   | T-018             |      |
 | T-020 | 1v1: server scoring and head-to-head reveal                | Todo   | T-019             |      |
+| T-021 | Choices that unlock dialogue, NPCs, and documents          | Todo   | T-013             |      |
 
 ---
 
@@ -264,6 +265,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 **Blocked by:** T-009
 **Read first:** PROJECT.md (Constraints: art style); docs/specs/requirements.md (NFR 3, NFR 5); docs/specs/architecture.md (Browser client, Assumption: WebGL performance)
 **Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30 except the last criterion. The frame rate must be measured by the user on the weakest lab PC (open the game with `?fps`, enter the newsroom, read the counter with each graphics setting) and recorded in architecture.md; until then the ticket stays In Progress. A development-machine baseline (software WebGL) is recorded there for comparison. Rules in decisions.md.
+**Follow-up (2026-12-30):** at the user's request (moodboard in `assets/moodboard.png`), the figures became low-poly people and interviews got illustrated portraits in a visual-novel layout; see decisions.md (Character art). The frame rate must be re-measured on the lab PC with the new art.
 
 **Acceptance criteria**
 - [x] A top-down, flat-shaded room with one placeholder object per NPC and a documents desk, using a 5–8 colour palette and one accent colour for interactables.
@@ -335,3 +337,19 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 - [ ] When both have published (or the timer ends), both front pages are revealed together.
 - [ ] The debrief shows both pages, both score breakdowns, and the decision that made the biggest point difference (the rule for choosing it is tested).
 - [ ] A disconnect before publishing ends the match cleanly for the other player.
+
+---
+
+## T-021 · Choices that unlock dialogue, NPCs, and documents
+
+**Blocked by:** T-013
+**Read first:** docs/specs/requirements.md (F2, F3); research/tables/tbl02_scenario_schema_fields.md; docs/specs/architecture.md (InterviewSystem, RoundController)
+
+Requested by the user (2026-12-30): picking a dialogue choice can unlock new choices, a new source, or a new document, so an investigation opens up as the player follows leads.
+
+**Acceptance criteria**
+- [ ] The scenario schema lets a dialogue choice reveal follow-up dialogue choices (of the same or another NPC), a hidden NPC, and a hidden document; the ScenarioLoader validates every reference, and scenarios without the new fields behave as before.
+- [ ] The engine refuses to ask a hidden choice, interview a hidden NPC, or request a hidden document until it is revealed (tests for each, and for revealing through another NPC).
+- [ ] The client shows what was just unlocked after a reply, and hidden NPCs and documents stay out of the newsroom, HUD, and records desk until revealed.
+- [ ] The editor can set what each choice reveals and what starts hidden; the claim-state preview respects it.
+- [ ] `fire_talahiban.json` uses all three kinds of unlock, and its tests still show every claim state can be reached.

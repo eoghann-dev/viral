@@ -1,0 +1,146 @@
+/**
+ * How each character looks (presentation only; the scenario schema has no art
+ * fields). One appearance drives both the 2D interview portrait and the 3D
+ * figure, so a source looks the same everywhere. Placeholder art drawn in code;
+ * the team's own art can replace it per character later.
+ */
+
+/** Scene and clothing palette (NFR 5): seven colours; skin and hair tones are separate. */
+export const COLORS = {
+  ink: '#2b2a33',
+  cream: '#f3e6cf',
+  paper: '#fffaf0',
+  wood: '#a8734f',
+  teal: '#3f8a87',
+  brick: '#c2553f',
+  navy: '#33456b',
+} as const;
+
+/** The one interaction accent (rings, focus, highlights). */
+export const ACCENT_COLOR = '#f0a04b';
+
+export const SKIN = { light: '#f2cda8', medium: '#d9a27a', deep: '#a8714e' } as const;
+export const HAIR = { black: '#26232a', brown: '#6b4630', gray: '#a3a09a' } as const;
+
+export type HairStyle = 'short' | 'side' | 'long' | 'bun' | 'bald';
+export type Outfit = 'shirt' | 'polo' | 'blazer' | 'uniform' | 'apron';
+export type Headwear = 'none' | 'cap' | 'helmet';
+export type Accessory = 'none' | 'amulet' | 'necklace' | 'badge' | 'earrings';
+export type FacialHair = 'none' | 'mustache' | 'beard';
+export type Expression = 'neutral' | 'smile' | 'worried' | 'annoyed';
+
+export interface Appearance {
+  readonly skin: string;
+  readonly hair: string;
+  readonly hairStyle: HairStyle;
+  readonly outfit: Outfit;
+  /** Main clothing colour. */
+  readonly clothes: string;
+  readonly headwear: Headwear;
+  /** Headwear colour, when worn. */
+  readonly headwearColor: string;
+  readonly glasses: boolean;
+  readonly facialHair: FacialHair;
+  readonly accessory: Accessory;
+}
+
+const base: Appearance = {
+  skin: SKIN.medium,
+  hair: HAIR.black,
+  hairStyle: 'short',
+  outfit: 'shirt',
+  clothes: COLORS.teal,
+  headwear: 'none',
+  headwearColor: COLORS.brick,
+  glasses: false,
+  facialHair: 'none',
+  accessory: 'none',
+};
+
+/** The characters of the shipped scenarios, by NPC id. */
+export const CAST: Readonly<Record<string, Appearance>> = {
+  // mvp.json
+  npc_ana: { ...base, hairStyle: 'long', clothes: COLORS.brick, accessory: 'necklace' },
+  npc_ramon: {
+    ...base,
+    skin: SKIN.deep,
+    outfit: 'polo',
+    clothes: COLORS.navy,
+    headwear: 'cap',
+    headwearColor: COLORS.brick,
+    facialHair: 'mustache',
+  },
+  // fire_talahiban.json
+  npc_oscar: {
+    ...base,
+    skin: SKIN.light,
+    hair: HAIR.gray,
+    hairStyle: 'side',
+    outfit: 'blazer',
+    clothes: COLORS.ink,
+    glasses: true,
+    facialHair: 'beard',
+    accessory: 'amulet',
+  },
+  npc_berto: {
+    ...base,
+    skin: SKIN.deep,
+    hairStyle: 'bald',
+    outfit: 'apron',
+    clothes: COLORS.teal,
+    facialHair: 'mustache',
+  },
+  npc_kapitana: {
+    ...base,
+    skin: SKIN.light,
+    hairStyle: 'bun',
+    outfit: 'blazer',
+    clothes: COLORS.brick,
+    accessory: 'earrings',
+  },
+  npc_jasmine: {
+    ...base,
+    hair: HAIR.brown,
+    hairStyle: 'short',
+    outfit: 'uniform',
+    clothes: COLORS.navy,
+    headwear: 'helmet',
+    headwearColor: COLORS.brick,
+    accessory: 'badge',
+  },
+};
+
+const FALLBACK_SKIN = Object.values(SKIN);
+const FALLBACK_HAIR = Object.values(HAIR);
+const FALLBACK_STYLE: readonly HairStyle[] = ['short', 'side', 'long', 'bun'];
+const FALLBACK_OUTFIT: readonly Outfit[] = ['shirt', 'polo', 'blazer'];
+const FALLBACK_CLOTHES = [COLORS.teal, COLORS.brick, COLORS.navy, COLORS.wood];
+
+/** The character's look: from the cast, or a stable look picked from the NPC id. */
+export function appearanceFor(npcId: string): Appearance {
+  const known = CAST[npcId];
+  if (known) return known;
+  let hash = 0;
+  for (const char of npcId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  const pick = <T>(list: readonly T[], salt: number): T =>
+    list[((hash >>> salt) + salt) % list.length] as T;
+  return {
+    ...base,
+    skin: pick(FALLBACK_SKIN, 0),
+    hair: pick(FALLBACK_HAIR, 3),
+    hairStyle: pick(FALLBACK_STYLE, 6),
+    outfit: pick(FALLBACK_OUTFIT, 9),
+    clothes: pick(FALLBACK_CLOTHES, 12),
+  };
+}
+
+/** The face to show after a reply: pleased, put out, or uneasy (a risky question). */
+export function expressionAfter(
+  choice: { trustDelta: number; risk: string } | undefined,
+): Expression {
+  if (!choice) return 'neutral';
+  if (choice.risk.toLowerCase() !== 'low') return 'worried';
+  if (choice.trustDelta > 0) return 'smile';
+  if (choice.trustDelta < 0) return 'annoyed';
+  return 'neutral';
+}

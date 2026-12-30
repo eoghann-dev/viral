@@ -1,3 +1,5 @@
+import { appearanceFor } from '../art/cast';
+import { renderPortrait } from '../art/portrait';
 import type { HudSummary } from '@viral/engine';
 import { progressText } from '../screens/newsroom';
 import { renderBadge } from './claims';
@@ -78,11 +80,17 @@ export function renderRoundLayout(
     if (place === 'interview' && current?.npcId === npc.npcId) {
       button.setAttribute('aria-current', 'page');
     }
+    const avatar = document.createElement('span');
+    avatar.className = 'hud-avatar';
+    avatar.append(renderPortrait(appearanceFor(npc.npcId), 'neutral', 'portrait portrait-small'));
+    const text = document.createElement('span');
+    text.className = 'hud-source-text';
     const name = document.createElement('span');
     name.textContent = npc.name;
     const meta = document.createElement('small');
     meta.textContent = `${npc.reliability} · ${progressText(npc)}`;
-    button.append(name, meta);
+    text.append(name, meta);
+    button.append(avatar, text);
     button.addEventListener('click', () => actions.onInterview(npc.npcId));
     item.append(button);
     sources.append(item);
