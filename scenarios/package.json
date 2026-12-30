@@ -2,5 +2,8 @@
   "name": "@viral/scenarios",
   "version": "0.0.0",
   "private": true,
-  "description": "Scenario JSON files loaded by the engine's ScenarioLoader."
+  "description": "Scenario JSON files loaded by the engine's ScenarioLoader.",
+  "exports": {
+    "./*.json": "./*.json"
+  }
 }

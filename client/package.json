@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@viral/engine": "*"
+    "@viral/engine": "*",
+    "@viral/scenarios": "*"
   }
 }

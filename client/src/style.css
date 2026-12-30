@@ -1,12 +1,53 @@
 :root {
   font-family: system-ui, sans-serif;
+  line-height: 1.5;
   color: #1d1d1f;
   background: #f4f1ea;
 }
 
 body {
   margin: 0;
+}
+
+#app {
   display: grid;
   min-height: 100vh;
   place-items: center;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+
+.screen {
+  width: 100%;
+  max-width: 40rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b6256;
+}
+
+.brief h1 {
+  margin: 0.25rem 0 1.5rem;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.tip {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid #1d1d1f;
+  background: #fffdf8;
+  font-size: 1.15rem;
+}
+
+.load-error pre {
+  white-space: pre-wrap;
+  padding: 1rem;
+  background: #fffdf8;
+  border: 1px solid #c4b8a6;
 }

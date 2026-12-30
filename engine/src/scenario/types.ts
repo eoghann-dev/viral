@@ -1,0 +1,80 @@
+/**
+ * Scenario data model (docs/specs/architecture.md, Data Model;
+ * research/tables/tbl02_scenario_schema_fields.md). Objects are read-only:
+ * the engine never mutates a loaded scenario.
+ */
+
+export const RELIABILITIES = ['LOW', 'MEDIUM', 'HIGH'] as const;
+export type Reliability = (typeof RELIABILITIES)[number];
+
+export const TRUTH_STATUSES = ['TRUE', 'FALSE', 'CONTESTED'] as const;
+export type TruthStatus = (typeof TRUTH_STATUSES)[number];
+
+export const STANCES = ['support', 'contradict', 'neutral'] as const;
+export type Stance = (typeof STANCES)[number];
+
+export interface DialogueChoice {
+  readonly angle: string;
+  readonly trustDelta: number;
+  /** Claim ids unlocked by choosing this angle. */
+  readonly unlocks: readonly string[];
+  /** Risk marker for ethics warnings and balancing (e.g. low, medium, high). */
+  readonly risk: string;
+}
+
+export interface NPC {
+  readonly id: string;
+  readonly name: string;
+  readonly reliability: Reliability;
+  readonly interviewSlots: number;
+  /** 1v1 only: the first player to claim this NPC secures the source. */
+  readonly exclusive?: boolean;
+  readonly dialogue: readonly DialogueChoice[];
+}
+
+export interface Document {
+  readonly id: string;
+  readonly text: string;
+  /** Documentary strength, 1–3; 3 establishes DOCUMENTED. */
+  readonly strength: number;
+  /** Claim id → this document's stance on it. */
+  readonly stanceMap: Readonly<Record<string, Stance>>;
+}
+
+export interface Evidence {
+  /** Id of the NPC or Document providing the evidence. */
+  readonly sourceId: string;
+  readonly stance: Stance;
+  readonly strength: number;
+}
+
+export interface Claim {
+  readonly id: string;
+  readonly text: string;
+  /** Ground truth; read only by the scorer. */
+  readonly truthStatus: TruthStatus;
+  readonly evidence: readonly Evidence[];
+  readonly verificationRequired: boolean;
+}
+
+export interface PublishOption {
+  readonly headline: string;
+  readonly claimIds: readonly string[];
+}
+
+export interface Scenario {
+  readonly id: string;
+  readonly title: string;
+  readonly brief: string;
+  readonly tip: string;
+  readonly deadlineSeconds: number;
+  readonly interviewBudget: number;
+  /** Time cost of the request-document action (tunable). */
+  readonly documentRequestSeconds?: number;
+  /** Accuracy needed for the speed bonus (tunable). */
+  readonly accuracyThreshold?: number;
+  readonly npcs: readonly NPC[];
+  readonly documents: readonly Document[];
+  readonly claims: readonly Claim[];
+  readonly publishOptions: readonly PublishOption[];
+}

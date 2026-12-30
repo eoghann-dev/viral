@@ -1,0 +1,52 @@
+{
+  "id": "mvp_water_advisory",
+  "title": "The Barangay Water Advisory",
+  "brief": "One source, one claim, one document. Interview the resident, check the record, and verify before you publish. File your front page before the deadline.",
+  "tip": "A resident says the barangay water advisory was lifted before the water was tested.",
+  "deadlineSeconds": 300,
+  "interviewBudget": 6,
+  "documentRequestSeconds": 45,
+  "npcs": [
+    {
+      "id": "npc_ana",
+      "name": "Ana, resident",
+      "reliability": "LOW",
+      "interviewSlots": 2,
+      "exclusive": false,
+      "dialogue": [
+        {
+          "angle": "Ask what she saw",
+          "trustDelta": 0,
+          "unlocks": ["claim_lifted_early"],
+          "risk": "low"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_lab_log",
+      "text": "Barangay health office lab log. Advisory lift notice posted: 12 May. Confirmatory water test scheduled: 15 May.",
+      "strength": 3,
+      "stanceMap": { "claim_lifted_early": "support" }
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim_lifted_early",
+      "text": "The water advisory was lifted before confirmatory testing.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_ana", "stance": "support", "strength": 1 },
+        { "sourceId": "doc_lab_log", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    }
+  ],
+  "publishOptions": [
+    {
+      "headline": "Water advisory lifted before testing, records show",
+      "claimIds": ["claim_lifted_early"]
+    }
+  ]
+}
