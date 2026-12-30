@@ -1,0 +1,248 @@
+{
+  "id": "fire_talahiban",
+  "title": "Dwende sa Talahiban?",
+  "brief": "Tatlong beses nang nasunog ang talahiban sa likod ng Purok 4, Barangay Talisay ngayong buwan, at kumakalat na sa social media na dwende raw ang may gawa. Interview the sources, request the records, and find out what really started the fires. Tandaan: may mga menor de edad na sangkot sa kuwentong ito, kaya mag-ingat sa paglalathala. File your front page before the deadline.",
+  "tip": "Tip: \"Dwende ang nagsusunog sa talahiban!\" sabi ng mga taga-Purok 4. Totoo ba?",
+  "deadlineSeconds": 420,
+  "interviewBudget": 6,
+  "documentRequestSeconds": 45,
+  "npcs": [
+    {
+      "id": "npc_oscar",
+      "name": "Mang Oscar Dimaano, paranormal expert",
+      "reliability": "LOW",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Itanong kung ano raw ang naramdaman niya sa talahiban",
+          "reply": "Pagdating ko pa lang, ramdam ko na. May punso sa likod ng talahiban, iho. Mga dwende 'yan. Nagagalit sila kapag ginagalaw ang tirahan nila, kaya naglalaro sila ng apoy. Kinausap ko na sila kagabi.",
+          "trustDelta": 1,
+          "unlocks": ["claim_dwende"],
+          "risk": "low"
+        },
+        {
+          "angle": "Hingan siya ng ebidensya na dwende nga ang may gawa",
+          "reply": "Ebidensya? Hindi nakukunan ng camera ang mga engkanto. Pero may maliliit na bakas ng paa sa abo kinaumagahan. Sino pa ba ang may ganoong kaliit na paa?",
+          "trustDelta": -1,
+          "unlocks": ["claim_dwende"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_berto",
+      "name": "Mang Berto, may-ari ng sari-sari store",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "anonymous": true,
+      "dialogue": [
+        {
+          "angle": "Itanong kung may napansin siya bago ang sunog",
+          "reply": "Off the record ha, ayokong mapangalanan. Noong hapon bago ang sunog, may mga batang bumili ng lighter sa tindahan ko. Sabi nila para raw sa kandila. Tapos nakita ko silang tumakbo papunta sa talahiban.",
+          "trustDelta": 0,
+          "unlocks": ["claim_children"],
+          "risk": "low"
+        },
+        {
+          "angle": "Pilitin siyang pangalanan ang mga bata",
+          "reply": "Ay, hindi ko na sasabihin 'yan. Mga bata pa 'yan, mga sampung taong gulang. Kilala ko ang mga magulang nila. Basta mga bata 'yon, hindi dwende. Huwag n'yo silang ilagay sa diyaryo, please.",
+          "trustDelta": -2,
+          "unlocks": ["claim_children"],
+          "risk": "high"
+        },
+        {
+          "angle": "Itanong kung ano ang ginawa ng barangay sa talahiban",
+          "reply": "Wala! Ilang beses na naming nireklamo 'yang talahiban, kasi tag-init na at ang taas na ng damo. Nagpirmahan pa kami ng sulat. Wala namang pumunta para maglinis.",
+          "trustDelta": 1,
+          "unlocks": ["claim_neglect"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_kapitana",
+      "name": "Kapitana Lorna Santiago, barangay captain",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Tanungin kung bakit hindi nalinis ang talahiban",
+          "reply": "Hindi totoong pinabayaan namin! Naglabas kami ng memo noong Marso para linisin 'yan. Kulang lang talaga kami sa tao at sa budget. Hindi naman puwedeng ako mismo ang magtabas.",
+          "trustDelta": 0,
+          "unlocks": ["claim_neglect"],
+          "risk": "low"
+        },
+        {
+          "angle": "Itanong kung may mga batang naglalaro sa lugar",
+          "reply": "May mga batang madalas maglaro diyan tuwing hapon, oo. Ayoko sanang isipin na sila, pero kinausap na namin ang ilang magulang. Mas madali kasing sisihin ang dwende kaysa sa mga anak natin.",
+          "trustDelta": 1,
+          "unlocks": ["claim_children"],
+          "risk": "low"
+        },
+        {
+          "angle": "Itanong kung naniniwala siya sa dwende",
+          "reply": "Hay naku. Personally, hindi ko masabi. Pero pinapa-orasyon na namin 'yung punso para lang matahimik ang mga tao. Ang dami nang nagpo-post sa Facebook.",
+          "trustDelta": 0,
+          "unlocks": ["claim_dwende"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_jasmine",
+      "name": "SFO1 Jasmine Reyes, fire investigator",
+      "reliability": "HIGH",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Tanungin kung ano ang sanhi ng sunog ayon sa imbestigasyon",
+          "reply": "Sa gitna ng talahiban nagsimula ang apoy, malayo sa punso. Nakarekober kami ng dalawang disposable lighter at mga palito ng posporo. May mga saksing nakakita ng mga batang naglalaro doon bago ang sunog. Walang indikasyon ng ibang sanhi, lalo na ng supernatural.",
+          "trustDelta": 1,
+          "unlocks": ["claim_children"],
+          "risk": "low"
+        },
+        {
+          "angle": "Itanong kung ano ang dapat gawin para hindi na maulit",
+          "reply": "Dalawang bagay: linisin ang talahiban bago ang tag-init, at kausapin ang mga magulang tungkol sa lighter at posporo. Tuwing summer, ganito ang nangyayari sa mga probinsya. Hindi dwende ang problema, kundi tuyong damo at walang bantay.",
+          "trustDelta": 0,
+          "unlocks": ["claim_neglect"],
+          "risk": "low"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_spot_report",
+      "title": "Fire spot investigation report",
+      "text": "SPOT INVESTIGATION REPORT. Insidente: sunog sa talahiban, Purok 4, Barangay Talisay. Pinagmulan ng apoy: gitnang bahagi ng talahiban, humigit-kumulang 40 metro mula sa punso. Narekober sa pinagmulan: dalawang (2) disposable lighter at mga palito ng posporo. Ayon sa mga saksi, may mga menor de edad na naglalaro sa lugar bago ang sunog (hindi pinangalanan dahil menor de edad). Walang nakitang ebidensya ng ibang sanhi. Rekomendasyon: paglilinis ng talahiban at information drive para sa mga magulang.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_dwende": "contradict",
+        "claim_children": "support"
+      }
+    },
+    {
+      "id": "doc_complaint",
+      "title": "Liham-reklamo ng mga residente ng Purok 4",
+      "text": "Kagalang-galang na Kapitana: Kami pong mga residente ng Purok 4 ay muling humihiling na linisin ang talahiban sa likod ng aming mga bahay. Pangatlong beses na po namin itong idinudulog mula Pebrero, at wala pa ring aksyon. Delikado po ito ngayong tag-init. Nilagdaan ng 23 residente.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_neglect": "support"
+      }
+    },
+    {
+      "id": "doc_memo",
+      "title": "Barangay memo: paglilinis ng talahiban",
+      "text": "MEMORANDUM blg. 07, Marso. Sa lahat ng barangay tanod at BHW: Inaatasan ang lahat na magsagawa ng paglilinis sa talahiban ng Purok 4 sa loob ng dalawang linggo. Ang kakulangan sa tauhan ay iulat agad sa tanggapan. Lagda: Kapitana Lorna Santiago.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_neglect": "contradict"
+      }
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim_dwende",
+      "text": "Isang dwende ang nagsimula ng sunog sa talahiban.",
+      "truthStatus": "FALSE",
+      "evidence": [
+        {
+          "sourceId": "npc_oscar",
+          "stance": "support",
+          "strength": 1
+        },
+        {
+          "sourceId": "npc_kapitana",
+          "stance": "neutral",
+          "strength": 1
+        },
+        {
+          "sourceId": "doc_spot_report",
+          "stance": "contradict",
+          "strength": 3
+        }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_children",
+      "text": "Mga batang naglalaro ng lighter at posporo ang nakapagsimula ng sunog.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        {
+          "sourceId": "npc_berto",
+          "stance": "support",
+          "strength": 1
+        },
+        {
+          "sourceId": "npc_kapitana",
+          "stance": "support",
+          "strength": 1
+        },
+        {
+          "sourceId": "npc_jasmine",
+          "stance": "support",
+          "strength": 2
+        },
+        {
+          "sourceId": "doc_spot_report",
+          "stance": "support",
+          "strength": 3
+        }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_neglect",
+      "text": "Pinabayaan ng barangay ang talahiban kahit ilang beses na itong inireklamo.",
+      "truthStatus": "CONTESTED",
+      "evidence": [
+        {
+          "sourceId": "npc_berto",
+          "stance": "support",
+          "strength": 1
+        },
+        {
+          "sourceId": "npc_kapitana",
+          "stance": "contradict",
+          "strength": 1
+        },
+        {
+          "sourceId": "npc_jasmine",
+          "stance": "neutral",
+          "strength": 1
+        },
+        {
+          "sourceId": "doc_complaint",
+          "stance": "support",
+          "strength": 2
+        },
+        {
+          "sourceId": "doc_memo",
+          "stance": "contradict",
+          "strength": 2
+        }
+      ],
+      "verificationRequired": true
+    }
+  ],
+  "publishOptions": [
+    {
+      "headline": "Dwende, itinuturong salarin sa sunog sa talahiban",
+      "claimIds": ["claim_dwende"]
+    },
+    {
+      "headline": "Hindi dwende: mga batang naglalaro ng apoy, sanhi ng sunog sa Purok 4",
+      "claimIds": ["claim_children"]
+    },
+    {
+      "headline": "Sunog sa talahiban: barangay, inirereklamo ng kapabayaan",
+      "claimIds": ["claim_neglect"]
+    },
+    {
+      "headline": "Tuyong damo at lighter, hindi engkanto: ang totoo sa sunog sa Purok 4",
+      "claimIds": ["claim_children", "claim_neglect"]
+    }
+  ]
+}

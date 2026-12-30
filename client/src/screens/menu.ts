@@ -1,13 +1,18 @@
 import type { Scenario } from '@viral/engine';
 
 export interface MenuView {
-  readonly scenario: Scenario;
+  readonly scenarios: readonly Scenario[];
+  readonly selectedId: string;
   readonly appTitle: string;
+  readonly onSelect: (scenarioId: string) => void;
   readonly onStart: () => void;
   readonly onSettings: () => void;
 }
 
-/** Main Menu (F12): start the scenario (leads to the Scenario Brief) or open settings. */
+/**
+ * Main Menu (F12): choose a scenario, then start it (leads to the Scenario
+ * Brief) or open settings.
+ */
 export function renderMenu(view: MenuView): HTMLElement {
   const screen = document.createElement('section');
   screen.className = 'screen menu';
@@ -21,9 +26,36 @@ export function renderMenu(view: MenuView): HTMLElement {
   tagline.className = 'muted';
   tagline.textContent = 'Get the tip. Check the facts. Publish before the deadline.';
 
-  const scenario = document.createElement('p');
-  scenario.className = 'menu-scenario';
-  scenario.textContent = `Scenario: ${view.scenario.title}`;
+  const choices = document.createElement('fieldset');
+  choices.className = 'scenario-choice';
+  const legend = document.createElement('legend');
+  legend.textContent = 'Choose a scenario';
+  choices.append(legend);
+  for (const scenario of view.scenarios) {
+    const id = `scenario-${scenario.id}`;
+    const option = document.createElement('div');
+    option.className = 'scenario-option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'scenario';
+    input.id = id;
+    input.value = scenario.id;
+    input.checked = scenario.id === view.selectedId;
+    input.addEventListener('change', () => {
+      if (input.checked) view.onSelect(scenario.id);
+    });
+    const label = document.createElement('label');
+    label.htmlFor = id;
+    const name = document.createElement('span');
+    name.className = 'scenario-title';
+    name.textContent = scenario.title;
+    const tip = document.createElement('span');
+    tip.className = 'scenario-tip';
+    tip.textContent = scenario.tip;
+    label.append(name, tip);
+    option.append(input, label);
+    choices.append(option);
+  }
 
   const start = document.createElement('button');
   start.type = 'button';
@@ -41,6 +73,6 @@ export function renderMenu(view: MenuView): HTMLElement {
   actions.className = 'menu-actions';
   actions.append(start, settings);
 
-  screen.append(title, tagline, scenario, actions);
+  screen.append(title, tagline, choices, actions);
   return screen;
 }

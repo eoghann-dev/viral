@@ -23,7 +23,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-010 | Secondary scores and per-claim debrief                     | Done   | T-007             | 2026-12-30 |
 | T-011 | Editor: author a scenario and export JSON                  | Done   | T-006             | 2026-12-30 |
 | T-012 | Editor: live claim-state preview                           | Done   | T-011             | 2026-12-30 |
-| T-013 | Second scenario built in the editor and playable           | Todo   | T-010, T-012      |      |
+| T-013 | Second scenario built in the editor and playable           | Done   | T-010, T-012      | 2026-12-30 |
 | T-014 | Deploy the client to free static hosting                   | Todo   | T-009             |      |
 | T-015 | Top-down placeholder newsroom in Three.js                  | Todo   | T-009             |      |
 | T-016 | Offline single-player (PWA)                                | Todo   | T-014             |      |
@@ -237,12 +237,13 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-010, T-012
 **Read first:** research/chapters/04_chapter4_game_design_development.md; research/tables/tbl01_competency_matrix.md
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. The story (a grass fire blamed on a dwende, actually started by children; Taglish) is the user's. The paranormal expert is a fictional character (Mang Oscar Dimaano) rather than the real person the user named, because the character's claim is the false one. The scenario was entered through the editor's form and exported with its Export button to `scenarios/fire_talahiban.json`. Tests: `engine/src/scenario/fire.test.ts` (every claim state reached by real actions; two scripted playthroughs with exact final scores; ethics warnings).
 
 **Acceptance criteria**
-- [ ] A scenario with at least 3 NPCs (one per reliability level), at least 3 claims (one `TRUE`, one `FALSE`, one `CONTESTED`), and at least 2 documents is made with the editor and saved in `scenarios/`.
-- [ ] The Main Menu lets the player choose between scenarios.
-- [ ] A Vitest "playthrough" test runs a scripted sequence of actions on it and asserts the final score.
-- [ ] Every claim state can be reached in play (checked by tests or the editor preview).
+- [x] A scenario with at least 3 NPCs (one per reliability level), at least 3 claims (one `TRUE`, one `FALSE`, one `CONTESTED`), and at least 2 documents is made with the editor and saved in `scenarios/`.
+- [x] The Main Menu lets the player choose between scenarios.
+- [x] A Vitest "playthrough" test runs a scripted sequence of actions on it and asserts the final score.
+- [x] Every claim state can be reached in play (checked by tests or the editor preview).
 
 ---
 

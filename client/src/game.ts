@@ -52,12 +52,19 @@ export class Game {
   /** Re-renders the current screen when time-dependent controls may change; unset on screens with text input. */
   private refresh: (() => void) | undefined;
 
+  /** The scenario being played, chosen on the Main Menu. */
+  private scenario: Scenario;
+
   constructor(
     private readonly root: HTMLElement,
-    private readonly scenario: Scenario,
+    private readonly scenarios: readonly Scenario[],
     private readonly appTitle: string,
   ) {
-    this.round = startRound(scenario);
+    const first = scenarios[0];
+    if (!first) throw new Error('No scenarios to play.');
+    this.scenario = first;
+    this.setTitle();
+    this.round = startRound(first);
     this.draft = this.emptyDraft();
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && this.inRound && !this.paused) {
@@ -77,12 +84,27 @@ export class Game {
   private showMenu(): void {
     this.show(
       renderMenu({
-        scenario: this.scenario,
+        scenarios: this.scenarios,
+        selectedId: this.scenario.id,
         appTitle: this.appTitle,
+        onSelect: (id) => this.selectScenario(id),
         onStart: () => this.showBrief(),
         onSettings: () => openPauseDialog({ onClose: () => undefined }),
       }),
     );
+  }
+
+  /** Switches to another scenario; only offered on the Main Menu, outside a round. */
+  private selectScenario(id: string): void {
+    const next = this.scenarios.find((scenario) => scenario.id === id);
+    if (!next || next === this.scenario) return;
+    this.scenario = next;
+    this.setTitle();
+    this.restart(() => undefined);
+  }
+
+  private setTitle(): void {
+    document.title = `${this.scenario.title} · ${this.appTitle}`;
   }
 
   private showBrief(): void {
