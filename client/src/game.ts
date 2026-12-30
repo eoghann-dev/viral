@@ -1,16 +1,19 @@
 import {
   ask,
+  crossReference,
   evidenceOf,
   requestDocument,
   scoreFrontPage,
   startRound,
   tick,
+  type ClaimState,
   type DocumentRejection,
   type FrontPage,
   type FrontPageIssue,
   type RoundState,
   type Scenario,
 } from '@viral/engine';
+import { renderBoard } from './screens/board';
 import { renderBrief } from './screens/brief';
 import { renderDocuments, renderDocumentViewer } from './screens/documents';
 import { renderInterview } from './screens/interview';
@@ -19,14 +22,16 @@ import { renderResults } from './screens/results';
 import { updateClocks } from './ui/clock';
 
 /**
- * Screen flow Brief → Interview ⇄ Records desk ⇄ Document Viewer, then
- * Publish → Results. The engine (RoundController) owns every rule and the
+ * Screen flow Brief → Interview ⇄ Records desk ⇄ Document Viewer, Interview ⇄
+ * Fact-check board, then Publish → Results. The engine (RoundController) owns every rule and the
  * deadline; this class keeps the current round state, advances the clock once
  * a second, and re-renders.
  */
 export class Game {
   private round: RoundState;
-  private lastReply: { angle: string; reply: string } | undefined;
+  private npcId: string | undefined;
+  /** NPC id → the reply to the last question asked of that NPC. */
+  private lastReplies = new Map<string, { angle: string; reply: string }>();
   private draft: FrontPage;
   private clock: ReturnType<typeof setInterval> | undefined;
   /** Re-renders the current screen when time-dependent controls may change; unset on screens with text input. */
@@ -37,6 +42,7 @@ export class Game {
     private readonly scenario: Scenario,
   ) {
     this.round = startRound(scenario);
+    this.npcId = scenario.npcs[0]?.id;
     this.draft = this.emptyDraft();
   }
 
@@ -50,8 +56,9 @@ export class Game {
   }
 
   private showInterview(): void {
-    const npc = this.scenario.npcs[0];
+    const npc = this.scenario.npcs.find((n) => n.id === this.npcId) ?? this.scenario.npcs[0];
     if (!npc) return;
+    const lastReply = this.lastReplies.get(npc.id);
     this.show(
       renderInterview({
         scenario: this.scenario,
@@ -59,15 +66,23 @@ export class Game {
         evidence: evidenceOf(this.round),
         timeRemaining: this.round.timeRemaining,
         npc,
-        ...(this.lastReply ? { lastReply: this.lastReply } : {}),
+        ...(lastReply ? { lastReply } : {}),
         onAsk: (npcId, choiceIndex) => {
           const result = ask(this.scenario, this.round, npcId, choiceIndex);
           if (!result.ok) return;
           this.round = result.state;
-          this.lastReply = { angle: npc.dialogue[choiceIndex]?.angle ?? '', reply: result.reply };
+          this.lastReplies.set(npcId, {
+            angle: npc.dialogue[choiceIndex]?.angle ?? '',
+            reply: result.reply,
+          });
+          this.showInterview();
+        },
+        onSelectNpc: (npcId) => {
+          this.npcId = npcId;
           this.showInterview();
         },
         onGoToDocuments: () => this.showDocuments(),
+        onGoToBoard: () => this.showBoard(),
         onGoToPublish: () => this.showPublish([]),
       }),
     );
@@ -93,6 +108,24 @@ export class Game {
         onBack: () => this.showInterview(),
       }),
       () => this.showDocuments(rejection),
+    );
+  }
+
+  private showBoard(lastLinked?: { claimId: string; claimState: ClaimState }): void {
+    this.show(
+      renderBoard({
+        scenario: this.scenario,
+        round: this.round,
+        evidence: evidenceOf(this.round),
+        ...(lastLinked ? { lastLinked } : {}),
+        onCrossReference: (claimId) => {
+          const result = crossReference(this.scenario, this.round, claimId);
+          if (!result.ok) return;
+          this.round = result.state;
+          this.showBoard({ claimId, claimState: result.claimState });
+        },
+        onBack: () => this.showInterview(),
+      }),
     );
   }
 
@@ -165,7 +198,8 @@ export class Game {
   private restart(): void {
     this.stopClock();
     this.round = startRound(this.scenario);
-    this.lastReply = undefined;
+    this.npcId = this.scenario.npcs[0]?.id;
+    this.lastReplies.clear();
     this.draft = this.emptyDraft();
     this.showBrief();
   }

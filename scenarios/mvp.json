@@ -1,7 +1,7 @@
 {
   "id": "mvp_water_advisory",
   "title": "The Barangay Water Advisory",
-  "brief": "One source, one claim, one document. Interview the resident, check the record, and verify before you publish. File your front page before the deadline.",
+  "brief": "Two sources, one claim, one document. Interview the resident and the tanker driver, check the record, and verify before you publish. File your front page before the deadline.",
   "tip": "A resident says the barangay water advisory was lifted before the water was tested.",
   "deadlineSeconds": 300,
   "interviewBudget": 6,
@@ -19,6 +19,29 @@
           "reply": "They took down the boil-water notice on the 12th. But the health office truck only came to test the tank on the 15th. I watched them.",
           "trustDelta": 0,
           "unlocks": ["claim_lifted_early"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_ramon",
+      "name": "Ramon, water tanker driver",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "exclusive": false,
+      "dialogue": [
+        {
+          "angle": "Ask when the tank was last tested",
+          "reply": "I drove the health office crew to the tank on the 15th. That was the first test since the scare. The notice was already gone by then.",
+          "trustDelta": 1,
+          "unlocks": ["claim_lifted_early"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether he trusts the water now",
+          "reply": "My family still boils it. I would wait for the lab results.",
+          "trustDelta": 0,
+          "unlocks": [],
           "risk": "low"
         }
       ]
@@ -40,6 +63,7 @@
       "truthStatus": "TRUE",
       "evidence": [
         { "sourceId": "npc_ana", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_ramon", "stance": "support", "strength": 1 },
         { "sourceId": "doc_lab_log", "stance": "support", "strength": 3 }
       ],
       "verificationRequired": true

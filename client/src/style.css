@@ -365,3 +365,68 @@ button:disabled {
   font-size: 0.95rem;
   white-space: pre-wrap;
 }
+
+.npc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.npc-tabs button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #c4b8a6;
+  border-radius: 999px;
+  background: #fffdf8;
+}
+
+.npc-tabs button[aria-selected='true'] {
+  border-color: #1d1d1f;
+  background: #1d1d1f;
+  color: #fffdf8;
+}
+
+.interview h1 + .muted {
+  margin: 0 0 0.5rem;
+}
+
+.board h1 {
+  margin: 0.25rem 0 0.5rem;
+  line-height: 1.2;
+}
+
+.board-claims {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board-claim {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding: 1rem;
+  border: 1px solid #c4b8a6;
+  border-radius: 4px;
+  background: #fffdf8;
+}
+
+.board-claim .muted {
+  margin: 0;
+}
+
+.sources {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.95rem;
+}
+
+.linked {
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #6cc47a;
+  font-size: 0.75rem;
+  font-weight: 600;
+}

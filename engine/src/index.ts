@@ -16,11 +16,14 @@ export {
   claimEvidence,
   claimStateOf,
   computeClaimState,
+  CORROBORATION_MIN_SOURCES,
   DOCUMENTED_MIN_STRENGTH,
   hasHeardAnyClaim,
+  sourceStance,
   type ClaimEvidence,
   type ClaimState,
   type PlayerEvidence,
+  type SourceEvidence,
 } from './verification/claimState';
 export {
   askQuestion,
@@ -47,7 +50,9 @@ export {
 } from './publish/scorer';
 export {
   ask,
+  canCrossReference,
   canRequestDocument,
+  crossReference,
   documentRequestCost,
   evidenceOf,
   isPastDeadline,
@@ -56,6 +61,8 @@ export {
   startRound,
   tick,
   type AskResult,
+  type CrossReferenceRejection,
+  type CrossReferenceResult,
   type DocumentRejection,
   type DocumentResult,
   type RoundState,

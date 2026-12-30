@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import mvp from '@viral/scenarios/mvp.json';
-import { requestDocument, ask, startRound, evidenceOf } from '../round/controller';
+import { ask, crossReference, evidenceOf, requestDocument, startRound } from '../round/controller';
 import { loadScenario } from '../scenario/loader';
 import type { Scenario } from '../scenario/types';
 import type { PlayerEvidence } from '../verification/claimState';
@@ -61,6 +61,7 @@ const scenario: Scenario = loadScenario({
 const evidence: PlayerEvidence = {
   heardFrom: { claim_a: ['npc_a'], claim_b: ['npc_a'] },
   documents: [],
+  crossReferenced: {},
 };
 
 function page(claimIds: string[], headline = 'A and B happened'): FrontPage {
@@ -74,6 +75,10 @@ describe('PublishScorer: claim points', () => {
 
   it('scores UNHEARD at 0', () => {
     expect(claimPoints('UNHEARD')).toBe(0);
+  });
+
+  it('scores CORROBORATED at 30', () => {
+    expect(claimPoints('CORROBORATED')).toBe(30);
   });
 
   it('scores DOCUMENTED at 40 × 1.0', () => {
@@ -148,6 +153,25 @@ describe('PublishScorer on scenarios/mvp.json', () => {
     const round = ask(mvpScenario, startRound(mvpScenario), 'npc_ana', 0).state;
     const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
     expect(result.ok && result.breakdown.total).toBe(10);
+  });
+
+  it('scores 30 once Ana and Ramon are cross-referenced', () => {
+    let round = ask(mvpScenario, startRound(mvpScenario), 'npc_ana', 0).state;
+    round = ask(mvpScenario, round, 'npc_ramon', 0).state;
+    round = crossReference(mvpScenario, round, 'claim_lifted_early').state;
+    const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
+    expect(result.ok && result.breakdown.claims).toEqual([
+      { claimId: 'claim_lifted_early', state: 'CORROBORATED', points: 30 },
+    ]);
+  });
+
+  it('scores 40 when the claim is both corroborated and documented (document trumps)', () => {
+    let round = ask(mvpScenario, startRound(mvpScenario), 'npc_ana', 0).state;
+    round = ask(mvpScenario, round, 'npc_ramon', 0).state;
+    round = crossReference(mvpScenario, round, 'claim_lifted_early').state;
+    round = requestDocument(mvpScenario, round, 'doc_lab_log').state;
+    const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
+    expect(result.ok && result.breakdown.total).toBe(40);
   });
 
   it('scores 40 once the lab log documents the claim', () => {
