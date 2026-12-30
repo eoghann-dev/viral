@@ -10,7 +10,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 | ID    | Title                                                     | Status | Blocked by        | Done |
 |-------|-----------------------------------------------------------|--------|-------------------|------|
-| T-000 | Scaffolding: monorepo, tooling, test runner                | Todo   | —                 |      |
+| T-000 | Scaffolding: monorepo, tooling, test runner                | Done   | —                 | 2026-12-30 |
 | T-001 | Load the MVP scenario and show the Scenario Brief          | Todo   | T-000             |      |
 | T-002 | Interview one NPC and hear a claim                         | Todo   | T-001             |      |
 | T-003 | Publish a front page and see a basic score                 | Todo   | T-002             |      |
@@ -38,17 +38,18 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** —
 **Read first:** PROJECT.md (Tech Stack, Constraints); docs/specs/architecture.md (Code Layout); docs/specs/decisions.md
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30.
 
 **Acceptance criteria**
-- [ ] Git repository initialized with a `.gitignore` (node_modules, dist, .env, coverage). Its location relative to this knowledge vault is recorded in docs/specs/architecture.md.
-- [ ] npm (or pnpm) workspaces with `engine/`, `client/`, `editor/`, and `scenarios/`; `server/` is deliberately not created yet.
-- [ ] TypeScript `strict` everywhere. `engine/tsconfig.json` excludes the `DOM` lib, so a DOM, Three.js, or network import in `engine/` fails the type check (NFR 1).
-- [ ] ESLint and Prettier run from the root with one command each; both pass on the empty project.
-- [ ] Vitest runs in `engine/` from a root `test` script; one placeholder test passes.
-- [ ] `client/` and `editor/` are Vite apps that each import one exported value from `engine/` and render it; `dev` and `build` both work.
-- [ ] `.env.example` documents the variables the apps read (`VITE_` prefix for client variables); a missing `.env` does not break dev or build.
-- [ ] README skeleton: project one-liner, prerequisites, install, dev, test, lint, build commands.
-- [ ] docs/specs/architecture.md Code Layout updated to match what exists (workspace names, scripts, and where tests live).
+- [x] Git repository initialized with a `.gitignore` (node_modules, dist, .env, coverage). Its location relative to this knowledge vault is recorded in docs/specs/architecture.md.
+- [x] npm (or pnpm) workspaces with `engine/`, `client/`, `editor/`, and `scenarios/`; `server/` is deliberately not created yet.
+- [x] TypeScript `strict` everywhere. `engine/tsconfig.json` excludes the `DOM` lib, so a DOM, Three.js, or network import in `engine/` fails the type check (NFR 1).
+- [x] ESLint and Prettier run from the root with one command each; both pass on the empty project.
+- [x] Vitest runs in `engine/` from a root `test` script; one placeholder test passes.
+- [x] `client/` and `editor/` are Vite apps that each import one exported value from `engine/` and render it; `dev` and `build` both work.
+- [x] `.env.example` documents the variables the apps read (`VITE_` prefix for client variables); a missing `.env` does not break dev or build.
+- [x] README skeleton: project one-liner, prerequisites, install, dev, test, lint, build commands.
+- [x] docs/specs/architecture.md Code Layout updated to match what exists (workspace names, scripts, and where tests live).
 
 ---
 

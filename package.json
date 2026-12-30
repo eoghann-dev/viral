@@ -1,0 +1,37 @@
+{
+  "name": "viral",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "engine",
+    "client",
+    "editor",
+    "scenarios"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @viral/client",
+    "dev:client": "npm run dev -w @viral/client",
+    "dev:editor": "npm run dev -w @viral/editor",
+    "build": "npm run build -w @viral/client -w @viral/editor",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w @viral/engine",
+    "test:watch": "npm run test:watch -w @viral/engine",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

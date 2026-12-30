@@ -198,6 +198,8 @@
   },
   "active": "905dfa818445c2e8",
   "lastOpenFiles": [
+    "sedn61RtC",
+    "docs/specs/architecture.md.tmp.8415.ad35826d8935",
     "PROJECT.md",
     "research/figures/fig07_team_roles_and_artifacts.md",
     "research/figures/fig08_screen_flow_diagram.md",
@@ -223,7 +225,6 @@
     "research/articles/game_design_technical/a05_debrief_design.md",
     "research/articles/game_design_technical/a04_scenario_authoring_json.md",
     "research/articles/game_design_technical/a03_mirror_fishnet.md",
-    "research/articles/game_design_technical/a02_visual_clarity_lowpoly.md",
     "research/articles/simulation_game_based_learning",
     "research/articles/philippine_ab_comm_context",
     "research/articles/multiplayer_educational_games",
@@ -232,7 +233,6 @@
     "research/articles/fact_checking_misinformation",
     "research/tables",
     "research/references",
-    "research/notes",
-    "research/instruments"
+    "research/notes"
   ]
 }

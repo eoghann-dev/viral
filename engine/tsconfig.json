@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // NFR 1: no DOM lib and no ambient @types (e.g. node), so DOM globals,
+    // fetch/WebSocket, Node modules, and Three.js do not type-check here.
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts"]
+}
