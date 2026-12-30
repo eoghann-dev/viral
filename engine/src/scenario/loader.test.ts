@@ -73,13 +73,19 @@ describe('ScenarioLoader: valid input', () => {
   it('leaves absent optional fields out and keeps present ones', () => {
     expect(loadScenario(validInput())).not.toHaveProperty('documentRequestSeconds');
     expect(loadScenario(validInput()).npcs[0]).not.toHaveProperty('exclusive');
+    expect(loadScenario(validInput()).npcs[0]).not.toHaveProperty('anonymous');
 
     const input = { ...validInput(), documentRequestSeconds: 45, accuracyThreshold: 0.8 };
-    input.npcs[0] = { ...input.npcs[0]!, exclusive: true } as (typeof input.npcs)[0];
+    input.npcs[0] = {
+      ...input.npcs[0]!,
+      exclusive: true,
+      anonymous: true,
+    } as (typeof input.npcs)[0];
     const scenario = loadScenario(input);
     expect(scenario.documentRequestSeconds).toBe(45);
     expect(scenario.accuracyThreshold).toBe(0.8);
     expect(scenario.npcs[0]?.exclusive).toBe(true);
+    expect(scenario.npcs[0]?.anonymous).toBe(true);
   });
 
   it('does not keep fields outside the schema', () => {
@@ -120,6 +126,14 @@ describe('ScenarioLoader: missing required fields', () => {
 });
 
 describe('ScenarioLoader: invalid values', () => {
+  it('rejects an anonymous flag that is not a boolean', () => {
+    const input = validInput();
+    input.npcs[0] = { ...input.npcs[0]!, anonymous: 'yes' } as unknown as (typeof input.npcs)[0];
+    expect(issuesOf(input)).toEqual([
+      { path: 'npcs[0].anonymous', message: 'must be true or false' },
+    ]);
+  });
+
   it('rejects an unknown reliability value, naming the field and the allowed values', () => {
     const input = validInput();
     input.npcs[0]!.reliability = 'VERY_HIGH';

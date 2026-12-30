@@ -31,6 +31,8 @@ export interface NPC {
   readonly interviewSlots: number;
   /** 1v1 only: the first player to claim this NPC secures the source. */
   readonly exclusive?: boolean;
+  /** Speaks only on condition of anonymity; relying on them alone raises an ethics warning (F11). */
+  readonly anonymous?: boolean;
   readonly dialogue: readonly DialogueChoice[];
 }
 

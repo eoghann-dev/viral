@@ -1,6 +1,7 @@
 import {
   claimStateOf,
   hasHeardAnyClaim,
+  type EthicsWarning,
   type FrontPage,
   type FrontPageIssue,
   type PlayerEvidence,
@@ -15,12 +16,24 @@ export interface PublishView {
   readonly draft: FrontPage;
   /** Issues from the engine after a rejected publish attempt. */
   readonly issues: readonly FrontPageIssue[];
+  /**
+   * Ethics warnings from the engine for the submitted draft (F11). When
+   * present, the screen shows the confirm step instead of the Publish button.
+   */
+  readonly warnings?: readonly EthicsWarning[];
   readonly onChange: (draft: FrontPage) => void;
   readonly onPublish: (draft: FrontPage) => void;
+  /** Confirm step: publish the draft despite the warnings. */
+  readonly onPublishAnyway: (draft: FrontPage) => void;
+  /** Confirm step: close it and keep editing. */
+  readonly onEdit: () => void;
   readonly onBack: () => void;
 }
 
-/** Publish Screen (F8): headline from the publish options, a story, and heard claims. */
+/**
+ * Publish Screen (F8, F11): headline from the publish options, a story, and
+ * heard claims; ethics warnings appear in a confirm step before publishing.
+ */
 export function renderPublish(view: PublishView): HTMLElement {
   const { scenario, evidence } = view;
   let draft = view.draft;
@@ -155,9 +168,77 @@ export function renderPublish(view: PublishView): HTMLElement {
     view.onPublish(draft);
   });
 
+  const warnings = view.warnings ?? [];
+  if (warnings.length > 0) {
+    // Confirm step: the form stays visible but cannot be changed until the player chooses.
+    for (const field of [headlines, claims]) field.disabled = true;
+    story.disabled = true;
+    actions.replaceChildren(
+      renderConfirm(warnings, scenario, view.onEdit, () => view.onPublishAnyway(draft)),
+    );
+  }
+
   form.append(headlines, storyLabel, claims, errors, actions);
   screen.append(label, title, form);
+  if (warnings.length > 0) {
+    queueMicrotask(() => screen.querySelector<HTMLButtonElement>('.confirm .secondary')?.focus());
+  }
   return screen;
+}
+
+function renderConfirm(
+  warnings: readonly EthicsWarning[],
+  scenario: Scenario,
+  onEdit: () => void,
+  onPublishAnyway: () => void,
+): HTMLElement {
+  const panel = document.createElement('div');
+  panel.className = 'confirm';
+  panel.setAttribute('role', 'alertdialog');
+  panel.setAttribute('aria-labelledby', 'confirm-title');
+  panel.setAttribute('aria-describedby', 'confirm-list');
+
+  const heading = document.createElement('h2');
+  heading.id = 'confirm-title';
+  heading.textContent = 'Before you publish';
+
+  const list = document.createElement('ul');
+  list.id = 'confirm-list';
+  for (const warning of warnings) {
+    const item = document.createElement('li');
+    item.textContent = describeWarning(warning, scenario);
+    list.append(item);
+  }
+
+  const buttons = document.createElement('div');
+  buttons.className = 'confirm-buttons';
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.className = 'secondary';
+  edit.textContent = 'Go back and edit';
+  edit.addEventListener('click', onEdit);
+  const anyway = document.createElement('button');
+  anyway.type = 'button';
+  anyway.className = 'primary';
+  anyway.textContent = 'Publish anyway';
+  anyway.addEventListener('click', onPublishAnyway);
+  buttons.append(edit, anyway);
+
+  panel.append(heading, list, buttons);
+  return panel;
+}
+
+function describeWarning(warning: EthicsWarning, scenario: Scenario): string {
+  const claim = scenario.claims.find((c) => c.id === warning.claimId)?.text ?? warning.claimId;
+  const npc = scenario.npcs.find((n) => n.id === warning.npcId)?.name ?? warning.npcId;
+  switch (warning.code) {
+    case 'RISKY_DIALOGUE':
+      return `You heard "${claim}" by choosing "${warning.angle}" with ${npc}, an approach marked ${warning.risk} risk. Consider how you got this and whether you can stand behind it.`;
+    case 'SINGLE_ANONYMOUS_SOURCE':
+      return `"${claim}" relies on one anonymous source (${npc}) and nothing else.`;
+    case 'SINGLE_LOW_SOURCE':
+      return `"${claim}" rests on a single low-reliability source (${npc}). Publishing it as fact risks a retraction.`;
+  }
 }
 
 function labelled(input: HTMLInputElement, text: string): HTMLLabelElement {

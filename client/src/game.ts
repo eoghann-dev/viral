@@ -1,6 +1,7 @@
 import {
   ask,
   crossReference,
+  ethicsWarnings,
   evidenceOf,
   hudSummary,
   requestDocument,
@@ -10,6 +11,7 @@ import {
   tick,
   type ClaimState,
   type DocumentRejection,
+  type EthicsWarning,
   type FrontPage,
   type FrontPageIssue,
   type RoundState,
@@ -199,13 +201,17 @@ export class Game {
     );
   }
 
-  private showPublish(issues: readonly FrontPageIssue[] = []): void {
+  private showPublish(
+    issues: readonly FrontPageIssue[] = [],
+    warnings: readonly EthicsWarning[] = [],
+  ): void {
     this.showInRound('publish', () =>
       renderPublish({
         scenario: this.scenario,
         evidence: evidenceOf(this.round),
         draft: this.draft,
         issues,
+        warnings,
         onChange: (draft) => (this.draft = draft),
         onBack: () => this.showNewsroom(),
         onPublish: (draft) => {
@@ -215,17 +221,35 @@ export class Game {
             this.showPublish(result.issues);
             return;
           }
-          this.endRound();
-          this.show(
-            renderResults({
-              scenario: this.scenario,
-              page: draft,
-              breakdown: result.breakdown,
-              onPlayAgain: () => this.restart(() => this.showBrief()),
-              onMainMenu: () => this.restart(() => this.showMenu()),
-            }),
-          );
+          const found = ethicsWarnings(this.scenario, this.round, draft);
+          if (found.length > 0) {
+            this.showPublish([], found); // F11: confirm step
+            return;
+          }
+          this.publish(draft);
         },
+        onPublishAnyway: (draft) => this.publish(draft),
+        onEdit: () => this.showPublish(),
+      }),
+    );
+  }
+
+  /** Scores the front page and shows Results; the round ends. */
+  private publish(draft: FrontPage): void {
+    this.draft = draft;
+    const result = scoreFrontPage(this.scenario, evidenceOf(this.round), draft);
+    if (!result.ok) {
+      this.showPublish(result.issues);
+      return;
+    }
+    this.endRound();
+    this.show(
+      renderResults({
+        scenario: this.scenario,
+        page: draft,
+        breakdown: result.breakdown,
+        onPlayAgain: () => this.restart(() => this.showBrief()),
+        onMainMenu: () => this.restart(() => this.showMenu()),
       }),
     );
   }

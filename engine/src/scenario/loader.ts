@@ -257,7 +257,11 @@ function readNpc(r: Reader, input: unknown, path: string): NPC {
     interviewSlots: r.integer(obj, 'interviewSlots', path, 1),
     dialogue: r.array(obj, 'dialogue', path, (item, itemPath) => readDialogue(r, item, itemPath)),
   };
-  return withOptional(npc, 'exclusive', r.optionalBoolean(obj, 'exclusive', path));
+  return withOptional(
+    withOptional(npc, 'exclusive', r.optionalBoolean(obj, 'exclusive', path)),
+    'anonymous',
+    r.optionalBoolean(obj, 'anonymous', path),
+  );
 }
 
 function readDialogue(r: Reader, input: unknown, path: string): DialogueChoice {

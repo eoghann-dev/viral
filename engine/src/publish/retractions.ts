@@ -92,7 +92,7 @@ export function retractionFor(
 }
 
 /** The claim's only evidence is one NPC of LOW reliability: no other source, no document. */
-function restsOnSingleLowSource(
+export function restsOnSingleLowSource(
   scenario: Scenario,
   evidence: PlayerEvidence,
   claimId: string,
