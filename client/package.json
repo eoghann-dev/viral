@@ -11,6 +11,10 @@
   },
   "dependencies": {
     "@viral/engine": "*",
-    "@viral/scenarios": "*"
+    "@viral/scenarios": "*",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0"
   }
 }
