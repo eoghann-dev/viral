@@ -6,6 +6,7 @@ export interface ResultsView {
   readonly page: FrontPage;
   readonly breakdown: ScoreBreakdown;
   readonly onPlayAgain: () => void;
+  readonly onMainMenu: () => void;
 }
 
 /**
@@ -85,7 +86,17 @@ export function renderResults(view: ResultsView): HTMLElement {
   again.textContent = 'Play again';
   again.addEventListener('click', view.onPlayAgain);
 
-  screen.append(label, headline, story, table, again);
+  const menu = document.createElement('button');
+  menu.type = 'button';
+  menu.className = 'secondary';
+  menu.textContent = 'Main menu';
+  menu.addEventListener('click', view.onMainMenu);
+
+  const actions = document.createElement('div');
+  actions.className = 'nav';
+  actions.append(again, menu);
+
+  screen.append(label, headline, story, table, actions);
   return screen;
 }
 

@@ -7,13 +7,11 @@ import {
   type Scenario,
 } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
-import { renderClock } from '../ui/clock';
 
 export interface PublishView {
   readonly scenario: Scenario;
   readonly evidence: PlayerEvidence;
-  readonly timeRemaining: number;
-  /** The draft so far; kept when the player goes back to interviewing. */
+  /** The draft so far; kept when the player leaves the Publish Screen. */
   readonly draft: FrontPage;
   /** Issues from the engine after a rejected publish attempt. */
   readonly issues: readonly FrontPageIssue[];
@@ -143,7 +141,7 @@ export function renderPublish(view: PublishView): HTMLElement {
   actions.className = 'actions';
   const back = document.createElement('button');
   back.type = 'button';
-  back.textContent = 'Back to interview';
+  back.textContent = 'Back to newsroom';
   back.addEventListener('click', view.onBack);
   const publish = document.createElement('button');
   publish.type = 'submit';
@@ -158,7 +156,7 @@ export function renderPublish(view: PublishView): HTMLElement {
   });
 
   form.append(headlines, storyLabel, claims, errors, actions);
-  screen.append(label, title, renderClock(view.timeRemaining), form);
+  screen.append(label, title, form);
   return screen;
 }
 

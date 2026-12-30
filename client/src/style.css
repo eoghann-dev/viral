@@ -73,19 +73,6 @@ button:disabled {
   color: #6b6256;
 }
 
-.interview {
-  display: grid;
-  gap: 2rem;
-  max-width: 60rem;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-}
-
-@media (max-width: 45rem) {
-  .interview {
-    grid-template-columns: 1fr;
-  }
-}
-
 .interview h1 {
   margin: 0.25rem 0 0.5rem;
 }
@@ -142,15 +129,19 @@ button:disabled {
   content: ' (asked)';
 }
 
-.claims h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
+.hud-side h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b6256;
 }
 
-.claims ul {
+.hud-claims,
+.hud-sources {
   display: grid;
-  gap: 0.75rem;
-  margin: 0;
+  gap: 0.6rem;
+  margin: 0 0 1.5rem;
   padding: 0;
   list-style: none;
 }
@@ -319,19 +310,6 @@ button:disabled {
   color: #a1260d;
 }
 
-.documents {
-  display: grid;
-  gap: 2rem;
-  max-width: 60rem;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-}
-
-@media (max-width: 45rem) {
-  .documents {
-    grid-template-columns: 1fr;
-  }
-}
-
 .documents h1 {
   margin: 0.25rem 0 0.5rem;
   line-height: 1.2;
@@ -387,7 +365,7 @@ button:disabled {
 }
 
 .interview h1 + .muted {
-  margin: 0 0 0.5rem;
+  margin: 0 0 1rem;
 }
 
 .board h1 {
@@ -465,4 +443,197 @@ button:disabled {
   color: #a1260d;
   font-weight: 400;
   background: #fbeee9;
+}
+
+/* Round layout: HUD bar on top, the current screen, and the HUD side panel. */
+#app:has(> .round) {
+  display: block;
+  place-items: normal;
+  padding: 0;
+}
+
+.round {
+  display: grid;
+  min-height: 100vh;
+  grid-template-areas:
+    'bar bar'
+    'main side';
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  grid-template-rows: auto 1fr;
+}
+
+@media (max-width: 50rem) {
+  .round {
+    grid-template-areas:
+      'bar'
+      'main'
+      'side';
+    grid-template-columns: 1fr;
+  }
+}
+
+.hud-bar {
+  grid-area: bar;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background: #1d1d1f;
+  color: #fffdf8;
+}
+
+.hud-bar .clock,
+.hud-budget {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-bar .clock-late {
+  color: #f0a04b;
+}
+
+.hud-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.hud-nav button {
+  padding: 0.4rem 0.9rem;
+}
+
+.hud-nav button[aria-current='page'] {
+  outline: 2px solid #f5d547;
+  outline-offset: 1px;
+}
+
+.hud-nav .primary {
+  background: #f5d547;
+  color: #1d1d1f;
+}
+
+.hud-nav .primary:disabled {
+  background: #6b6256;
+  color: #d8d2c6;
+}
+
+.round-main {
+  grid-area: main;
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+}
+
+.hud-side {
+  grid-area: side;
+  padding: 1.5rem;
+  border-left: 1px solid #c4b8a6;
+  background: #ece7dd;
+}
+
+.hud-source {
+  display: grid;
+  width: 100%;
+  gap: 0.1rem;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border: 1px solid #c4b8a6;
+  border-radius: 4px;
+  background: #fffdf8;
+}
+
+.hud-source small {
+  color: #6b6256;
+}
+
+.hud-source[aria-current='page'] {
+  border-color: #1d1d1f;
+  box-shadow: inset 4px 0 0 #1d1d1f;
+}
+
+.hud-done {
+  opacity: 0.7;
+}
+
+.menu {
+  text-align: center;
+}
+
+.menu h1 {
+  margin: 0 0 0.25rem;
+  font-size: 3rem;
+  letter-spacing: 0.1em;
+}
+
+.menu-scenario {
+  margin: 1.5rem 0;
+  font-weight: 600;
+}
+
+.menu-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.newsroom h1 {
+  margin: 0.25rem 0 1rem;
+  line-height: 1.2;
+}
+
+.newsroom h2,
+.board h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.cards {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+
+.cards li,
+.cards-single {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  padding: 1rem;
+  border: 1px solid #c4b8a6;
+  border-radius: 4px;
+  background: #fffdf8;
+}
+
+.pause {
+  min-width: min(24rem, 90vw);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: #fffdf8;
+  color: #1d1d1f;
+}
+
+.pause::backdrop {
+  background: rgb(29 29 31 / 60%);
+}
+
+.pause h2 {
+  margin: 0 0 0.5rem;
+}
+
+.pause h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.pause-actions {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }

@@ -4,16 +4,12 @@ import {
   type Document,
   type DocumentRejection,
   type RoundState,
-  type PlayerEvidence,
   type Scenario,
 } from '@viral/engine';
-import { renderClaimsList } from '../ui/claims';
-import { renderClock } from '../ui/clock';
 
 export interface DocumentsView {
   readonly scenario: Scenario;
   readonly round: RoundState;
-  readonly evidence: PlayerEvidence;
   /** Why the last request was refused, if it was. */
   readonly rejection?: DocumentRejection;
   readonly onRequest: (documentId: string) => void;
@@ -77,20 +73,18 @@ export function renderDocuments(view: DocumentsView): HTMLElement {
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'secondary';
-  back.textContent = 'Back to interview';
+  back.textContent = 'Back to newsroom';
   back.addEventListener('click', view.onBack);
 
-  const main = document.createElement('div');
-  main.append(label, title, renderClock(round.timeRemaining), note, list, error, back);
-  screen.append(main, renderClaimsList(scenario, view.evidence));
+  screen.append(label, title, note, list, error, back);
   return screen;
 }
 
 export interface DocumentViewerView {
   readonly scenario: Scenario;
   readonly document: Document;
-  readonly evidence: PlayerEvidence;
-  readonly timeRemaining: number;
+  /** Where the back button returns to, e.g. "records desk". */
+  readonly backLabel: string;
   readonly onBack: () => void;
 }
 
@@ -115,12 +109,10 @@ export function renderDocumentViewer(view: DocumentViewerView): HTMLElement {
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'secondary';
-  back.textContent = 'Back to records desk';
+  back.textContent = `Back to ${view.backLabel}`;
   back.addEventListener('click', view.onBack);
 
-  const main = document.createElement('div');
-  main.append(label, title, renderClock(view.timeRemaining), text, back);
-  screen.append(main, renderClaimsList(view.scenario, view.evidence));
+  screen.append(label, title, text, back);
   return screen;
 }
 
