@@ -30,6 +30,8 @@ export function renderRoundLayout(
   current?: { readonly npcId?: string },
   /** Shown above the screen, e.g. the tutorial's editor's note. */
   note?: HTMLElement,
+  /** Extra words per source, e.g. a duel's "exclusive" tag (T-019). */
+  sourceNotes?: ReadonlyMap<string, string>,
 ): HTMLElement {
   const layout = document.createElement('div');
   layout.className = 'round';
@@ -90,7 +92,7 @@ export function renderRoundLayout(
     const name = document.createElement('span');
     name.textContent = npc.name;
     const meta = document.createElement('small');
-    meta.textContent = `${npc.reliability} · ${progressText(npc)}`;
+    meta.textContent = `${npc.reliability} · ${progressText(npc, sourceNotes)}`;
     text.append(name, meta);
     button.append(avatar, text);
     button.addEventListener('click', () => actions.onInterview(npc.npcId));

@@ -97,6 +97,8 @@ export type ServerMessage =
       readonly scenario: ScenarioView;
       readonly round: RoundState;
       readonly opponent: string;
+      /** Exclusive sources the opponent has (T-019), among those this player can see. */
+      readonly taken: readonly string[];
     }
   /** An action was accepted: the player's new view and round. */
   | {
@@ -104,10 +106,18 @@ export type ServerMessage =
       readonly scenario: ScenarioView;
       readonly round: RoundState;
       readonly outcome: ActionOutcome;
+      /** Exclusive sources the opponent has (T-019), among those this player can see. */
+      readonly taken: readonly string[];
     }
-  /** An action was refused (the engine's reason, e.g. BUDGET_EXHAUSTED, or TIME_UP / NO_DUEL). */
+  /**
+   * An action was refused: the engine's reason (e.g. BUDGET_EXHAUSTED), or
+   * TIME_UP, NO_DUEL, or SOURCE_TAKEN (the opponent got that exclusive source
+   * first, T-019; nothing was spent).
+   */
   | { readonly type: 'rejected'; readonly action: DuelAction['type']; readonly reason: string }
   | { readonly type: 'opponent'; readonly status: OpponentStatus }
+  /** The opponent secured an exclusive source this player can see (T-019). */
+  | { readonly type: 'taken'; readonly sources: readonly string[] }
   /** This player's deadline has passed. */
   | { readonly type: 'time-up' }
   /** The opponent left during the duel. */

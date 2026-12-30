@@ -138,6 +138,7 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
         scenario: view.scenario,
         round: view.round,
         opponent: (opponent && rooms.nameOf(opponent)) ?? '',
+        taken: duel.taken(id),
       });
       sendTo(id, { type: 'opponent', status: { sources: 0, claims: 0, documents: 0 } });
       scheduleDeadline(duel, id);
@@ -160,10 +161,16 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
       scenario: result.view.scenario,
       round: result.view.round,
       outcome: result.outcome,
+      taken: duel.taken(playerId),
     });
     if (action.type === 'request-document') scheduleDeadline(duel, playerId);
     const opponent = opponentOf(duel, playerId);
-    if (opponent) sendTo(opponent, { type: 'opponent', status: duel.status(playerId) });
+    if (!opponent) return;
+    sendTo(opponent, { type: 'opponent', status: duel.status(playerId) });
+    // Tell the opponent their way to this exclusive source is closed, if they can see it.
+    if (result.secured && duel.taken(opponent).includes(result.secured)) {
+      sendTo(opponent, { type: 'taken', sources: duel.taken(opponent) });
+    }
   };
 
   /** The player leaves their room (or disconnects); a running duel ends for the other player. */

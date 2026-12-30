@@ -35,7 +35,7 @@
       "name": "Ramon, water tanker driver",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
-      "exclusive": false,
+      "exclusive": true,
       "dialogue": [
         {
           "angle": "Ask when the tank was last tested",

@@ -3,6 +3,11 @@
  * deadline. The server keeps each player's round and applies only that
  * player's actions to it (F4: players cannot change each other's state).
  * Requesting a document costs time on that player's clock only.
+ *
+ * Exclusive sources (T-019): the first player whose question to an exclusive
+ * source is accepted secures it. The server handles one message at a time, so
+ * of two questions sent together exactly one is first; the other is refused
+ * with SOURCE_TAKEN before the engine runs, so that player spends nothing.
  */
 import {
   ask,
@@ -10,6 +15,7 @@ import {
   documentRequestCost,
   evidenceOf,
   claimStateOf,
+  isNpcAvailable,
   playerView,
   requestDocument,
   resolveContradiction,
@@ -21,13 +27,21 @@ import {
 import type { ActionOutcome, DuelAction, OpponentStatus } from './protocol';
 
 export type ActResult =
-  | { readonly ok: true; readonly outcome: ActionOutcome; readonly view: PlayerView }
+  | {
+      readonly ok: true;
+      readonly outcome: ActionOutcome;
+      readonly view: PlayerView;
+      /** The exclusive source this action secured, if any. */
+      readonly secured?: string;
+    }
   | { readonly ok: false; readonly reason: string };
 
 export class Duel {
   private readonly rounds = new Map<string, RoundState>();
   /** Seconds each player's document requests have cost. */
   private readonly spent = new Map<string, number>();
+  /** Exclusive source id → the player who secured it. */
+  private readonly owners = new Map<string, string>();
 
   constructor(
     readonly scenario: Scenario,
@@ -66,11 +80,21 @@ export class Duel {
     const { scenario } = this;
     let next: RoundState;
     let outcome: ActionOutcome;
+    let secured: string | undefined;
     switch (action.type) {
       case 'ask': {
+        const exclusive = scenario.npcs.find((n) => n.id === action.npcId)?.exclusive === true;
+        const owner = this.owners.get(action.npcId);
+        if (exclusive && owner !== undefined && owner !== playerId) {
+          return { ok: false, reason: 'SOURCE_TAKEN' };
+        }
         const result = ask(scenario, round, action.npcId, action.choiceIndex);
         if (!result.ok) return { ok: false, reason: result.reason };
         next = result.state;
+        if (exclusive && owner === undefined) {
+          this.owners.set(action.npcId, playerId);
+          secured = action.npcId;
+        }
         outcome = {
           type: 'ask',
           npcId: action.npcId,
@@ -108,7 +132,23 @@ export class Duel {
       }
     }
     this.rounds.set(playerId, next);
-    return { ok: true, outcome, view: this.view(playerId, now) };
+    const view = this.view(playerId, now);
+    return secured ? { ok: true, outcome, view, secured } : { ok: true, outcome, view };
+  }
+
+  /**
+   * Exclusive sources secured by someone else, among those this player can see
+   * (a hidden source's id is not given away before it is revealed).
+   */
+  taken(playerId: string): string[] {
+    const round = this.rounds.get(playerId);
+    if (!round) return [];
+    return [...this.owners]
+      .filter(
+        ([npcId, owner]) =>
+          owner !== playerId && isNpcAvailable(this.scenario, round.interview, npcId),
+      )
+      .map(([npcId]) => npcId);
   }
 
   /** The player's progress as their opponent sees it: counts only. */

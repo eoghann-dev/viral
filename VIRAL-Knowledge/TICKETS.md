@@ -29,7 +29,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-016 | Offline single-player (PWA)                        | Done        | T-014        | 2026-12-30 |
 | T-017 | 1v1: host and join a room by code                  | Done        | T-013        | 2026-12-30 |
 | T-018 | 1v1: shared tip and opponent status                | Done        | T-017        | 2026-12-30 |
-| T-019 | 1v1: exclusive sources, first claim wins           | Todo        | T-018        |            |
+| T-019 | 1v1: exclusive sources, first claim wins           | Done        | T-018        | 2026-12-30 |
 | T-020 | 1v1: server scoring and head-to-head reveal        | Todo        | T-019        |            |
 | T-021 | Choices that unlock dialogue, NPCs, and documents  | Done        | T-013        | 2026-12-30 |
 | T-022 | Neutral sources: heard, but not backing            | Done        | T-008        | 2026-12-30 |
@@ -338,10 +338,12 @@ Choices by the user (2026-12-30): the host picks the story (Random by default); 
 **Blocked by:** T-018
 **Read first:** docs/specs/requirements.md (F4); docs/specs/architecture.md (Key Flow 2, Risks: exclusive-source races)
 
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). The first accepted question secures the source; the shipped duel scenarios mark Ramon (water) and SFO1 Jasmine Reyes (fire) exclusive. Rules in decisions.md (Exclusive sources: first accepted question wins).
+
 **Acceptance criteria**
-- [ ] A source marked exclusive in the scenario is given to the first player whose interview request reaches the server; the other is told it is taken.
-- [ ] Two requests arriving together give exactly one winner (server test).
-- [ ] The losing player's budget is not spent.
+- [x] A source marked exclusive in the scenario is given to the first player whose interview request reaches the server; the other is told it is taken.
+- [x] Two requests arriving together give exactly one winner (server test).
+- [x] The losing player's budget is not spent.
 
 ---
 

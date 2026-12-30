@@ -2419,3 +2419,35 @@ body {
   font-size: 1.2rem;
   font-weight: 700;
 }
+
+/* Exclusive sources in a duel (T-019) */
+
+.exclusive-stamp {
+  display: inline-block;
+  margin: 0.5rem 0 0;
+  padding: 0.1rem 0.5rem;
+  border: 2px solid currentcolor;
+  font-family: var(--font-headline);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+.exclusive-open {
+  color: var(--ink-soft);
+}
+
+.exclusive-yours {
+  color: #3f7d3a;
+}
+
+.exclusive-taken {
+  color: var(--pen);
+}
+
+.exclusive-notice {
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--pen);
+  background: var(--typed-paper);
+}

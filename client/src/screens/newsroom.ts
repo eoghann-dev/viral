@@ -4,6 +4,8 @@ export interface NewsroomView {
   readonly scenario: ScenarioView;
   readonly hud: HudSummary;
   readonly onInterview: (npcId: string) => void;
+  /** Extra words per source, e.g. a duel's "exclusive" tag (T-019). */
+  readonly sourceNotes?: ReadonlyMap<string, string> | undefined;
   readonly onDesk: () => void;
   /**
    * Puts the 3D room into `host` (T-015). It may finish later; if the room
@@ -72,7 +74,7 @@ function renderNewsroomList(view: NewsroomView): HTMLElement[] {
     name.textContent = npc.name;
     const meta = document.createElement('span');
     meta.className = 'muted';
-    meta.textContent = `${npc.reliability} reliability · ${progressText(npc)}`;
+    meta.textContent = `${npc.reliability} reliability · ${progressText(npc, view.sourceNotes)}`;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'secondary';
@@ -100,7 +102,13 @@ function renderNewsroomList(view: NewsroomView): HTMLElement[] {
 }
 
 /** Plain-language NPC progress, shared by the newsroom and the HUD. */
-export function progressText(npc: NpcStatus): string {
+export function progressText(npc: NpcStatus, notes?: ReadonlyMap<string, string>): string {
+  const note = notes?.get(npc.npcId);
+  const progress = progressOnly(npc);
+  return note ? `${progress} · ${note}` : progress;
+}
+
+function progressOnly(npc: NpcStatus): string {
   switch (npc.progress) {
     case 'NOT_INTERVIEWED':
       return 'not interviewed yet';
