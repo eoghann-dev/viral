@@ -2,8 +2,9 @@
 
 Scenario JSON files, validated and typed by the engine's `ScenarioLoader` (`engine/src/scenario/`). Field names follow `VIRAL-Knowledge/research/tables/tbl02_scenario_schema_fields.md`.
 
-| File       | Contents                                                                                                  |
-| ---------- | --------------------------------------------------------------------------------------------------------- |
-| `mvp.json` | One tip, two NPCs (LOW, MEDIUM), two claims (one TRUE, one CONTESTED), two documents, two publish options |
+| File                  | Contents                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mvp.json`            | One tip, two NPCs (LOW, MEDIUM), two claims (one TRUE, one CONTESTED), two documents, two publish options                                                                                                                                                                                                                                                                                 |
+| `fire_talahiban.json` | _Dwende sa Talahiban?_ (Taglish): a grass fire blamed on a dwende was started by children playing with lighters. Four NPCs (LOW paranormal expert, MEDIUM anonymous store owner, MEDIUM barangay captain, HIGH fire investigator), three claims (FALSE dwende, TRUE children, CONTESTED barangay neglect), three documents, four publish options. Authored in the scenario editor (T-013) |
 
-Import a scenario as `@viral/scenarios/<name>.json` and pass it to `loadScenario` from `@viral/engine`.
+Import a scenario as `@viral/scenarios/<name>.json` and pass it to `loadScenario` from `@viral/engine`. To offer a scenario on the game's Main Menu, add it to `client/src/scenarios.ts`.

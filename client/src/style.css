@@ -569,9 +569,51 @@ button:disabled {
   letter-spacing: 0.1em;
 }
 
-.menu-scenario {
+.scenario-choice {
   margin: 1.5rem 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+
+.scenario-choice legend {
+  margin-bottom: 0.5rem;
   font-weight: 600;
+}
+
+.scenario-option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #c4b8a6;
+  border-radius: 4px;
+  background: #fffdf8;
+}
+
+.scenario-option:has(input:checked) {
+  border-color: #1d1d1f;
+  box-shadow: inset 4px 0 0 #1d1d1f;
+}
+
+.scenario-option input {
+  margin-top: 0.3rem;
+}
+
+.scenario-option label {
+  display: grid;
+  gap: 0.15rem;
+  cursor: pointer;
+}
+
+.scenario-title {
+  font-weight: 600;
+}
+
+.scenario-tip {
+  color: #6b6256;
+  font-size: 0.9rem;
 }
 
 .menu-actions {
