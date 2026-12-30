@@ -2,7 +2,7 @@
  * Newsroom HUD values (requirements F12, F13), derived from the round state so
  * the client only displays them.
  */
-import { canAsk } from '../interview/system';
+import { canAsk, isNpcAvailable } from '../interview/system';
 import type { Reliability, Scenario } from '../scenario/types';
 import { claimStateOf, hasHeardAnyClaim, type ClaimState } from '../verification/claimState';
 import { evidenceOf, isPastDeadline, type RoundState } from './controller';
@@ -33,7 +33,7 @@ export interface HudSummary {
   readonly pastDeadline: boolean;
   readonly budget: number;
   readonly budgetTotal: number;
-  /** Every NPC, in scenario order. */
+  /** Every NPC in the newsroom (hidden ones once revealed, T-021), in scenario order. */
   readonly npcs: readonly NpcStatus[];
   /** Heard claims only, in scenario order (F13: unheard claims are hidden). */
   readonly claims: readonly ClaimStatus[];
@@ -43,7 +43,8 @@ export interface HudSummary {
 
 export function hudSummary(scenario: Scenario, round: RoundState): HudSummary {
   const evidence = evidenceOf(round);
-  const npcs = scenario.npcs.map((npc): NpcStatus => {
+  const visible = scenario.npcs.filter((npc) => isNpcAvailable(scenario, round.interview, npc.id));
+  const npcs = visible.map((npc): NpcStatus => {
     const questionsAsked = round.interview.asked.filter((q) => q.npcId === npc.id).length;
     const questionsAvailable = npc.dialogue.filter((_, index) =>
       canAsk(scenario, round.interview, npc.id, index),

@@ -11,9 +11,11 @@ import {
   newEvidence,
   newNpc,
   newOption,
+  removeChoice,
   removeClaim,
   removeSource,
   toggleKey,
+  type DraftChoice,
   type DraftClaim,
   type ScenarioDraft,
 } from './draft';
@@ -135,13 +137,20 @@ function npcSection(draft: ScenarioDraft, on: FormHandlers): HTMLElement {
         (value) => (npc.anonymous = value),
         on,
       ),
+      hiddenField(
+        'NPC',
+        `${path}.hidden`,
+        () => npc.hidden,
+        (v) => (npc.hidden = v),
+        on,
+      ),
     );
 
     const dialogue = group('Dialogue choices', `${path}.dialogue`);
     npc.dialogue.forEach((choice, j) => {
       const choicePath = `${path}.dialogue[${j}]`;
       const box = itemCard(`Choice ${j + 1}`, choicePath, `Remove choice ${j + 1}`, () => {
-        npc.dialogue.splice(j, 1);
+        removeChoice(draft, npc.key, choice.key);
         on.restructured();
       });
       box.classList.add('nested');
@@ -165,6 +174,14 @@ function npcSection(draft: ScenarioDraft, on: FormHandlers): HTMLElement {
           (keys) => (choice.unlocks = keys),
           on,
         ),
+        hiddenField(
+          'question',
+          `${choicePath}.hidden`,
+          () => choice.hidden,
+          (v) => (choice.hidden = v),
+          on,
+        ),
+        revealChecklist(`${choicePath}.reveals`, draft, choice, on),
       );
       dialogue.append(box);
     });
@@ -215,6 +232,13 @@ function documentSection(draft: ScenarioDraft, on: FormHandlers): HTMLElement {
         ),
       ),
       textField('Text', `${path}.text`, doc, 'text', on, { multiline: true }),
+      hiddenField(
+        'document',
+        `${path}.hidden`,
+        () => doc.hidden,
+        (v) => (doc.hidden = v),
+        on,
+      ),
     );
 
     const stances = group('Stance on each claim', `${path}.stanceMap`);
@@ -548,6 +572,79 @@ function checkField(
   input.setAttribute('aria-describedby', error.id);
   wrapper.append(input, labelElement, error);
   return wrapper;
+}
+
+/**
+ * "Starts hidden" (T-021). Re-renders on change, since the reveal lists only
+ * offer hidden items. Unticking writes "not set", not `false`.
+ */
+function hiddenField(
+  what: string,
+  path: string,
+  get: () => boolean | undefined,
+  set: (value: boolean | undefined) => void,
+  on: FormHandlers,
+): HTMLElement {
+  return checkField(
+    `Starts hidden (another dialogue choice must reveal this ${what})`,
+    path,
+    () => get() === true,
+    (value) => set(value ? true : undefined),
+    { changed: () => on.restructured(), restructured: on.restructured },
+  );
+}
+
+/** What a dialogue choice reveals (T-021): any hidden NPC, document, or other question. */
+function revealChecklist(
+  path: string,
+  draft: ScenarioDraft,
+  choice: DraftChoice,
+  on: FormHandlers,
+): HTMLElement {
+  const box = group('Reveals when asked', path);
+  const items: [key: string, label: string][] = [
+    ...draft.npcs
+      .filter((npc) => npc.hidden === true || choice.reveals.includes(npc.key))
+      .map((npc): [string, string] => [npc.key, `NPC: ${npc.name || npc.id}`]),
+    ...draft.documents
+      .filter((doc) => doc.hidden === true || choice.reveals.includes(doc.key))
+      .map((doc): [string, string] => [doc.key, `Document: ${doc.title || doc.id}`]),
+    ...draft.npcs.flatMap((npc) =>
+      npc.dialogue
+        .filter(
+          (c) => c.key !== choice.key && (c.hidden === true || choice.reveals.includes(c.key)),
+        )
+        .map((c): [string, string] => [
+          c.key,
+          `Question for ${npc.name || npc.id}: ${c.angle || '(no angle yet)'}`,
+        ]),
+    ),
+  ];
+  if (items.length === 0) {
+    box.append(
+      emptyNote(
+        'Nothing is hidden yet. Tick "Starts hidden" on an NPC, a document, or a question.',
+      ),
+    );
+  }
+  for (const [key, text] of items) {
+    const row = document.createElement('div');
+    row.className = 'check';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.id = fieldId();
+    input.checked = choice.reveals.includes(key);
+    input.addEventListener('change', () => {
+      choice.reveals = toggleKey(choice.reveals, key, input.checked);
+      on.changed();
+    });
+    const label = document.createElement('label');
+    label.htmlFor = input.id;
+    label.textContent = text;
+    row.append(input, label);
+    box.append(row);
+  }
+  return box;
 }
 
 function claimChecklist(

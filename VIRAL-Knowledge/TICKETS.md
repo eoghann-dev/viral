@@ -31,7 +31,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-018 | 1v1: shared tip and opponent status                        | Todo   | T-017             |      |
 | T-019 | 1v1: exclusive sources, first claim wins                   | Todo   | T-018             |      |
 | T-020 | 1v1: server scoring and head-to-head reveal                | Todo   | T-019             |      |
-| T-021 | Choices that unlock dialogue, NPCs, and documents          | Todo   | T-013             |      |
+| T-021 | Choices that unlock dialogue, NPCs, and documents          | Done   | T-013             | 2026-12-30 |
 
 ---
 
@@ -348,8 +348,10 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 Requested by the user (2026-12-30): picking a dialogue choice can unlock new choices, a new source, or a new document, so an investigation opens up as the player follows leads.
 
 **Acceptance criteria**
-- [ ] The scenario schema lets a dialogue choice reveal follow-up dialogue choices (of the same or another NPC), a hidden NPC, and a hidden document; the ScenarioLoader validates every reference, and scenarios without the new fields behave as before.
-- [ ] The engine refuses to ask a hidden choice, interview a hidden NPC, or request a hidden document until it is revealed (tests for each, and for revealing through another NPC).
-- [ ] The client shows what was just unlocked after a reply, and hidden NPCs and documents stay out of the newsroom, HUD, and records desk until revealed.
-- [ ] The editor can set what each choice reveals and what starts hidden; the claim-state preview respects it.
-- [ ] `fire_talahiban.json` uses all three kinds of unlock, and its tests still show every claim state can be reached.
+- [x] The scenario schema lets a dialogue choice reveal follow-up dialogue choices (of the same or another NPC), a hidden NPC, and a hidden document; the ScenarioLoader validates every reference, and scenarios without the new fields behave as before.
+- [x] The engine refuses to ask a hidden choice, interview a hidden NPC, or request a hidden document until it is revealed (tests for each, and for revealing through another NPC).
+- [x] The client shows what was just unlocked after a reply, and hidden NPCs and documents stay out of the newsroom, HUD, and records desk until revealed.
+- [x] The editor can set what each choice reveals and what starts hidden; the claim-state preview respects it.
+- [x] `fire_talahiban.json` uses all three kinds of unlock, and its tests still show every claim state can be reached.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above).

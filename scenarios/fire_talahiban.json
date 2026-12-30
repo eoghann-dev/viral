@@ -25,7 +25,15 @@
           "reply": "Ebidensya? Hindi nakukunan ng camera ang mga engkanto. Pero may maliliit na bakas ng paa sa abo kinaumagahan. Sino pa ba ang may ganoong kaliit na paa?",
           "trustDelta": -1,
           "unlocks": ["claim_dwende"],
-          "risk": "low"
+          "risk": "low",
+          "reveals": {
+            "choices": [
+              {
+                "npcId": "npc_jasmine",
+                "choiceIndex": 2
+              }
+            ]
+          }
         }
       ]
     },
@@ -38,10 +46,13 @@
       "dialogue": [
         {
           "angle": "Itanong kung may napansin siya bago ang sunog",
-          "reply": "Off the record ha, ayokong mapangalanan. Noong hapon bago ang sunog, may mga batang bumili ng lighter sa tindahan ko. Sabi nila para raw sa kandila. Tapos nakita ko silang tumakbo papunta sa talahiban.",
+          "reply": "Off the record ha, ayokong mapangalanan. Noong hapon bago ang sunog, may mga batang bumili ng lighter sa tindahan ko. Sabi nila para raw sa kandila. Tapos nakita ko silang tumakbo papunta sa talahiban. Kung ayaw n'yong maniwala, tanungin n'yo si Aling Nena sa kanto, nandoon din siya.",
           "trustDelta": 0,
           "unlocks": ["claim_children"],
-          "risk": "low"
+          "risk": "low",
+          "reveals": {
+            "npcs": ["npc_nena"]
+          }
         },
         {
           "angle": "Pilitin siyang pangalanan ang mga bata",
@@ -54,6 +65,29 @@
           "angle": "Itanong kung ano ang ginawa ng barangay sa talahiban",
           "reply": "Wala! Ilang beses na naming nireklamo 'yang talahiban, kasi tag-init na at ang taas na ng damo. Nagpirmahan pa kami ng sulat. Wala namang pumunta para maglinis.",
           "trustDelta": 1,
+          "unlocks": ["claim_neglect"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_nena",
+      "name": "Aling Nena Bautista, tindera ng fishball",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "hidden": true,
+      "dialogue": [
+        {
+          "angle": "Itanong kung ano ang nakita niya noong hapon ng sunog",
+          "reply": "Nasa kanto ako, nagtitinda. May tatlong batang pumasok sa talahiban, may hawak na lighter. Sinigawan ko pa nga, 'Huwag kayong maglaro diyan!' Maya-maya, umuusok na.",
+          "trustDelta": 1,
+          "unlocks": ["claim_children"],
+          "risk": "low"
+        },
+        {
+          "angle": "Itanong kung matagal na bang ganyan ang talahiban",
+          "reply": "Naku, mula pa Pebrero 'yan hindi natatabas. Hanggang baywang na ang damo, tuyong-tuyo pa.",
+          "trustDelta": 0,
           "unlocks": ["claim_neglect"],
           "risk": "low"
         }
@@ -96,10 +130,13 @@
       "dialogue": [
         {
           "angle": "Tanungin kung ano ang sanhi ng sunog ayon sa imbestigasyon",
-          "reply": "Sa gitna ng talahiban nagsimula ang apoy, malayo sa punso. Nakarekober kami ng dalawang disposable lighter at mga palito ng posporo. May mga saksing nakakita ng mga batang naglalaro doon bago ang sunog. Walang indikasyon ng ibang sanhi, lalo na ng supernatural.",
+          "reply": "Sa gitna ng talahiban nagsimula ang apoy, malayo sa punso. Nakarekober kami ng dalawang disposable lighter at mga palito ng posporo. May mga saksing nakakita ng mga batang naglalaro doon bago ang sunog. Walang indikasyon ng ibang sanhi, lalo na ng supernatural. Nasa evidence log namin ang mga detalye; puwede n'yong hingin sa records.",
           "trustDelta": 1,
           "unlocks": ["claim_children"],
-          "risk": "low"
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_evidence_log"]
+          }
         },
         {
           "angle": "Itanong kung ano ang dapat gawin para hindi na maulit",
@@ -107,6 +144,14 @@
           "trustDelta": 0,
           "unlocks": ["claim_neglect"],
           "risk": "low"
+        },
+        {
+          "angle": "Itanong ang tungkol sa maliliit na bakas ng paa sa abo",
+          "reply": "Nakita namin 'yan. Bakas ng tsinelas na pambata, mga size 5 at 6. Hindi dwende 'yan; mga bata na tumakbo palayo nang lumaki ang apoy.",
+          "trustDelta": 1,
+          "unlocks": ["claim_children"],
+          "risk": "low",
+          "hidden": true
         }
       ]
     }
@@ -139,6 +184,17 @@
       "stanceMap": {
         "claim_neglect": "contradict"
       }
+    },
+    {
+      "id": "doc_evidence_log",
+      "title": "BFP evidence log: mga nasunog na lighter",
+      "text": "Mga nakuha sa pinagmulan ng apoy (gitna ng talahiban, 40 m mula sa punso): 2 disposable lighter, 1 kahon ng posporo, bakas ng tsinelas na pambata (size 5-6). Walang palatandaan ng ibang pinagmulan.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_children": "support",
+        "claim_dwende": "contradict"
+      },
+      "hidden": true
     }
   ],
   "claims": [
@@ -161,6 +217,11 @@
           "sourceId": "doc_spot_report",
           "stance": "contradict",
           "strength": 3
+        },
+        {
+          "sourceId": "doc_evidence_log",
+          "stance": "contradict",
+          "strength": 3
         }
       ],
       "verificationRequired": true
@@ -172,6 +233,11 @@
       "evidence": [
         {
           "sourceId": "npc_berto",
+          "stance": "support",
+          "strength": 1
+        },
+        {
+          "sourceId": "npc_nena",
           "stance": "support",
           "strength": 1
         },
@@ -189,6 +255,11 @@
           "sourceId": "doc_spot_report",
           "stance": "support",
           "strength": 3
+        },
+        {
+          "sourceId": "doc_evidence_log",
+          "stance": "support",
+          "strength": 3
         }
       ],
       "verificationRequired": true
@@ -200,6 +271,11 @@
       "evidence": [
         {
           "sourceId": "npc_berto",
+          "stance": "support",
+          "strength": 1
+        },
+        {
+          "sourceId": "npc_nena",
           "stance": "support",
           "strength": 1
         },

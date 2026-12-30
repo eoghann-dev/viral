@@ -14,6 +14,7 @@ import {
   type EthicsWarning,
   type FrontPage,
   type FrontPageIssue,
+  type Revealed,
   type RoundState,
   type Scenario,
 } from '@viral/engine';
@@ -49,6 +50,12 @@ export class Game {
   private npcId: string | undefined;
   /** NPC id → the last question asked of that NPC (its index) and the reply. */
   private lastReplies = new Map<string, { choiceIndex: number; reply: string }>();
+  /** What the last question revealed (T-021), shown once in that interview. */
+  private lastReveal: { npcId: string; revealed: Revealed } | undefined;
+  /** Revealed questions not asked yet ("npcId#index"), tagged "New" (T-021). */
+  private newQuestions = new Set<string>();
+  /** The NPC ids the cached 3D room was built with; a revealed NPC means a rebuild. */
+  private roomCast = '';
   private draft: FrontPage;
   private clock: ReturnType<typeof setInterval> | undefined;
   /** True from "Start investigating" until the front page is published. */
@@ -159,6 +166,8 @@ export class Game {
       name: npc.name,
       detail: `${npc.reliability} · ${progressText(npc)}`,
     }));
+    const cast = npcs.map((npc) => npc.id).join(' ');
+    if (this.room && this.roomCast !== cast) this.disposeRoom();
     const attach = (room: NewsroomScene) => {
       room.updateNpcs(npcs);
       host.replaceChildren(room.element);
@@ -176,6 +185,7 @@ export class Game {
     loadSceneModule()
       .then(({ NewsroomScene }) => {
         if (this.scenario !== scenario || this.graphics !== quality) return;
+        this.roomCast = cast;
         this.room ??= new NewsroomScene({
           quality,
           npcs,
@@ -214,6 +224,8 @@ export class Game {
     if (!npc) return;
     this.npcId = npc.id;
     const lastReply = this.lastReplies.get(npc.id);
+    const reveal = this.lastReveal?.npcId === npc.id ? this.lastReveal.revealed : undefined;
+    this.lastReveal = undefined;
     this.showInRound(
       'interview',
       () =>
@@ -222,11 +234,24 @@ export class Game {
           state: this.round.interview,
           npc,
           ...(lastReply ? { lastReply } : {}),
+          ...(reveal
+            ? {
+                unlocked: describeReveal(this.scenario, npc.id, reveal),
+              }
+            : {}),
+          newChoices: npc.dialogue
+            .map((_, index) => index)
+            .filter((index) => this.newQuestions.has(`${npc.id}#${index}`)),
           onAsk: (id, choiceIndex) => {
             const result = ask(this.scenario, this.round, id, choiceIndex);
             if (!result.ok) return;
             this.round = result.state;
             this.lastReplies.set(id, { choiceIndex, reply: result.reply });
+            this.lastReveal = { npcId: id, revealed: result.newlyRevealed };
+            this.newQuestions.delete(`${id}#${choiceIndex}`);
+            for (const c of result.newlyRevealed.choices) {
+              this.newQuestions.add(`${c.npcId}#${c.choiceIndex}`);
+            }
             this.showInterview(id);
           },
           onBack: () => this.showNewsroom(),
@@ -454,6 +479,8 @@ export class Game {
     this.round = startRound(this.scenario);
     this.npcId = undefined;
     this.lastReplies.clear();
+    this.lastReveal = undefined;
+    this.newQuestions.clear();
     this.draft = this.emptyDraft();
     next();
   }
@@ -466,4 +493,19 @@ export class Game {
       bothSides: [],
     };
   }
+}
+
+/** Sentences for what a question revealed (T-021), shown under the reply. */
+function describeReveal(scenario: Scenario, askedNpcId: string, revealed: Revealed): string[] {
+  const npcName = (id: string) => scenario.npcs.find((n) => n.id === id)?.name ?? id;
+  return [
+    ...revealed.npcs.map((id) => `New source in the newsroom: ${npcName(id)}.`),
+    ...revealed.documents.map(
+      (id) =>
+        `New document at the records desk: ${scenario.documents.find((d) => d.id === id)?.title ?? id}.`,
+    ),
+    ...revealed.choices.map((c) =>
+      c.npcId === askedNpcId ? 'A new question below.' : `A new question for ${npcName(c.npcId)}.`,
+    ),
+  ];
 }
