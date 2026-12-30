@@ -53,6 +53,11 @@ export function renderDocuments(view: DocumentsView): HTMLElement {
     const button = document.createElement('button');
     button.type = 'button';
     if (requested) {
+      item.classList.add('on-file');
+      const stamp = document.createElement('span');
+      stamp.className = 'stamp stamp-good';
+      stamp.textContent = 'On file';
+      name.append(' ', stamp);
       button.className = 'secondary';
       button.textContent = 'Read';
       button.addEventListener('click', () => view.onRead(doc.id));
@@ -96,7 +101,7 @@ export interface DocumentViewerView {
 /** Document Viewer (F12): the text of a requested document. */
 export function renderDocumentViewer(view: DocumentViewerView): HTMLElement {
   const screen = document.createElement('section');
-  screen.className = 'screen documents';
+  screen.className = 'screen documents viewer';
   screen.setAttribute('aria-labelledby', 'viewer-title');
 
   const label = document.createElement('p');
@@ -110,6 +115,11 @@ export function renderDocumentViewer(view: DocumentViewerView): HTMLElement {
   const text = document.createElement('blockquote');
   text.className = 'document-text';
   text.textContent = view.document.text;
+  const copy = document.createElement('span');
+  copy.className = 'stamp stamp-bad document-copy';
+  copy.setAttribute('aria-hidden', 'true');
+  copy.textContent = 'Copy';
+  text.append(copy);
 
   const back = document.createElement('button');
   back.type = 'button';

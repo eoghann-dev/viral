@@ -1406,3 +1406,405 @@ button:disabled {
 .claim-notes dd {
   margin: 0;
 }
+
+/* Newspaper look for the other screens (T-024) */
+
+:root {
+  --font-typewriter: 'Courier Prime', 'Courier New', monospace;
+  --cork: #b98a5a;
+  --manila: #e9cf94;
+  --typed-paper: #fdfaf1;
+}
+
+body {
+  background:
+    repeating-linear-gradient(90deg, rgb(34 31 28 / 2.5%) 0 1px, transparent 1px 4px), #efe8d8;
+}
+
+.eyebrow {
+  font-family: var(--font-headline);
+  font-weight: 500;
+}
+
+.primary {
+  font-family: var(--font-headline);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* Main Menu: the newsstand */
+
+.menu {
+  max-width: 52rem;
+  text-align: left;
+}
+
+.menu .masthead-name {
+  margin: 0.1rem 0 0.25rem;
+  font-family: var(--font-headline);
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1;
+}
+
+.menu-tagline {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.scenario-choice {
+  margin: 0 0 1.25rem;
+}
+
+.scenario-choice legend {
+  margin-bottom: 0.6rem;
+  font-family: var(--font-headline);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.scenario-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.scenario-choice legend {
+  grid-column: 1 / -1;
+}
+
+.scenario-option {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: rgb(255 255 255 / 35%);
+}
+
+.scenario-option:has(input:checked) {
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: var(--typed-paper);
+}
+
+.scenario-kicker {
+  font-family: var(--font-headline);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b6256;
+}
+
+.scenario-title {
+  font-family: var(--font-headline);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.scenario-tip {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+.scenario-cast {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+}
+
+.scenario-face {
+  width: 2.4rem;
+  height: 2.4rem;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--newsprint);
+}
+
+.scenario-face .portrait {
+  width: 140%;
+  margin: -4% 0 0 -20%;
+}
+
+.menu-actions {
+  justify-content: flex-start;
+}
+
+/* Scenario Brief: the editor's memo, with the tip as a telegram */
+
+.brief {
+  max-width: 44rem;
+}
+
+.memo {
+  position: relative;
+  padding: 1.75rem 2rem 2rem 3.5rem;
+  border: 1px solid var(--rule);
+  background:
+    linear-gradient(
+      90deg,
+      transparent 2.4rem,
+      rgb(179 38 30 / 35%) 2.4rem 2.5rem,
+      transparent 2.5rem
+    ),
+    var(--typed-paper);
+  box-shadow: 6px 8px 0 rgb(34 31 28 / 12%);
+  font-family: var(--font-typewriter);
+}
+
+.memo-kind {
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  border-bottom: 3px double var(--ink);
+}
+
+.memo-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.memo-head dt {
+  font-weight: 700;
+}
+
+.memo-head dd {
+  margin: 0;
+}
+
+.memo-re {
+  margin: 0;
+  font-weight: 700;
+}
+
+.brief h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.brief-text {
+  line-height: 1.65;
+}
+
+.memo-sign {
+  margin: 1.25rem 0 1.5rem;
+  font-style: italic;
+}
+
+.telegram {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.8rem 1rem;
+  border: 2px solid #8a6a2e;
+  border-left-width: 2px;
+  background: #e8d7a8;
+  color: #2d2414;
+  font-family: var(--font-typewriter);
+  box-shadow:
+    inset 0 0 0 3px #e8d7a8,
+    inset 0 0 0 4px #8a6a2e;
+}
+
+.telegram-label {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.telegram-text {
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.telegram-text::after {
+  content: ' STOP';
+  opacity: 0.6;
+}
+
+/* Records desk: manila folders; the viewer shows a typed record */
+
+.documents .document-list li {
+  position: relative;
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #a88a4a;
+  border-radius: 0 4px 4px;
+  background: var(--manila);
+  box-shadow: 0 2px 0 #c9ad6e;
+}
+
+.documents .document-list li::before {
+  content: '';
+  position: absolute;
+  top: -0.85rem;
+  left: -1px;
+  width: 7rem;
+  height: 0.85rem;
+  border: 1px solid #a88a4a;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--manila);
+}
+
+.documents .document-list li > span {
+  font-family: var(--font-typewriter);
+  font-weight: 700;
+}
+
+.documents .document-list li .stamp {
+  margin-left: 0.5rem;
+  font-size: 0.7rem;
+}
+
+.document-text {
+  position: relative;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+  background: var(--typed-paper);
+  box-shadow: 4px 6px 0 rgb(34 31 28 / 12%);
+  font-family: var(--font-typewriter);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.viewer .document-text {
+  padding-bottom: 3rem;
+}
+
+.document-copy {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 0.75rem;
+  font-size: 1.1rem;
+}
+
+/* Fact-Check Board: a corkboard of pinned index cards */
+
+.board {
+  max-width: 56rem;
+}
+
+.board-claims,
+.board .document-list {
+  padding: 1.5rem 1.25rem;
+  border: 10px solid #7a5534;
+  background:
+    radial-gradient(circle at 20% 30%, rgb(0 0 0 / 8%) 0 1px, transparent 2px) 0 0 / 9px 9px,
+    radial-gradient(circle at 70% 60%, rgb(255 255 255 / 10%) 0 1px, transparent 2px) 0 0 / 7px 7px,
+    var(--cork);
+  box-shadow: inset 0 0 18px rgb(0 0 0 / 25%);
+}
+
+.board-claims {
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  gap: 1.5rem;
+}
+
+.board-claim {
+  position: relative;
+  padding: 1.4rem 1.1rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(transparent 2.1rem, rgb(179 38 30 / 45%) 2.1rem 2.2rem, transparent 2.2rem),
+    repeating-linear-gradient(transparent 0 1.45rem, rgb(80 120 170 / 18%) 1.45rem 1.5rem),
+    var(--typed-paper);
+  box-shadow: 2px 4px 8px rgb(0 0 0 / 30%);
+  transform: rotate(-0.8deg);
+}
+
+.board-claim:nth-child(even) {
+  transform: rotate(0.9deg);
+}
+
+.board-claim::before,
+.board .document-list li::before {
+  content: '';
+  position: absolute;
+  top: -0.45rem;
+  left: 50%;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-left: -0.45rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f08a7a, #b3261e 60%, #6e140f);
+  box-shadow: 1px 2px 2px rgb(0 0 0 / 40%);
+}
+
+.board-claim .claim span:last-child {
+  font-weight: 700;
+}
+
+.board-claim .sources {
+  font-family: var(--font-typewriter);
+  font-size: 0.88rem;
+}
+
+.board .linked {
+  border-radius: 0;
+  background: #b3261e;
+  color: #fffaf0;
+}
+
+.board .document-list {
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1.25rem;
+}
+
+.board .document-list li {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: var(--newsprint);
+  box-shadow: 2px 4px 8px rgb(0 0 0 / 30%);
+  font-family: var(--font-headline);
+}
+
+.board .document-list li:nth-child(odd) {
+  transform: rotate(1deg);
+}
+
+/* Newsroom and HUD */
+
+.newsroom .telegram {
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.hud-side {
+  background:
+    repeating-linear-gradient(45deg, rgb(34 31 28 / 3%) 0 1px, transparent 1px 6px),
+    var(--newsprint);
+  border-left: 1px solid var(--rule);
+}
+
+.hud-side h2 {
+  border-bottom: 2px solid var(--ink);
+}
+
+.hud-source {
+  border-color: var(--rule);
+  border-radius: 0;
+  background: var(--typed-paper);
+}
+
+/* Pause: a slip of paper */
+
+.pause {
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--typed-paper);
+  box-shadow: 6px 8px 0 rgb(34 31 28 / 25%);
+}

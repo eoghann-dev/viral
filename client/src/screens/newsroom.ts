@@ -30,8 +30,14 @@ export function renderNewsroom(view: NewsroomView): HTMLElement {
   title.textContent = view.scenario.title;
 
   const tip = document.createElement('blockquote');
-  tip.className = 'tip';
-  tip.textContent = view.scenario.tip;
+  tip.className = 'tip telegram';
+  const tipLabel = document.createElement('span');
+  tipLabel.className = 'telegram-label';
+  tipLabel.textContent = 'Telegram';
+  const tipText = document.createElement('span');
+  tipText.className = 'telegram-text';
+  tipText.textContent = view.scenario.tip;
+  tip.append(tipLabel, tipText);
 
   screen.append(label, title, tip);
   if (!view.mountRoom) {

@@ -34,6 +34,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-021 | Choices that unlock dialogue, NPCs, and documents          | Done   | T-013             | 2026-12-30 |
 | T-022 | Neutral sources: heard, but not backing                    | Done   | T-008             | 2026-12-30 |
 | T-023 | Newspaper UI: front-page Publish and Results               | Done   | T-015             | 2026-12-30 |
+| T-024 | Newspaper look for the other screens                       | Done   | T-023             | 2026-12-30 |
 
 ---
 
@@ -389,5 +390,23 @@ Requested by the user (2026-12-30, reference image `assets/reference.png`): a ne
 - [x] The Publish Screen shows the front page being written: masthead, the chosen headline as it will print, byline, the lead source's caricature, the story, and the claims to publish.
 - [x] Results shows the printed front page on the left (with a stamp per claim) and the score details on the right, and stacks them on narrow screens.
 - [x] Anonymous sources are never pictured; fonts are bundled so the page looks the same on every PC.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above).
+
+---
+
+## T-024 · Newspaper look for the other screens
+
+**Blocked by:** T-023
+**Read first:** docs/specs/decisions.md (Newspaper UI and ink caricatures; Newspaper look for every screen)
+
+Requested by the user (2026-12-30): give the rest of the game the newspaper look of T-023.
+
+**Acceptance criteria**
+- [x] The Main Menu is a newsstand front page: masthead, today's date, and each scenario as an assignment with its tip and the faces of its sources on the record.
+- [x] The Scenario Brief is an assignment memo (To, From, Date, Re) with the tip as a telegram; the newsroom shows the tip as a telegram too.
+- [x] The records desk shows documents as manila folders with an "On file" stamp once requested; the Document Viewer shows a typed record.
+- [x] The Fact-Check Board is a corkboard of pinned index cards (claims) and clippings (documents); the HUD side panel and Pause dialog use newsprint.
+- [x] Labels, roles, and keyboard use are unchanged; both scenarios play through with no console errors.
 
 **Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above).

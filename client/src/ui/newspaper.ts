@@ -30,12 +30,7 @@ export function renderMasthead(scenario: Scenario): HTMLElement {
   const dateline = document.createElement('div');
   dateline.className = 'masthead-dateline';
   const date = document.createElement('span');
-  date.textContent = new Date().toLocaleDateString('en-PH', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+  date.textContent = todayLine();
   const desk = document.createElement('span');
   desk.textContent = scenario.title;
   const price = document.createElement('span');
@@ -44,6 +39,16 @@ export function renderMasthead(scenario: Scenario): HTMLElement {
 
   head.append(ears, name, dateline);
   return head;
+}
+
+/** Today's date as a dateline: "Wednesday, December 30, 2026". */
+export function todayLine(): string {
+  return new Date().toLocaleDateString('en-PH', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
 }
 
 /**
