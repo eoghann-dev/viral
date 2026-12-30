@@ -1,0 +1,25 @@
+{
+  "name": "@viral/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./protocol": "./src/protocol.ts"
+  },
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "dev": "tsx watch src/main.ts",
+    "lab": "tsx src/main.ts --serve ../client/dist",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/ws": "^8.18.2"
+  },
+  "dependencies": {
+    "tsx": "^4.23.18",
+    "ws": "^8.23.4"
+  }
+}

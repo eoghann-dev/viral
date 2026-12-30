@@ -1,0 +1,169 @@
+/**
+ * The multiplayer flow (T-017): press pass (name) → lobby (host or join) →
+ * room (code and opponent). Owns the connection to the match server and
+ * closes it when the player goes back to the main menu.
+ */
+import {
+  ERROR_TEXT,
+  normalizeCode,
+  normalizeName,
+  type ServerMessage,
+} from '@viral/server/protocol';
+import { MatchConnection, wakeMatchServer } from './net/matchServer';
+import {
+  renderLobby,
+  renderPressPass,
+  renderRoom,
+  updateServerStatus,
+  type ServerStatus,
+} from './screens/multiplayer';
+
+const NAME_KEY = 'viral.reporterName';
+
+export interface MultiplayerHost {
+  /** Shows a screen in the game's root. */
+  readonly show: (screen: HTMLElement) => void;
+  readonly root: HTMLElement;
+  /** Back to the main menu. */
+  readonly onExit: () => void;
+}
+
+export class MultiplayerFlow {
+  private readonly connection = new MatchConnection();
+  private name = readName();
+  private status: ServerStatus = 'waking';
+  private busy = false;
+  private place: 'pass' | 'lobby' | 'room' = 'pass';
+  private stopListening: (() => void) | undefined;
+
+  constructor(private readonly host: MultiplayerHost) {}
+
+  start(): void {
+    // Wake the server while the player types their name (free hosts sleep).
+    void wakeMatchServer().then((ok) => this.setStatus(ok ? 'ready' : 'unreachable'));
+    this.stopListening = this.connection.listen((message) => this.receive(message));
+    this.connection.onLost = () =>
+      this.showLobby('Lost the connection to the match server. Try again.');
+    if (this.name) this.showLobby();
+    else this.showPressPass();
+  }
+
+  /** Leaves any room and closes the connection. */
+  dispose(): void {
+    this.stopListening?.();
+    this.connection.onLost = undefined;
+    this.connection.send({ type: 'leave' });
+    this.connection.close();
+  }
+
+  private exit(): void {
+    this.dispose();
+    this.host.onExit();
+  }
+
+  private setStatus(status: ServerStatus): void {
+    this.status = status;
+    if (this.place !== 'room') updateServerStatus(this.host.root, status);
+  }
+
+  private showPressPass(error?: string): void {
+    this.place = 'pass';
+    this.host.show(
+      renderPressPass({
+        name: this.name,
+        status: this.status,
+        ...(error ? { error } : {}),
+        onContinue: (raw) => {
+          const name = normalizeName(raw);
+          if (!name) return this.showPressPass(ERROR_TEXT.BAD_NAME);
+          this.name = name;
+          saveName(name);
+          this.showLobby();
+        },
+        onBack: () => this.exit(),
+      }),
+    );
+  }
+
+  private showLobby(error?: string): void {
+    this.place = 'lobby';
+    this.busy = false;
+    this.host.show(
+      renderLobby({
+        name: this.name,
+        status: this.status,
+        busy: this.busy,
+        ...(error ? { error } : {}),
+        onCreate: () => void this.request({ type: 'create', name: this.name }),
+        onJoin: (raw) => {
+          const code = normalizeCode(raw);
+          if (!code) return this.showLobby(ERROR_TEXT.BAD_CODE);
+          void this.request({ type: 'join', code, name: this.name });
+        },
+        onChangeName: () => this.showPressPass(),
+        onBack: () => this.exit(),
+      }),
+    );
+  }
+
+  /** Connects if needed, then sends; the answer arrives in receive(). */
+  private async request(
+    message: { type: 'create'; name: string } | { type: 'join'; code: string; name: string },
+  ) {
+    if (this.busy) return;
+    this.busy = true;
+    for (const b of this.host.root.querySelectorAll<HTMLButtonElement>('.duel-card button'))
+      b.disabled = true;
+    if (!this.connection.connected) this.setStatus('waking');
+    try {
+      await this.connection.connect();
+      this.setStatus('ready');
+      this.connection.send(message);
+    } catch {
+      this.setStatus('unreachable');
+      this.showLobby("Couldn't connect to the match server.");
+    }
+  }
+
+  private receive(message: ServerMessage): void {
+    switch (message.type) {
+      case 'room':
+        this.place = 'room';
+        this.busy = false;
+        this.host.show(
+          renderRoom({
+            code: message.code,
+            you: message.you,
+            players: message.players,
+            onLeave: () => {
+              this.connection.send({ type: 'leave' });
+              this.showLobby();
+            },
+          }),
+        );
+        return;
+      case 'closed':
+        this.showLobby('The host left, so the room closed.');
+        return;
+      case 'error':
+        this.showLobby(message.message);
+        return;
+    }
+  }
+}
+
+function readName(): string {
+  try {
+    return normalizeName(localStorage.getItem(NAME_KEY)) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function saveName(name: string): void {
+  try {
+    localStorage.setItem(NAME_KEY, name);
+  } catch {
+    // Private browsing: the name lasts for this visit only.
+  }
+}

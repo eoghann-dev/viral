@@ -6,7 +6,8 @@
     "engine",
     "client",
     "editor",
-    "scenarios"
+    "scenarios",
+    "server"
   ],
   "engines": {
     "node": ">=20"
@@ -15,9 +16,11 @@
     "dev": "npm run dev -w @viral/client",
     "dev:client": "npm run dev -w @viral/client",
     "dev:editor": "npm run dev -w @viral/editor",
+    "dev:server": "npm run dev -w @viral/server",
     "build": "npm run build -w @viral/client -w @viral/editor",
     "build:site": "npm run build && node scripts/build-site.js",
     "preview:site": "npm run build:site && node scripts/serve-site.js",
+    "lab": "npm run build -w @viral/client && npm run lab -w @viral/server",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:watch": "npm run test:watch -w @viral/engine",

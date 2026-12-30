@@ -48,6 +48,14 @@ This log is the dated record of decisions, panel feedback, and next actions for 
 - **Affected artifacts:** `PROJECT.md`, `docs/specs/requirements.md`, `docs/specs/architecture.md`, `docs/specs/decisions.md`, Chapters 1, 3, 4, and 6, `figures/fig01_ipo_conceptual_framework.md`, `figures/fig02_addie_development_model.md`, `figures/fig05_1v1_front_page_duel_flow.md`, `tables/tbl07_validation_criteria.md`, `instruments/expert_validation_form_gamedev.md`, `instruments/consent_form_draft.md`, `articles/game_design_technical/` (a03 renamed to `a03_browser_networking.md`; a06 added), `references/reference_list.md`, `references/citation_tracker.md`, `notes/open_questions.md` (OQ-14 reframed; OQ-23, OQ-24 added), `notes/panel_feedback_tracker.md`.
 - **Next action(s):** One-week technical spike (engine with 1 NPC, 1 claim, 1 document plus tests; one HTML interview screen; one glTF newsroom in Three.js; run on the weakest lab PC) — Leader/Programmer — `[TO BE COMPLETED: due date]`. Brief the adviser on the platform change (OQ-23) — Leader/Programmer — before the next consultation.
 
+### 2026-12-30 — Decision: 1v1 Match Server Library and Host (OQ-14)
+
+- **Present / source:** Leader/Programmer; comparison of free options prepared with Claude (Colyseus and Render documentation, Cloudflare Durable Objects pricing, third-party reviews of free tiers in 2026).
+- **Decision or feedback:** Use plain `ws` (Node.js) for the match server and host it on Render's free web service; keep a lab-PC fallback (`npm run lab`) that serves the game and the rooms on the school network. The multiplayer flow is reporter name → lobby (create or join) → room code.
+- **Rationale / evidence:** Only free options were considered. `ws` fits event-only sync and server-held ground truth and is simple to test; Render runs the Node server unchanged. Render's free tier sleeps after 15 minutes idle and takes up to about a minute to wake, so the game wakes it when Multiplayer opens. Colyseus Cloud has no free tier; Cloudflare Durable Objects is free but uses a different runtime; Koyeb and Fly.io have no reliable free tier for new accounts.
+- **Affected artifacts:** `docs/specs/decisions.md`, `docs/specs/architecture.md`, `TICKETS.md` (T-017), `notes/open_questions.md` (OQ-14).
+- **Next action(s):** Create the Render service from `render.yaml` and set the `MATCH_SERVER_URL` repository variable — Leader/Programmer — before the first 1v1 playtest.
+
 ### YYYY-MM-DD — Weekly Sync
 
 - **Present / source:** `[Leader/Programmer, Designer, Researcher 1, Researcher 2]`

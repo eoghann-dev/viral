@@ -27,7 +27,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-014 | Deploy the client to free static hosting           | Done        | T-009        | 2026-12-30 |
 | T-015 | Top-down placeholder newsroom in Three.js          | In Progress | T-009        |            |
 | T-016 | Offline single-player (PWA)                        | Done        | T-014        | 2026-12-30 |
-| T-017 | 1v1: host and join a room by code                  | Todo        | T-013, OQ-14 |            |
+| T-017 | 1v1: host and join a room by code                  | In Progress | T-013        |            |
 | T-018 | 1v1: shared tip and opponent status                | Todo        | T-017        |            |
 | T-019 | 1v1: exclusive sources, first claim wins           | Todo        | T-018        |            |
 | T-020 | 1v1: server scoring and head-to-head reveal        | Todo        | T-019        |            |
@@ -298,14 +298,20 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 ## T-017 · 1v1: host and join a room by code
 
-**Blocked by:** T-013, OQ-14 (choose `ws` or Colyseus, and the free server host; record in decisions.md)
-**Read first:** docs/specs/decisions.md (1v1 networking); docs/specs/requirements.md (F14); docs/specs/architecture.md (Match server, Build Order 4)
+**Blocked by:** T-013 (OQ-14 resolved 2026-12-30: plain `ws` on Render's free tier)
+**Read first:** docs/specs/decisions.md (1v1 networking; Match server); docs/specs/requirements.md (F14); docs/specs/architecture.md (Match server, Build Order 4)
+
+Flow requested by the user (2026-12-30): enter a reporter name, then create or join a lobby, then share or type the room code.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Verified locally with a dev match server and with `npm run lab`. The ticket stays In Progress until the user creates the Render service from `render.yaml`, sets the `MATCH_SERVER_URL` Actions variable, and a duel room is opened from the deployed game.
 
 **Acceptance criteria**
-- [ ] `server/` workspace: a Node.js WebSocket server that creates a room and returns a short room code.
-- [ ] Lobby screen: Host shows the code; Join takes a code; both see "opponent connected".
-- [ ] A wrong or full room code gives a clear error (server test).
-- [ ] The server runs locally with one command (lab fallback) and on the chosen host.
+- [x] `server/` workspace: a Node.js WebSocket server that creates a room and returns a short room code.
+- [x] Multiplayer starts with a reporter name (1–20 characters, remembered on the device); the lobby offers Create a room and Join a room.
+- [x] Lobby screen: Host shows the code; Join takes a code; both see "opponent connected".
+- [x] A wrong or full room code gives a clear error (server test).
+- [x] The host leaving closes the room and tells the guest; an unreachable server gives a clear message and leaves single-player unaffected.
+- [ ] The server runs locally with one command (lab fallback) and on the chosen host. (Local: `npm run lab`, done; Render: pending the user's setup.)
 
 ---
 
