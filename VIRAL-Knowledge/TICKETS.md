@@ -21,7 +21,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-008 | Ethics warning before publishing                           | Done   | T-007             | 2026-12-30 |
 | T-009 | Newsroom HUD, Main Menu, and Pause/Settings                | Done   | T-004, T-005      | 2026-12-30 |
 | T-010 | Secondary scores and per-claim debrief                     | Done   | T-007             | 2026-12-30 |
-| T-011 | Editor: author a scenario and export JSON                  | Todo   | T-006             |      |
+| T-011 | Editor: author a scenario and export JSON                  | Done   | T-006             | 2026-12-30 |
 | T-012 | Editor: live claim-state preview                           | Todo   | T-011             |      |
 | T-013 | Second scenario built in the editor and playable           | Todo   | T-010, T-012      |      |
 | T-014 | Deploy the client to free static hosting                   | Todo   | T-009             |      |
@@ -210,12 +210,13 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-006
 **Read first:** docs/specs/architecture.md (Scenario editor); docs/specs/requirements.md (NFR 4); research/tables/tbl02_scenario_schema_fields.md
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. The editor now has its own Vitest suite (`editor/src/draft.test.ts`), and the root `npm test` runs every workspace's tests. The round-trip test also checks that the exported JSON matches `mvp.json` field for field. An invalid file is not imported; its loader issues are listed instead. Draft model rules in decisions.md.
 
 **Acceptance criteria**
-- [ ] The editor form adds and edits NPCs (with dialogue choices), claims (with evidence refs), documents, and publish options.
-- [ ] Export downloads a `.json` file; importing an existing scenario fills the form.
-- [ ] Round-trip test: `mvp.json` → import → export → `ScenarioLoader` gives an equal `Scenario`.
-- [ ] Validation errors from `ScenarioLoader` are shown next to the form, and export is blocked while they exist.
+- [x] The editor form adds and edits NPCs (with dialogue choices), claims (with evidence refs), documents, and publish options.
+- [x] Export downloads a `.json` file; importing an existing scenario fills the form.
+- [x] Round-trip test: `mvp.json` → import → export → `ScenarioLoader` gives an equal `Scenario`.
+- [x] Validation errors from `ScenarioLoader` are shown next to the form, and export is blocked while they exist.
 
 ---
 
