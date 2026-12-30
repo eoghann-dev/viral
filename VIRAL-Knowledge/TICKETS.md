@@ -16,7 +16,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-003 | Publish a front page and see a basic score                 | Done   | T-002             | 2026-12-30 |
 | T-004 | Request a document and reach DOCUMENTED                    | Done   | T-003             | 2026-12-30 |
 | T-005 | Corroborate a claim with two independent sources           | Done   | T-003             | 2026-12-30 |
-| T-006 | Conflicting evidence becomes CONTESTED; resolve it         | Todo   | T-004, T-005      |      |
+| T-006 | Conflicting evidence becomes CONTESTED; resolve it         | Done   | T-004, T-005      | 2026-12-30 |
 | T-007 | Retraction penalties                                       | Todo   | T-006             |      |
 | T-008 | Ethics warning before publishing                           | Todo   | T-007             |      |
 | T-009 | Newsroom HUD, Main Menu, and Pause/Settings                | Todo   | T-004, T-005      |      |
@@ -137,13 +137,14 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-004, T-005
 **Read first:** docs/specs/decisions.md (contradiction resolution); docs/specs/requirements.md (F6, F7, F9); docs/specs/architecture.md (Player evidence state, Key Flow 4)
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. `mvp.json` gains a contested claim (`claim_water_safe`, ground truth `CONTESTED`): Ramon's second answer contradicts it and a new strength-2 document (`doc_lift_notice`) supports it, plus a second publish option. Conflicts win over documents, which departs from fig04's resolve-by-new-evidence transitions (recorded in decisions.md). The front page gains optional `bothSides` (claim ids); the score breakdown gains `bothSides` and `sideCheck` per claim.
 
 **Acceptance criteria**
-- [ ] Evidence with opposing stances on one claim → `CONTESTED`, including when one side is a strong document; the precedence is tested and recorded in decisions.md.
-- [ ] Resolve-contradiction records the player's chosen side; the evidence state stays `CONTESTED` (test).
-- [ ] Scoring: `CONTESTED` published with both sides = 5; one-sided = 0 (tests).
-- [ ] The chosen side is compared with the scenario's ground truth in the score breakdown (test for right and wrong choice).
-- [ ] Fact-Check Board shows the claim in orange ("Contested") with a resolve control and a "publish both sides" option on the Publish Screen.
+- [x] Evidence with opposing stances on one claim → `CONTESTED`, including when one side is a strong document; the precedence is tested and recorded in decisions.md.
+- [x] Resolve-contradiction records the player's chosen side; the evidence state stays `CONTESTED` (test).
+- [x] Scoring: `CONTESTED` published with both sides = 5; one-sided = 0 (tests).
+- [x] The chosen side is compared with the scenario's ground truth in the score breakdown (test for right and wrong choice).
+- [x] Fact-Check Board shows the claim in orange ("Contested") with a resolve control and a "publish both sides" option on the Publish Screen.
 
 ---
 

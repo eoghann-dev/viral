@@ -12,6 +12,7 @@ import {
   evidenceOf,
   isPastDeadline,
   requestDocument,
+  resolveContradiction,
   ROUND_CONFIG,
   startRound,
   tick,
@@ -257,6 +258,62 @@ describe('RoundController: crossReference', () => {
   });
 });
 
+describe('RoundController: resolveContradiction', () => {
+  /** claim_b heard from npc_b (support) with a contradicting document requested. */
+  const conflict = loadScenario({
+    ...JSON.parse(JSON.stringify(scenario)),
+    documents: [
+      {
+        id: 'doc_against',
+        title: 'Against',
+        text: 'No.',
+        strength: 3,
+        stanceMap: { claim_b: 'contradict' },
+      },
+    ],
+  });
+
+  function contestedRound(): RoundState {
+    const state = ask(conflict, startRound(conflict), 'npc_b', 0).state;
+    const result = requestDocument(conflict, state, 'doc_against');
+    if (!result.ok) throw new Error(result.reason);
+    return result.state;
+  }
+
+  it('records the chosen side and the claim stays CONTESTED', () => {
+    const before = contestedRound();
+    expect(claimStateOf(conflict, evidenceOf(before), 'claim_b')).toBe('CONTESTED');
+    const result = resolveContradiction(conflict, before, 'claim_b', 'FALSE');
+    expect(result.ok).toBe(true);
+    expect(result.state.chosenSides).toEqual({ claim_b: 'FALSE' });
+    expect(claimStateOf(conflict, evidenceOf(result.state), 'claim_b')).toBe('CONTESTED');
+  });
+
+  it('is free and replaces an earlier choice', () => {
+    const before = contestedRound();
+    let state = resolveContradiction(conflict, before, 'claim_b', 'FALSE').state;
+    state = resolveContradiction(conflict, state, 'claim_b', 'TRUE').state;
+    expect(state.chosenSides).toEqual({ claim_b: 'TRUE' });
+    expect(state.timeRemaining).toBe(before.timeRemaining);
+  });
+
+  it('rejects a claim that is not CONTESTED', () => {
+    const state = ask(conflict, startRound(conflict), 'npc_b', 0).state;
+    expect(resolveContradiction(conflict, state, 'claim_b', 'TRUE')).toEqual({
+      ok: false,
+      state,
+      reason: 'NOT_CONTESTED',
+    });
+  });
+
+  it('rejects an unknown claim', () => {
+    const state = contestedRound();
+    expect(resolveContradiction(conflict, state, 'claim_x', 'TRUE')).toMatchObject({
+      reason: 'UNKNOWN_CLAIM',
+    });
+  });
+});
+
 describe('RoundController on scenarios/mvp.json', () => {
   it('Ana (LOW) and Ramon (MEDIUM), cross-referenced, corroborate the claim', () => {
     const mvpScenario = loadScenario(mvp);
@@ -264,6 +321,18 @@ describe('RoundController on scenarios/mvp.json', () => {
     state = ask(mvpScenario, state, 'npc_ramon', 0).state;
     const result = crossReference(mvpScenario, state, 'claim_lifted_early');
     expect(result.ok && result.claimState).toBe('CORROBORATED');
+  });
+
+  it("Ramon's doubt and the lift notice make the water-safety claim CONTESTED", () => {
+    const mvpScenario = loadScenario(mvp);
+    let state = ask(mvpScenario, startRound(mvpScenario), 'npc_ramon', 1).state;
+    expect(claimStateOf(mvpScenario, evidenceOf(state), 'claim_water_safe')).toBe(
+      'HEARD_SINGLE_SOURCE',
+    );
+    state = accepted(requestDocument(mvpScenario, state, 'doc_lift_notice'));
+    expect(claimStateOf(mvpScenario, evidenceOf(state), 'claim_water_safe')).toBe('CONTESTED');
+    state = resolveContradiction(mvpScenario, state, 'claim_water_safe', 'TRUE').state;
+    expect(claimStateOf(mvpScenario, evidenceOf(state), 'claim_water_safe')).toBe('CONTESTED');
   });
 
   it('requesting the lab log costs 45 s and documents the claim', () => {

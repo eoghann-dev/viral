@@ -1,4 +1,4 @@
-import type { FrontPage, Scenario, ScoreBreakdown } from '@viral/engine';
+import type { ClaimScore, FrontPage, Scenario, ScoreBreakdown } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
 
 export interface ResultsView {
@@ -30,7 +30,7 @@ export function renderResults(view: ResultsView): HTMLElement {
 
   const table = document.createElement('table');
   const head = table.createTHead().insertRow();
-  for (const text of ['Claim', 'State', 'Points']) {
+  for (const text of ['Claim', 'State', 'Notes', 'Points']) {
     const cell = document.createElement('th');
     cell.scope = 'col';
     cell.textContent = text;
@@ -42,6 +42,7 @@ export function renderResults(view: ResultsView): HTMLElement {
     row.insertCell().textContent =
       scenario.claims.find((c) => c.id === claim.claimId)?.text ?? claim.claimId;
     row.insertCell().append(renderBadge(claim.state));
+    row.insertCell().textContent = notes(claim);
     const points = row.insertCell();
     points.className = 'points';
     points.textContent = String(claim.points);
@@ -49,7 +50,7 @@ export function renderResults(view: ResultsView): HTMLElement {
   const foot = table.createTFoot().insertRow();
   const totalLabel = document.createElement('th');
   totalLabel.scope = 'row';
-  totalLabel.colSpan = 2;
+  totalLabel.colSpan = 3;
   totalLabel.textContent = 'Total';
   const total = foot.insertCell();
   total.className = 'points';
@@ -64,4 +65,20 @@ export function renderResults(view: ResultsView): HTMLElement {
 
   screen.append(label, headline, story, table, again);
   return screen;
+}
+
+const SIDE_LABEL = { TRUE: 'true', FALSE: 'false' } as const;
+const TRUTH_LABEL = { TRUE: 'true', FALSE: 'false', CONTESTED: 'still contested' } as const;
+
+/** How a claim was presented and, for a chosen side, how it compares with ground truth. */
+function notes(claim: ClaimScore): string {
+  const parts: string[] = [];
+  if (claim.state === 'CONTESTED') parts.push(claim.bothSides ? 'Both sides' : 'One-sided');
+  if (claim.sideCheck) {
+    const { chosen, truthStatus, correct } = claim.sideCheck;
+    parts.push(
+      `You judged it ${SIDE_LABEL[chosen]}; it is ${TRUTH_LABEL[truthStatus]} (${correct ? 'right' : 'wrong'} call)`,
+    );
+  }
+  return parts.join('. ');
 }

@@ -430,3 +430,32 @@ button:disabled {
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+.sub-option {
+  margin-left: 1.75rem;
+  font-size: 0.95rem;
+}
+
+.resolve {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  padding-top: 0.75rem;
+  border-top: 1px dashed #c4b8a6;
+}
+
+.resolve p {
+  margin: 0;
+}
+
+.resolve-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.resolve-buttons button[aria-pressed='true'] {
+  border-color: #f0a04b;
+  background: #f0a04b;
+  font-weight: 600;
+}

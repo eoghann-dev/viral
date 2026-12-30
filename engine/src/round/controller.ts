@@ -1,7 +1,7 @@
 /**
  * RoundController (docs/specs/architecture.md): owns one player's round state:
- * the deadline clock, interview progress, requested documents, and
- * cross-referenced sources. Functions
+ * the deadline clock, interview progress, requested documents,
+ * cross-referenced sources, and chosen sides of contested claims. Functions
  * are pure: they return a new state and never mutate their inputs. The engine
  * keeps no timers; the client calls `tick` as real time passes.
  */
@@ -12,7 +12,12 @@ import {
   type InterviewState,
 } from '../interview/system';
 import type { Document, Scenario } from '../scenario/types';
-import { claimStateOf, type ClaimState, type PlayerEvidence } from '../verification/claimState';
+import {
+  claimStateOf,
+  type ClaimState,
+  type PlayerEvidence,
+  type Side,
+} from '../verification/claimState';
 
 /** Tunable starting values (docs/specs/architecture.md, Risks: time costs). */
 export const ROUND_CONFIG = {
@@ -28,7 +33,15 @@ export interface RoundState {
   readonly documents: readonly string[];
   /** Claim id → ids of the NPC sources linked by the cross-reference action. */
   readonly crossReferenced: Readonly<Record<string, readonly string[]>>;
+  /** Claim id → the side chosen when resolving a contradiction. */
+  readonly chosenSides: Readonly<Record<string, Side>>;
 }
+
+export type ResolveRejection = 'UNKNOWN_CLAIM' | 'NOT_CONTESTED';
+
+export type ResolveResult =
+  | { readonly ok: true; readonly state: RoundState }
+  | { readonly ok: false; readonly state: RoundState; readonly reason: ResolveRejection };
 
 export type DocumentRejection = 'UNKNOWN_DOCUMENT' | 'ALREADY_REQUESTED' | 'NOT_ENOUGH_TIME';
 
@@ -69,6 +82,7 @@ export function startRound(scenario: Scenario): RoundState {
     interview: startInterviews(scenario),
     documents: [],
     crossReferenced: {},
+    chosenSides: {},
   };
 }
 
@@ -185,11 +199,34 @@ export function canCrossReference(scenario: Scenario, state: RoundState, claimId
   return crossReference(scenario, state, claimId).ok;
 }
 
+/**
+ * Resolves a contradiction (F7: free): records which side of a CONTESTED claim
+ * the player believes. The evidence state stays CONTESTED; the choice is
+ * scored against the scenario's ground truth. Choosing again replaces the
+ * earlier choice. Rejected, with the state unchanged, if the claim is unknown
+ * or not CONTESTED.
+ */
+export function resolveContradiction(
+  scenario: Scenario,
+  state: RoundState,
+  claimId: string,
+  side: Side,
+): ResolveResult {
+  if (!scenario.claims.some((claim) => claim.id === claimId)) {
+    return { ok: false, state, reason: 'UNKNOWN_CLAIM' };
+  }
+  if (claimStateOf(scenario, evidenceOf(state), claimId) !== 'CONTESTED') {
+    return { ok: false, state, reason: 'NOT_CONTESTED' };
+  }
+  return { ok: true, state: { ...state, chosenSides: { ...state.chosenSides, [claimId]: side } } };
+}
+
 /** Everything the player has gathered, for the VerificationEngine and PublishScorer. */
 export function evidenceOf(state: RoundState): PlayerEvidence {
   return {
     heardFrom: state.interview.heardFrom,
     documents: state.documents,
     crossReferenced: state.crossReferenced,
+    chosenSides: state.chosenSides,
   };
 }

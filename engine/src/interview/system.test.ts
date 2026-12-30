@@ -70,7 +70,7 @@ const scenario: Scenario = loadScenario({
 function claimStateOf(state: InterviewState, claimId: string) {
   return stateWithEvidence(
     scenario,
-    { heardFrom: state.heardFrom, documents: [], crossReferenced: {} },
+    { heardFrom: state.heardFrom, documents: [], crossReferenced: {}, chosenSides: {} },
     claimId,
   );
 }
@@ -201,7 +201,7 @@ describe('InterviewSystem on scenarios/mvp.json', () => {
     expect(
       stateWithEvidence(
         mvpScenario,
-        { heardFrom: result.state.heardFrom, documents: [], crossReferenced: {} },
+        { heardFrom: result.state.heardFrom, documents: [], crossReferenced: {}, chosenSides: {} },
         'claim_lifted_early',
       ),
     ).toBe('HEARD_SINGLE_SOURCE');

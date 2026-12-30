@@ -1,7 +1,7 @@
 {
   "id": "mvp_water_advisory",
   "title": "The Barangay Water Advisory",
-  "brief": "Two sources, one claim, one document. Interview the resident and the tanker driver, check the record, and verify before you publish. File your front page before the deadline.",
+  "brief": "Two sources, two claims, two documents. Interview the resident and the tanker driver, check the records, and verify before you publish. When sources disagree, choose a side or publish both. File your front page before the deadline.",
   "tip": "A resident says the barangay water advisory was lifted before the water was tested.",
   "deadlineSeconds": 300,
   "interviewBudget": 6,
@@ -41,7 +41,7 @@
           "angle": "Ask whether he trusts the water now",
           "reply": "My family still boils it. I would wait for the lab results.",
           "trustDelta": 0,
-          "unlocks": [],
+          "unlocks": ["claim_water_safe"],
           "risk": "low"
         }
       ]
@@ -53,7 +53,18 @@
       "title": "Barangay health office lab log",
       "text": "Barangay health office lab log. Advisory lift notice posted: 12 May. Confirmatory water test scheduled: 15 May.",
       "strength": 3,
-      "stanceMap": { "claim_lifted_early": "support" }
+      "stanceMap": {
+        "claim_lifted_early": "support"
+      }
+    },
+    {
+      "id": "doc_lift_notice",
+      "title": "Barangay advisory lift notice",
+      "text": "NOTICE, 12 May. The boil-water advisory is lifted. Tap water in the barangay is safe to drink. Signed, Barangay Captain.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_water_safe": "support"
+      }
     }
   ],
   "claims": [
@@ -62,9 +73,39 @@
       "text": "The water advisory was lifted before confirmatory testing.",
       "truthStatus": "TRUE",
       "evidence": [
-        { "sourceId": "npc_ana", "stance": "support", "strength": 1 },
-        { "sourceId": "npc_ramon", "stance": "support", "strength": 1 },
-        { "sourceId": "doc_lab_log", "stance": "support", "strength": 3 }
+        {
+          "sourceId": "npc_ana",
+          "stance": "support",
+          "strength": 1
+        },
+        {
+          "sourceId": "npc_ramon",
+          "stance": "support",
+          "strength": 1
+        },
+        {
+          "sourceId": "doc_lab_log",
+          "stance": "support",
+          "strength": 3
+        }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_water_safe",
+      "text": "The barangay tap water is safe to drink now.",
+      "truthStatus": "CONTESTED",
+      "evidence": [
+        {
+          "sourceId": "doc_lift_notice",
+          "stance": "support",
+          "strength": 2
+        },
+        {
+          "sourceId": "npc_ramon",
+          "stance": "contradict",
+          "strength": 1
+        }
       ],
       "verificationRequired": true
     }
@@ -73,6 +114,10 @@
     {
       "headline": "Water advisory lifted before testing, records show",
       "claimIds": ["claim_lifted_early"]
+    },
+    {
+      "headline": "Residents still boil water as safety questions linger",
+      "claimIds": ["claim_water_safe"]
     }
   ]
 }

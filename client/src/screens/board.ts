@@ -6,6 +6,7 @@ import {
   type PlayerEvidence,
   type RoundState,
   type Scenario,
+  type Side,
 } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
 import { renderClock } from '../ui/clock';
@@ -17,6 +18,7 @@ export interface BoardView {
   /** The outcome of the last cross-reference, shown next to its claim. */
   readonly lastLinked?: { readonly claimId: string; readonly claimState: ClaimState };
   readonly onCrossReference: (claimId: string) => void;
+  readonly onResolve: (claimId: string, side: Side) => void;
   readonly onBack: () => void;
 }
 
@@ -102,6 +104,7 @@ export function renderBoard(view: BoardView): HTMLElement {
     }
 
     card.append(header, sources, button, hint);
+    if (state === 'CONTESTED') card.append(renderResolve(claim.id, evidence, view.onResolve));
     list.append(card);
   }
 
@@ -128,4 +131,49 @@ function linkOutcome(state: ClaimState): string {
     default:
       return 'Sources linked, but they do not corroborate the claim: at least one must be MEDIUM or HIGH reliability and support it.';
   }
+}
+
+/**
+ * Resolve-contradiction control (F7): the player picks the side they believe.
+ * The claim stays Contested; the choice is scored against what really happened.
+ */
+function renderResolve(
+  claimId: string,
+  evidence: PlayerEvidence,
+  onResolve: (claimId: string, side: Side) => void,
+): HTMLElement {
+  const chosen = evidence.chosenSides[claimId];
+  const group = document.createElement('div');
+  group.className = 'resolve';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', 'Resolve the contradiction');
+
+  const question = document.createElement('p');
+  question.textContent = 'Your sources disagree. Which side do you believe?';
+  group.append(question);
+
+  const options: [Side, string][] = [
+    ['TRUE', 'The claim is true'],
+    ['FALSE', 'The claim is false'],
+  ];
+  const buttons = document.createElement('div');
+  buttons.className = 'resolve-buttons';
+  for (const [side, text] of options) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = text;
+    button.setAttribute('aria-pressed', String(chosen === side));
+    button.addEventListener('click', () => onResolve(claimId, side));
+    buttons.append(button);
+  }
+  group.append(buttons);
+
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.textContent = chosen
+    ? `You chose: the claim is ${chosen === 'TRUE' ? 'true' : 'false'}. It stays Contested; your call is checked against what really happened. You can still publish both sides.`
+    : 'Choosing does not change the evidence: the claim stays Contested. You can also publish both sides.';
+  group.append(note);
+  return group;
 }
