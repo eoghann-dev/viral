@@ -10,7 +10,7 @@ if (app) {
   try {
     const scenario = loadScenario(mvp);
     document.title = `${scenario.title} · ${appTitle}`;
-    new Game(app, scenario).showBrief();
+    new Game(app, scenario, appTitle).start();
   } catch (error) {
     console.error(error);
     app.replaceChildren(renderLoadError(error));

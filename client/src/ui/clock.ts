@@ -4,8 +4,9 @@ export function formatTime(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-function clockText(seconds: number): string {
-  return seconds > 0 ? `Time left: ${formatTime(seconds)}` : 'Deadline passed';
+function clockText(seconds: number, paused = false): string {
+  if (seconds <= 0) return 'Deadline passed';
+  return `Time left: ${formatTime(seconds)}${paused ? ' (paused)' : ''}`;
 }
 
 /** The deadline clock. `updateClocks` refreshes it in place every second. */
@@ -19,9 +20,9 @@ export function renderClock(timeRemaining: number): HTMLElement {
 }
 
 /** Updates every clock on screen without re-rendering (keeps typed text and focus). */
-export function updateClocks(root: HTMLElement, timeRemaining: number): void {
+export function updateClocks(root: HTMLElement, timeRemaining: number, paused = false): void {
   root.querySelectorAll<HTMLElement>('[data-clock]').forEach((clock) => {
-    clock.textContent = clockText(timeRemaining);
+    clock.textContent = clockText(timeRemaining, paused);
     clock.classList.toggle('clock-late', timeRemaining <= 60);
   });
 }

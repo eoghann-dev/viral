@@ -19,7 +19,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-006 | Conflicting evidence becomes CONTESTED; resolve it         | Done   | T-004, T-005      | 2026-12-30 |
 | T-007 | Retraction penalties                                       | Done   | T-006             | 2026-12-30 |
 | T-008 | Ethics warning before publishing                           | Todo   | T-007             |      |
-| T-009 | Newsroom HUD, Main Menu, and Pause/Settings                | Todo   | T-004, T-005      |      |
+| T-009 | Newsroom HUD, Main Menu, and Pause/Settings                | Done   | T-004, T-005      | 2026-12-30 |
 | T-010 | Secondary scores and per-claim debrief                     | Todo   | T-007             |      |
 | T-011 | Editor: author a scenario and export JSON                  | Todo   | T-006             |      |
 | T-012 | Editor: live claim-state preview                           | Todo   | T-011             |      |
@@ -180,13 +180,14 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-004, T-005
 **Read first:** docs/specs/requirements.md (F12, F13); research/figures/fig08_screen_flow_diagram.md
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. HUD values come from a new engine function, `hudSummary` (tested). A placeholder Newsroom hub (sources and records desk) stands in for the 3D room until T-015. Pause/Settings is a modal dialog: Esc opens it during the round and closes it; it is also reachable from the Main Menu. There are no settings yet (low-graphics arrives with T-015). The 1v1 Lobby in fig08 is out of scope until T-017.
 
 **Acceptance criteria**
-- [ ] Main Menu starts the scenario and leads to the Scenario Brief.
-- [ ] HUD (HTML/CSS) shows deadline, interview budget, each NPC's status, each claim's colour state, and buttons for Fact-Check Board and Publish; Publish follows F8.
-- [ ] HUD values come from engine/RoundController state and update after every action without a reload.
-- [ ] Pause/Settings opens with Esc, stops the deadline clock while open, and resumes it.
-- [ ] Every screen in F12 except the 3D newsroom is reachable per the screen-flow figure.
+- [x] Main Menu starts the scenario and leads to the Scenario Brief.
+- [x] HUD (HTML/CSS) shows deadline, interview budget, each NPC's status, each claim's colour state, and buttons for Fact-Check Board and Publish; Publish follows F8.
+- [x] HUD values come from engine/RoundController state and update after every action without a reload.
+- [x] Pause/Settings opens with Esc, stops the deadline clock while open, and resumes it.
+- [x] Every screen in F12 except the 3D newsroom is reachable per the screen-flow figure.
 
 ---
 

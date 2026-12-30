@@ -9,7 +9,6 @@ import {
   type Side,
 } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
-import { renderClock } from '../ui/clock';
 
 export interface BoardView {
   readonly scenario: Scenario;
@@ -19,6 +18,7 @@ export interface BoardView {
   readonly lastLinked?: { readonly claimId: string; readonly claimState: ClaimState };
   readonly onCrossReference: (claimId: string) => void;
   readonly onResolve: (claimId: string, side: Side) => void;
+  readonly onOpenDocument: (documentId: string) => void;
   readonly onBack: () => void;
 }
 
@@ -115,10 +115,35 @@ export function renderBoard(view: BoardView): HTMLElement {
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'secondary';
-  back.textContent = 'Back to interview';
+  back.textContent = 'Back to newsroom';
   back.addEventListener('click', view.onBack);
 
-  screen.append(label, title, renderClock(round.timeRemaining), note, list, empty, back);
+  // Gathered documents open in the Document Viewer (fig08: Fact-Check Board ⇄ Document Viewer).
+  const docsHeading = document.createElement('h2');
+  docsHeading.textContent = 'Documents gathered';
+  const docs = document.createElement('ul');
+  docs.className = 'document-list';
+  for (const docId of round.documents) {
+    const doc = scenario.documents.find((d) => d.id === docId);
+    if (!doc) continue;
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = doc.title;
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'secondary';
+    open.textContent = 'Open';
+    open.addEventListener('click', () => view.onOpenDocument(doc.id));
+    item.append(name, open);
+    docs.append(item);
+  }
+  const noDocs = document.createElement('p');
+  noDocs.className = 'muted';
+  if (docs.childElementCount === 0) {
+    noDocs.textContent = 'No documents yet. Request them at the records desk.';
+  }
+
+  screen.append(label, title, note, list, empty, docsHeading, docs, noDocs, back);
   return screen;
 }
 

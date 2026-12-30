@@ -4,29 +4,20 @@ import {
   wasAsked,
   type InterviewState,
   type NPC,
-  type PlayerEvidence,
   type Scenario,
 } from '@viral/engine';
-import { renderClaimsList } from '../ui/claims';
-import { renderClock } from '../ui/clock';
 
 export interface InterviewView {
   readonly scenario: Scenario;
   readonly state: InterviewState;
-  /** Everything gathered so far, for the claims list. */
-  readonly evidence: PlayerEvidence;
-  readonly timeRemaining: number;
   readonly npc: NPC;
-  /** The reply to the last question asked, if any. */
+  /** The reply to the last question asked of this NPC, if any. */
   readonly lastReply?: { readonly angle: string; readonly reply: string };
   readonly onAsk: (npcId: string, choiceIndex: number) => void;
-  readonly onSelectNpc: (npcId: string) => void;
-  readonly onGoToDocuments: () => void;
-  readonly onGoToBoard: () => void;
-  readonly onGoToPublish: () => void;
+  readonly onBack: () => void;
 }
 
-/** Interview Screen (F12): an NPC's dialogue choices, the remaining budget, and the reply. */
+/** Interview Screen (F12): an NPC's dialogue choices and the reply. The HUD shows the budget. */
 export function renderInterview(view: InterviewView): HTMLElement {
   const { scenario, state, npc } = view;
 
@@ -42,28 +33,9 @@ export function renderInterview(view: InterviewView): HTMLElement {
   title.id = 'interview-title';
   title.textContent = npc.name;
 
-  const reliability = document.createElement('p');
-  reliability.className = 'muted';
-  reliability.textContent = `Reliability: ${npc.reliability}`;
-
-  const tabs = document.createElement('div');
-  tabs.className = 'npc-tabs';
-  tabs.setAttribute('role', 'tablist');
-  tabs.setAttribute('aria-label', 'Sources');
-  for (const other of scenario.npcs) {
-    const tab = document.createElement('button');
-    tab.type = 'button';
-    tab.setAttribute('role', 'tab');
-    tab.setAttribute('aria-selected', String(other.id === npc.id));
-    tab.textContent = `${other.name} (${remainingSlots(other, state)} left)`;
-    tab.addEventListener('click', () => view.onSelectNpc(other.id));
-    tabs.append(tab);
-  }
-
-  const budget = document.createElement('p');
-  budget.className = 'budget';
-  budget.setAttribute('aria-live', 'polite');
-  budget.textContent = `Questions left: ${state.budget} of ${scenario.interviewBudget} · ${remainingSlots(npc, state)} for ${npc.name}`;
+  const meta = document.createElement('p');
+  meta.className = 'muted';
+  meta.textContent = `Reliability: ${npc.reliability} · ${remainingSlots(npc, state)} of ${npc.interviewSlots} questions left for this source`;
 
   const reply = document.createElement('blockquote');
   reply.className = 'reply';
@@ -100,43 +72,12 @@ export function renderInterview(view: InterviewView): HTMLElement {
   else if (remainingSlots(npc, state) === 0)
     out.textContent = `${npc.name} has nothing more to say.`;
 
-  const main = document.createElement('div');
-  main.className = 'interview-main';
-  const toDocuments = document.createElement('button');
-  toDocuments.type = 'button';
-  toDocuments.className = 'secondary';
-  toDocuments.textContent = 'Records desk';
-  toDocuments.addEventListener('click', view.onGoToDocuments);
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'secondary';
+  back.textContent = 'Back to newsroom';
+  back.addEventListener('click', view.onBack);
 
-  const toBoard = document.createElement('button');
-  toBoard.type = 'button';
-  toBoard.className = 'secondary';
-  toBoard.textContent = 'Fact-check board';
-  toBoard.addEventListener('click', view.onGoToBoard);
-
-  const toPublish = document.createElement('button');
-  toPublish.type = 'button';
-  toPublish.className = 'primary';
-  toPublish.textContent = 'Write the front page';
-  toPublish.addEventListener('click', view.onGoToPublish);
-
-  const nav = document.createElement('div');
-  nav.className = 'nav';
-  nav.append(toDocuments, toBoard, toPublish);
-
-  main.append(
-    tabs,
-    label,
-    title,
-    reliability,
-    renderClock(view.timeRemaining),
-    budget,
-    reply,
-    choices,
-    out,
-    nav,
-  );
-
-  screen.append(main, renderClaimsList(scenario, view.evidence));
+  screen.append(label, title, meta, reply, choices, out, back);
   return screen;
 }

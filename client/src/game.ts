@@ -2,6 +2,7 @@ import {
   ask,
   crossReference,
   evidenceOf,
+  hudSummary,
   requestDocument,
   resolveContradiction,
   scoreFrontPage,
@@ -18,15 +19,23 @@ import { renderBoard } from './screens/board';
 import { renderBrief } from './screens/brief';
 import { renderDocuments, renderDocumentViewer } from './screens/documents';
 import { renderInterview } from './screens/interview';
+import { renderMenu } from './screens/menu';
+import { renderNewsroom } from './screens/newsroom';
 import { renderPublish } from './screens/publish';
 import { renderResults } from './screens/results';
 import { updateClocks } from './ui/clock';
+import { renderRoundLayout, type HudActions, type HudPlace } from './ui/hud';
+import { openPauseDialog } from './ui/pause';
 
 /**
- * Screen flow Brief → Interview ⇄ Records desk ⇄ Document Viewer, Interview ⇄
- * Fact-check board, then Publish → Results. The engine (RoundController) owns every rule and the
- * deadline; this class keeps the current round state, advances the clock once
- * a second, and re-renders.
+ * Screen flow (research/figures/fig08_screen_flow_diagram.md): Main Menu →
+ * Scenario Brief → Newsroom (HUD) ⇄ Interview / Records desk / Fact-Check Board
+ * ⇄ Document Viewer → Publish → Results → Main Menu or replay. Pause/Settings
+ * opens with Esc during the round and from the Main Menu.
+ *
+ * The engine (RoundController) owns every rule and the deadline; this class
+ * keeps the round state, advances the clock once a second while the round runs
+ * and is not paused, and re-renders after every action.
  */
 export class Game {
   private round: RoundState;
@@ -35,85 +44,138 @@ export class Game {
   private lastReplies = new Map<string, { angle: string; reply: string }>();
   private draft: FrontPage;
   private clock: ReturnType<typeof setInterval> | undefined;
+  /** True from "Start investigating" until the front page is published. */
+  private inRound = false;
+  private paused = false;
   /** Re-renders the current screen when time-dependent controls may change; unset on screens with text input. */
   private refresh: (() => void) | undefined;
 
   constructor(
     private readonly root: HTMLElement,
     private readonly scenario: Scenario,
+    private readonly appTitle: string,
   ) {
     this.round = startRound(scenario);
-    this.npcId = scenario.npcs[0]?.id;
     this.draft = this.emptyDraft();
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.inRound && !this.paused) {
+        event.preventDefault();
+        this.pause();
+      }
+    });
   }
 
-  showBrief(): void {
+  start(): void {
+    this.showMenu();
+  }
+
+  // -------------------------------------------------------------------------
+  // Screens outside the round
+
+  private showMenu(): void {
+    this.show(
+      renderMenu({
+        scenario: this.scenario,
+        appTitle: this.appTitle,
+        onStart: () => this.showBrief(),
+        onSettings: () => openPauseDialog({ onClose: () => undefined }),
+      }),
+    );
+  }
+
+  private showBrief(): void {
     this.show(
       renderBrief(this.scenario, () => {
+        this.inRound = true;
         this.startClock();
-        this.showInterview();
+        this.showNewsroom();
       }),
     );
   }
 
-  private showInterview(): void {
-    const npc = this.scenario.npcs.find((n) => n.id === this.npcId) ?? this.scenario.npcs[0];
+  // -------------------------------------------------------------------------
+  // Round screens, each inside the HUD
+
+  private showNewsroom(): void {
+    this.showInRound('newsroom', () =>
+      renderNewsroom({
+        scenario: this.scenario,
+        hud: hudSummary(this.scenario, this.round),
+        onInterview: (npcId) => this.showInterview(npcId),
+        onDesk: () => this.showDesk(),
+      }),
+    );
+  }
+
+  private showInterview(npcId: string | undefined = this.npcId): void {
+    const npc = this.scenario.npcs.find((n) => n.id === npcId) ?? this.scenario.npcs[0];
     if (!npc) return;
+    this.npcId = npc.id;
     const lastReply = this.lastReplies.get(npc.id);
-    this.show(
-      renderInterview({
-        scenario: this.scenario,
-        state: this.round.interview,
-        evidence: evidenceOf(this.round),
-        timeRemaining: this.round.timeRemaining,
-        npc,
-        ...(lastReply ? { lastReply } : {}),
-        onAsk: (npcId, choiceIndex) => {
-          const result = ask(this.scenario, this.round, npcId, choiceIndex);
-          if (!result.ok) return;
-          this.round = result.state;
-          this.lastReplies.set(npcId, {
-            angle: npc.dialogue[choiceIndex]?.angle ?? '',
-            reply: result.reply,
-          });
-          this.showInterview();
-        },
-        onSelectNpc: (npcId) => {
-          this.npcId = npcId;
-          this.showInterview();
-        },
-        onGoToDocuments: () => this.showDocuments(),
-        onGoToBoard: () => this.showBoard(),
-        onGoToPublish: () => this.showPublish([]),
-      }),
+    this.showInRound(
+      'interview',
+      () =>
+        renderInterview({
+          scenario: this.scenario,
+          state: this.round.interview,
+          npc,
+          ...(lastReply ? { lastReply } : {}),
+          onAsk: (id, choiceIndex) => {
+            const result = ask(this.scenario, this.round, id, choiceIndex);
+            if (!result.ok) return;
+            this.round = result.state;
+            this.lastReplies.set(id, {
+              angle: npc.dialogue[choiceIndex]?.angle ?? '',
+              reply: result.reply,
+            });
+            this.showInterview(id);
+          },
+          onBack: () => this.showNewsroom(),
+        }),
+      { npcId: npc.id },
     );
   }
 
-  private showDocuments(rejection?: DocumentRejection): void {
-    this.show(
-      renderDocuments({
+  private showDesk(rejection?: DocumentRejection): void {
+    this.showInRound(
+      'desk',
+      () =>
+        renderDocuments({
+          scenario: this.scenario,
+          round: this.round,
+          ...(rejection ? { rejection } : {}),
+          onRequest: (documentId) => {
+            const result = requestDocument(this.scenario, this.round, documentId);
+            if (!result.ok) {
+              this.showDesk(result.reason);
+              return;
+            }
+            this.round = result.state;
+            this.showDocument(documentId, 'desk');
+          },
+          onRead: (documentId) => this.showDocument(documentId, 'desk'),
+          onBack: () => this.showNewsroom(),
+        }),
+      undefined,
+      true,
+    );
+  }
+
+  private showDocument(documentId: string, from: 'desk' | 'board'): void {
+    const doc = this.scenario.documents.find((d) => d.id === documentId);
+    if (!doc || !this.round.documents.includes(documentId)) return;
+    this.showInRound('viewer', () =>
+      renderDocumentViewer({
         scenario: this.scenario,
-        round: this.round,
-        evidence: evidenceOf(this.round),
-        ...(rejection ? { rejection } : {}),
-        onRequest: (documentId) => {
-          const result = requestDocument(this.scenario, this.round, documentId);
-          if (!result.ok) {
-            this.showDocuments(result.reason);
-            return;
-          }
-          this.round = result.state;
-          this.showDocument(documentId);
-        },
-        onRead: (documentId) => this.showDocument(documentId),
-        onBack: () => this.showInterview(),
+        document: doc,
+        backLabel: from === 'desk' ? 'records desk' : 'fact-check board',
+        onBack: () => (from === 'desk' ? this.showDesk() : this.showBoard()),
       }),
-      () => this.showDocuments(rejection),
     );
   }
 
   private showBoard(lastLinked?: { claimId: string; claimState: ClaimState }): void {
-    this.show(
+    this.showInRound('board', () =>
       renderBoard({
         scenario: this.scenario,
         round: this.round,
@@ -131,35 +193,21 @@ export class Game {
           this.round = result.state;
           this.showBoard();
         },
-        onBack: () => this.showInterview(),
+        onOpenDocument: (documentId) => this.showDocument(documentId, 'board'),
+        onBack: () => this.showNewsroom(),
       }),
     );
   }
 
-  private showDocument(documentId: string): void {
-    const document = this.scenario.documents.find((doc) => doc.id === documentId);
-    if (!document || !this.round.documents.includes(documentId)) return;
-    this.show(
-      renderDocumentViewer({
-        scenario: this.scenario,
-        document,
-        evidence: evidenceOf(this.round),
-        timeRemaining: this.round.timeRemaining,
-        onBack: () => this.showDocuments(),
-      }),
-    );
-  }
-
-  private showPublish(issues: readonly FrontPageIssue[]): void {
-    this.show(
+  private showPublish(issues: readonly FrontPageIssue[] = []): void {
+    this.showInRound('publish', () =>
       renderPublish({
         scenario: this.scenario,
         evidence: evidenceOf(this.round),
-        timeRemaining: this.round.timeRemaining,
         draft: this.draft,
         issues,
         onChange: (draft) => (this.draft = draft),
-        onBack: () => this.showInterview(),
+        onBack: () => this.showNewsroom(),
         onPublish: (draft) => {
           this.draft = draft;
           const result = scoreFrontPage(this.scenario, evidenceOf(this.round), draft);
@@ -167,13 +215,14 @@ export class Game {
             this.showPublish(result.issues);
             return;
           }
-          this.stopClock();
+          this.endRound();
           this.show(
             renderResults({
               scenario: this.scenario,
               page: draft,
               breakdown: result.breakdown,
-              onPlayAgain: () => this.restart(),
+              onPlayAgain: () => this.restart(() => this.showBrief()),
+              onMainMenu: () => this.restart(() => this.showMenu()),
             }),
           );
         },
@@ -181,10 +230,49 @@ export class Game {
     );
   }
 
+  // -------------------------------------------------------------------------
+  // Rendering, clock, and pause
+
+  /**
+   * Renders a round screen inside the HUD. `refreshOnTick` re-renders it every
+   * second (for controls that depend on time); other screens only get their
+   * clock updated, so typed text and focus are kept.
+   */
+  private showInRound(
+    place: HudPlace,
+    render: () => HTMLElement,
+    current?: { npcId?: string },
+    refreshOnTick = false,
+  ): void {
+    const draw = () =>
+      this.show(
+        renderRoundLayout(
+          hudSummary(this.scenario, this.round),
+          place,
+          this.hudActions(),
+          render(),
+          current,
+        ),
+        refreshOnTick ? draw : undefined,
+      );
+    draw();
+  }
+
+  private hudActions(): HudActions {
+    return {
+      onNewsroom: () => this.showNewsroom(),
+      onInterview: (npcId) => this.showInterview(npcId),
+      onDesk: () => this.showDesk(),
+      onBoard: () => this.showBoard(),
+      onPublish: () => this.showPublish(),
+      onPause: () => this.pause(),
+    };
+  }
+
   private show(screen: HTMLElement, refresh?: () => void): void {
     this.refresh = refresh;
     this.root.replaceChildren(screen);
-    updateClocks(this.root, this.round.timeRemaining);
+    updateClocks(this.root, this.round.timeRemaining, this.paused);
   }
 
   private startClock(): void {
@@ -202,13 +290,47 @@ export class Game {
     this.clock = undefined;
   }
 
-  private restart(): void {
+  /** Opens Pause/Settings and stops the deadline clock until it closes. */
+  private pause(): void {
+    if (!this.inRound || this.paused) return;
+    this.paused = true;
     this.stopClock();
+    updateClocks(this.root, this.round.timeRemaining, true);
+    openPauseDialog({
+      round: {
+        timeRemaining: this.round.timeRemaining,
+        onRestart: () => {
+          this.paused = false;
+          this.restart(() => this.showBrief());
+        },
+        onQuit: () => {
+          this.paused = false;
+          this.restart(() => this.showMenu());
+        },
+      },
+      onClose: () => this.resume(),
+    });
+  }
+
+  private resume(): void {
+    if (!this.paused) return;
+    this.paused = false;
+    updateClocks(this.root, this.round.timeRemaining);
+    if (this.inRound && this.round.timeRemaining > 0) this.startClock();
+  }
+
+  private endRound(): void {
+    this.inRound = false;
+    this.stopClock();
+  }
+
+  private restart(next: () => void): void {
+    this.endRound();
     this.round = startRound(this.scenario);
-    this.npcId = this.scenario.npcs[0]?.id;
+    this.npcId = undefined;
     this.lastReplies.clear();
     this.draft = this.emptyDraft();
-    this.showBrief();
+    next();
   }
 
   private emptyDraft(): FrontPage {

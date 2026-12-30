@@ -84,3 +84,10 @@ export {
   type ResolveResult,
   type RoundState,
 } from './round/controller';
+export {
+  hudSummary,
+  type ClaimStatus,
+  type HudSummary,
+  type NpcProgress,
+  type NpcStatus,
+} from './round/hud';
