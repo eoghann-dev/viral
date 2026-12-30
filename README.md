@@ -1,0 +1,40 @@
+# VIRAL
+
+A choice-based newsroom simulation in the browser: receive a tip, interview sources, fact-check claims, and publish a front page.
+
+> Status: scaffolding only (T-000). See `VIRAL-Knowledge/TICKETS.md` for the plan.
+
+## Prerequisites
+
+- Node.js 20 or newer (developed on Node 24)
+- npm 10 or newer
+
+## Install
+
+```sh
+npm install
+```
+
+Optional: `cp .env.example .env` to override defaults. Dev and build work without it.
+
+## Commands
+
+All commands run from the repository root.
+
+| Task                     | Command                                                  |
+| ------------------------ | -------------------------------------------------------- |
+| Game client (dev server) | `npm run dev` (http://localhost:5173)                    |
+| Scenario editor (dev)    | `npm run dev:editor` (http://localhost:5174)             |
+| Engine tests (Vitest)    | `npm test` (watch: `npm run test:watch`)                 |
+| Type check               | `npm run typecheck`                                      |
+| Lint                     | `npm run lint`                                           |
+| Format check / fix       | `npm run format:check` / `npm run format`                |
+| Production build         | `npm run build` (output in `client/dist`, `editor/dist`) |
+
+## Layout
+
+- `engine/` – pure TypeScript rules engine, tested with Vitest
+- `client/` – browser game (Vite)
+- `editor/` – scenario editor (Vite)
+- `scenarios/` – scenario JSON files
+- `VIRAL-Knowledge/` – project knowledge vault (specs, decisions, research, tickets)

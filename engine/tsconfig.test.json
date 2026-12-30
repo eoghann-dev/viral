@@ -1,0 +1,7 @@
+{
+  // Tests are checked separately: Vitest's own type definitions pull in Node types,
+  // which must not leak into the engine source program (tsconfig.json).
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*.test.ts"],
+  "exclude": []
+}

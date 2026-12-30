@@ -13,11 +13,20 @@
 
 ## Code Layout
 
-- `engine/`: rules engine package (ScenarioLoader, InterviewSystem, VerificationEngine, PublishScorer) with Vitest tests; no DOM, Three.js, or network imports.
-- `client/`: browser game (Vite, Three.js, HTML/CSS UI).
-- `editor/`: scenario editor web form.
-- `server/`: 1v1 match server (added in phase 4).
-- `scenarios/`: scenario JSON files.
+The git repository root is the parent folder of this vault: the code lives in `VIRAL/`, and this vault is `VIRAL/VIRAL-Knowledge/`, tracked in the same repository. Prettier and ESLint ignore the vault.
+
+npm workspaces, declared in the root `package.json`:
+
+- `engine/` (`@viral/engine`): rules engine package (ScenarioLoader, InterviewSystem, VerificationEngine, PublishScorer). Entry `engine/src/index.ts`, consumed as TypeScript source (no build step). Tests sit next to the code as `engine/src/**/*.test.ts` and run with Vitest.
+  - NFR 1 is enforced two ways: `engine/tsconfig.json` uses `lib: ["ES2022"]` and `types: []` (no DOM, `fetch`, `WebSocket`, or Node types), and an ESLint `no-restricted-imports` rule rejects `three`, `node:*`, `ws`, `http`, `https`, and `net` in `engine/src`. Test files are type-checked separately (`engine/tsconfig.test.json`), because Vitest's types bring in Node types.
+- `client/` (`@viral/client`): browser game (Vite, Three.js from T-015, HTML/CSS UI). Dev server on port 5173.
+- `editor/` (`@viral/editor`): scenario editor web form (Vite). Dev server on port 5174.
+- `scenarios/` (`@viral/scenarios`): scenario JSON files.
+- `server/`: 1v1 match server, not created yet (added in phase 4, T-017).
+
+Shared config at the root: `tsconfig.base.json` (`strict`, extended by every workspace), `eslint.config.js`, `.prettierrc.json`, `.env.example`. Both Vite apps read `.env` from the root (`envDir: '..'`); only `VITE_`-prefixed variables reach browser code, and every variable has a default.
+
+Root scripts: `dev` / `dev:client`, `dev:editor`, `build` (client and editor), `test` / `test:watch` (engine), `typecheck` (all workspaces), `lint`, `format`, `format:check`.
 
 ## Data Model
 
