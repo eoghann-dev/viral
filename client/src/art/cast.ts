@@ -384,6 +384,47 @@ export const CAST: Readonly<Record<string, Appearance>> = {
     glasses: true,
     accessory: 'badge',
   },
+  // hazing_bagwis.json
+  npc_jerome: {
+    ...base,
+    skin: SKIN.medium,
+    hairStyle: 'side',
+    clothes: COLORS.brick,
+    accessory: 'necklace',
+  },
+  npc_ivan: {
+    ...base,
+    skin: SKIN.light,
+    hairStyle: 'short',
+    outfit: 'polo',
+    clothes: COLORS.teal,
+    glasses: true,
+  },
+  npc_neophyte: {
+    ...base,
+    skin: SKIN.deep,
+    hairStyle: 'short',
+    clothes: COLORS.ink,
+    headwear: 'cap',
+    headwearColor: COLORS.ink,
+  },
+  npc_guevarra: {
+    ...base,
+    skin: SKIN.light,
+    hairStyle: 'side',
+    outfit: 'blazer',
+    clothes: COLORS.navy,
+    facialHair: 'beard',
+  },
+  npc_santiago: {
+    ...base,
+    skin: SKIN.medium,
+    hair: HAIR.brown,
+    hairStyle: 'bun',
+    outfit: 'blazer',
+    clothes: COLORS.cream,
+    accessory: 'badge',
+  },
 };
 
 const FALLBACK_SKIN = Object.values(SKIN);
