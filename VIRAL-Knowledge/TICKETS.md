@@ -11,7 +11,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | ID    | Title                                                     | Status | Blocked by        | Done |
 |-------|-----------------------------------------------------------|--------|-------------------|------|
 | T-000 | Scaffolding: monorepo, tooling, test runner                | Done   | —                 | 2026-12-30 |
-| T-001 | Load the MVP scenario and show the Scenario Brief          | Todo   | T-000             |      |
+| T-001 | Load the MVP scenario and show the Scenario Brief          | Done   | T-000             | 2026-12-30 |
 | T-002 | Interview one NPC and hear a claim                         | Todo   | T-001             |      |
 | T-003 | Publish a front page and see a basic score                 | Todo   | T-002             |      |
 | T-004 | Request a document and reach DOCUMENTED                    | Todo   | T-003             |      |
@@ -57,13 +57,14 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-000
 **Read first:** docs/specs/architecture.md (ScenarioLoader, Data Model); docs/specs/requirements.md (F1, F2, NFR 4); research/tables/tbl02_scenario_schema_fields.md
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30.
 
 **Acceptance criteria**
-- [ ] `scenarios/mvp.json` holds one tip, one NPC, one claim, one document, and one publish option, using the field names in the Data Model.
-- [ ] `ScenarioLoader` parses JSON into typed `Scenario`, `NPC`, `Claim`, `Document`, and `PublishOption` objects.
-- [ ] Invalid input (a missing required field, an unknown reliability value, a claim id referenced but not defined) returns or throws an error naming the field; each case has a Vitest test.
-- [ ] A test loads `scenarios/mvp.json` and asserts its counts and ids.
-- [ ] The client shows a Scenario Brief screen with the scenario title and tip, loaded through the engine (no data hard-coded in the UI).
+- [x] `scenarios/mvp.json` holds one tip, one NPC, one claim, one document, and one publish option, using the field names in the Data Model.
+- [x] `ScenarioLoader` parses JSON into typed `Scenario`, `NPC`, `Claim`, `Document`, and `PublishOption` objects.
+- [x] Invalid input (a missing required field, an unknown reliability value, a claim id referenced but not defined) returns or throws an error naming the field; each case has a Vitest test.
+- [x] A test loads `scenarios/mvp.json` and asserts its counts and ids.
+- [x] The client shows a Scenario Brief screen with the scenario title and tip, loaded through the engine (no data hard-coded in the UI).
 
 ---
 

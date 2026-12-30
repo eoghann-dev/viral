@@ -1,12 +1,17 @@
-import { ENGINE_NAME } from '@viral/engine';
+import { loadScenario } from '@viral/engine';
+import mvp from '@viral/scenarios/mvp.json';
+import { renderBrief, renderLoadError } from './screens/brief';
 
-const title = import.meta.env.VITE_APP_TITLE ?? 'VIRAL';
+const appTitle = import.meta.env.VITE_APP_TITLE ?? 'VIRAL';
 const app = document.querySelector<HTMLElement>('#app');
 
 if (app) {
-  const heading = document.createElement('h1');
-  heading.textContent = `${title} · Game client`;
-  const status = document.createElement('p');
-  status.textContent = `Loaded: ${ENGINE_NAME}`;
-  app.append(heading, status);
+  try {
+    const scenario = loadScenario(mvp);
+    document.title = `${scenario.title} · ${appTitle}`;
+    app.replaceChildren(renderBrief(scenario));
+  } catch (error) {
+    console.error(error);
+    app.replaceChildren(renderLoadError(error));
+  }
 }

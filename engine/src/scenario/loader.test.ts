@@ -1,0 +1,216 @@
+import { describe, expect, it } from 'vitest';
+import {
+  loadScenario,
+  parseScenario,
+  ScenarioValidationError,
+  validateScenario,
+  type ScenarioIssue,
+} from './loader';
+
+/** A small valid scenario; each test gets a fresh copy to break. */
+function validInput() {
+  return {
+    id: 'fixture',
+    title: 'Fixture',
+    brief: 'A test scenario.',
+    tip: 'Something happened.',
+    deadlineSeconds: 300,
+    interviewBudget: 6,
+    npcs: [
+      {
+        id: 'npc_a',
+        name: 'A',
+        reliability: 'MEDIUM',
+        interviewSlots: 2,
+        dialogue: [{ angle: 'Ask', trustDelta: 1, unlocks: ['claim_a'], risk: 'low' }],
+      },
+    ],
+    documents: [{ id: 'doc_a', text: 'Record.', strength: 3, stanceMap: { claim_a: 'support' } }],
+    claims: [
+      {
+        id: 'claim_a',
+        text: 'A is true.',
+        truthStatus: 'TRUE',
+        evidence: [
+          { sourceId: 'npc_a', stance: 'support', strength: 1 },
+          { sourceId: 'doc_a', stance: 'support', strength: 3 },
+        ],
+        verificationRequired: true,
+      },
+    ],
+    publishOptions: [{ headline: 'A happened', claimIds: ['claim_a'] }],
+  };
+}
+
+/** Loads `input`, expecting failure, and returns the reported issues. */
+function issuesOf(input: unknown): readonly ScenarioIssue[] {
+  const result = validateScenario(input);
+  if (result.ok) throw new Error('expected the scenario to be invalid');
+  return result.issues;
+}
+
+describe('ScenarioLoader: valid input', () => {
+  it('returns a typed Scenario with every object', () => {
+    const scenario = loadScenario(validInput());
+    expect(scenario.id).toBe('fixture');
+    expect(scenario.npcs[0]?.reliability).toBe('MEDIUM');
+    expect(scenario.npcs[0]?.dialogue[0]?.unlocks).toEqual(['claim_a']);
+    expect(scenario.documents[0]?.stanceMap).toEqual({ claim_a: 'support' });
+    expect(scenario.claims[0]?.evidence).toHaveLength(2);
+    expect(scenario.publishOptions[0]?.claimIds).toEqual(['claim_a']);
+  });
+
+  it('leaves absent optional fields out and keeps present ones', () => {
+    expect(loadScenario(validInput())).not.toHaveProperty('documentRequestSeconds');
+    expect(loadScenario(validInput()).npcs[0]).not.toHaveProperty('exclusive');
+
+    const input = { ...validInput(), documentRequestSeconds: 45, accuracyThreshold: 0.8 };
+    input.npcs[0] = { ...input.npcs[0]!, exclusive: true } as (typeof input.npcs)[0];
+    const scenario = loadScenario(input);
+    expect(scenario.documentRequestSeconds).toBe(45);
+    expect(scenario.accuracyThreshold).toBe(0.8);
+    expect(scenario.npcs[0]?.exclusive).toBe(true);
+  });
+
+  it('does not keep fields outside the schema', () => {
+    const scenario = loadScenario({ ...validInput(), extra: 'ignored' });
+    expect(scenario).not.toHaveProperty('extra');
+  });
+
+  it('parses JSON text', () => {
+    expect(parseScenario(JSON.stringify(validInput())).title).toBe('Fixture');
+  });
+});
+
+describe('ScenarioLoader: missing required fields', () => {
+  it('names a missing top-level field', () => {
+    const input: Record<string, unknown> = validInput();
+    delete input['tip'];
+    expect(issuesOf(input)).toEqual([{ path: 'tip', message: 'is required' }]);
+  });
+
+  it('names a missing nested field with its full path', () => {
+    const input = validInput();
+    delete (input.claims[0] as Partial<(typeof input.claims)[0]>).truthStatus;
+    expect(issuesOf(input)).toEqual([{ path: 'claims[0].truthStatus', message: 'is required' }]);
+  });
+
+  it('names a missing dialogue field', () => {
+    const input = validInput();
+    const choice = input.npcs[0]!.dialogue[0]!;
+    delete (choice as Partial<typeof choice>).trustDelta;
+    expect(issuesOf(input)).toEqual([
+      { path: 'npcs[0].dialogue[0].trustDelta', message: 'is required' },
+    ]);
+  });
+
+  it('rejects input that is not an object', () => {
+    expect(issuesOf(null)).toEqual([{ path: '(root)', message: 'must be an object' }]);
+  });
+});
+
+describe('ScenarioLoader: invalid values', () => {
+  it('rejects an unknown reliability value, naming the field and the allowed values', () => {
+    const input = validInput();
+    input.npcs[0]!.reliability = 'VERY_HIGH';
+    expect(issuesOf(input)).toEqual([
+      {
+        path: 'npcs[0].reliability',
+        message: 'must be one of LOW, MEDIUM, HIGH (got "VERY_HIGH")',
+      },
+    ]);
+  });
+
+  it('rejects an unknown truth status and stance', () => {
+    const input = validInput();
+    input.claims[0]!.truthStatus = 'MAYBE';
+    input.claims[0]!.evidence[0]!.stance = 'agree';
+    expect(issuesOf(input).map((issue) => issue.path)).toEqual([
+      'claims[0].truthStatus',
+      'claims[0].evidence[0].stance',
+    ]);
+  });
+
+  it('rejects a document strength outside 1–3', () => {
+    const input = validInput();
+    input.documents[0]!.strength = 4;
+    expect(issuesOf(input)).toEqual([
+      { path: 'documents[0].strength', message: 'must be 1–3 (got 4)' },
+    ]);
+  });
+
+  it('rejects wrong types', () => {
+    const input = { ...validInput(), deadlineSeconds: '300', npcs: {} };
+    expect(issuesOf(input)).toEqual([
+      { path: 'deadlineSeconds', message: 'must be an integer' },
+      { path: 'npcs', message: 'must be an array' },
+    ]);
+  });
+
+  it('reports every issue at once', () => {
+    const input = { ...validInput(), title: '', interviewBudget: 0 };
+    input.npcs[0]!.reliability = 'NONE';
+    expect(issuesOf(input).map((issue) => issue.path)).toEqual([
+      'title',
+      'interviewBudget',
+      'npcs[0].reliability',
+    ]);
+  });
+});
+
+describe('ScenarioLoader: references', () => {
+  it('rejects a claim id unlocked by dialogue but not defined', () => {
+    const input = validInput();
+    input.npcs[0]!.dialogue[0]!.unlocks = ['claim_a', 'claim_missing'];
+    expect(issuesOf(input)).toEqual([
+      {
+        path: 'npcs[0].dialogue[0].unlocks[1]',
+        message: 'references undefined claim "claim_missing"',
+      },
+    ]);
+  });
+
+  it('rejects undefined claim ids in publish options and stance maps', () => {
+    const input = validInput();
+    input.publishOptions[0]!.claimIds = ['claim_x'];
+    input.documents[0]!.stanceMap = { claim_a: 'support', claim_y: 'neutral' } as {
+      claim_a: string;
+    };
+    expect(issuesOf(input).map((issue) => issue.path)).toEqual([
+      'documents[0].stanceMap.claim_y',
+      'publishOptions[0].claimIds[0]',
+    ]);
+  });
+
+  it('rejects evidence from an undefined source', () => {
+    const input = validInput();
+    input.claims[0]!.evidence[0]!.sourceId = 'npc_ghost';
+    expect(issuesOf(input)).toEqual([
+      {
+        path: 'claims[0].evidence[0].sourceId',
+        message: 'references undefined NPC or document "npc_ghost"',
+      },
+    ]);
+  });
+
+  it('rejects duplicate ids, including an NPC and a document sharing one', () => {
+    const input = validInput();
+    input.claims.push({ ...input.claims[0]! });
+    input.documents[0]!.id = 'npc_a';
+    input.claims[0]!.evidence[1]!.sourceId = 'npc_a';
+    expect(issuesOf(input).map((issue) => issue.path)).toEqual(['claims[1].id', 'documents[0].id']);
+  });
+});
+
+describe('ScenarioLoader: errors', () => {
+  it('throws a ScenarioValidationError whose message names the field', () => {
+    const input = validInput();
+    input.npcs[0]!.reliability = 'VERY_HIGH';
+    expect(() => loadScenario(input)).toThrow(ScenarioValidationError);
+    expect(() => loadScenario(input)).toThrow(/npcs\[0\]\.reliability/);
+  });
+
+  it('reports malformed JSON text as a validation error', () => {
+    expect(() => parseScenario('{ "id": ')).toThrow(ScenarioValidationError);
+  });
+});
