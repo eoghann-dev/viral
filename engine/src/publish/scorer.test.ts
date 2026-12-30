@@ -89,8 +89,8 @@ describe('PublishScorer: claim points', () => {
 });
 
 describe('PublishScorer: scoreFrontPage', () => {
-  it('returns points per claim and the total', () => {
-    expect(scoreFrontPage(scenario, evidence, page(['claim_a', 'claim_b']))).toEqual({
+  it('returns points per claim, the secondary scores, and the total', () => {
+    expect(scoreFrontPage(scenario, evidence, page(['claim_a', 'claim_b']))).toMatchObject({
       ok: true,
       breakdown: {
         headline: 'A and B happened',
@@ -100,7 +100,11 @@ describe('PublishScorer: scoreFrontPage', () => {
         ],
         claimPoints: 20,
         retractions: [],
-        total: 20,
+        accuracyPoints: 20,
+        // Nothing verified (0); best source MEDIUM (15 × 2/3 = 10); both headline claims
+        // published (10); accurate but no time left passed in (speed 0).
+        secondary: { verificationDepth: 0, sourceQuality: 10, newsworthiness: 10, speedBonus: 0 },
+        total: 40,
       },
     });
   });
@@ -158,14 +162,14 @@ describe('PublishScorer on scenarios/mvp.json', () => {
     expect(result.ok && result.breakdown).toMatchObject({
       claimPoints: 10,
       retractions: [{ claimId: 'claim_lifted_early', code: 'SINGLE_LOW_SOURCE', points: -25 }],
-      total: -15,
+      accuracyPoints: -15,
     });
   });
 
   it('scores 10 with no retraction when Ramon (MEDIUM) is the only source', () => {
     const round = ask(mvpScenario, startRound(mvpScenario), 'npc_ramon', 0).state;
     const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
-    expect(result.ok && result.breakdown).toMatchObject({ retractions: [], total: 10 });
+    expect(result.ok && result.breakdown).toMatchObject({ retractions: [], accuracyPoints: 10 });
   });
 
   it('scores 30 once Ana and Ramon are cross-referenced', () => {
@@ -184,7 +188,7 @@ describe('PublishScorer on scenarios/mvp.json', () => {
     round = crossReference(mvpScenario, round, 'claim_lifted_early').state;
     round = requestDocument(mvpScenario, round, 'doc_lab_log').state;
     const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
-    expect(result.ok && result.breakdown.total).toBe(40);
+    expect(result.ok && result.breakdown.accuracyPoints).toBe(40);
   });
 
   it('scores 40 once the lab log documents the claim', () => {

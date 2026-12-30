@@ -50,6 +50,7 @@ export {
   type FrontPage,
   type FrontPageIssue,
   type ScoreBreakdown,
+  type ScoreContext,
   type ScoreResult,
   type SideCheck,
 } from './publish/scorer';
@@ -92,3 +93,9 @@ export {
   type NpcStatus,
 } from './round/hud';
 export { ethicsWarnings, SAFE_RISKS, type EthicsWarning } from './publish/ethics';
+export {
+  clampScore,
+  SECONDARY_SCORING,
+  secondaryScores,
+  type SecondaryScores,
+} from './publish/secondary';

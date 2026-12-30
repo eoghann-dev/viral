@@ -20,7 +20,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-007 | Retraction penalties                                       | Done   | T-006             | 2026-12-30 |
 | T-008 | Ethics warning before publishing                           | Done   | T-007             | 2026-12-30 |
 | T-009 | Newsroom HUD, Main Menu, and Pause/Settings                | Done   | T-004, T-005      | 2026-12-30 |
-| T-010 | Secondary scores and per-claim debrief                     | Todo   | T-007             |      |
+| T-010 | Secondary scores and per-claim debrief                     | Done   | T-007             | 2026-12-30 |
 | T-011 | Editor: author a scenario and export JSON                  | Todo   | T-006             |      |
 | T-012 | Editor: live claim-state preview                           | Todo   | T-011             |      |
 | T-013 | Second scenario built in the editor and playable           | Todo   | T-010, T-012      |      |
@@ -196,12 +196,13 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-007
 **Read first:** docs/specs/requirements.md (F10); docs/specs/architecture.md (Risks: tunable formulas); research/tables/tbl04_scoring_rubric.md; research/figures/fig06_scoring_breakdown.md
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. The starting formulas (including how accuracy is measured) are proposals, recorded in decisions.md as tunable. `scoreFrontPage` takes an optional `{ timeRemaining }` for the speed bonus. The breakdown gains `accuracyPoints` (claim points + retractions), `secondary`, and a total that includes them.
 
 **Acceptance criteria**
-- [ ] Scorer adds verification depth (0–25), source quality (0–15), newsworthiness (0–10), and speed bonus (0–10), each clamped to its range (tests at the bounds).
-- [ ] Speed bonus is 0 unless accuracy exceeds the threshold (tests just under and just over).
-- [ ] Formulas and starting constants live in one config object and are written down in decisions.md as tunable.
-- [ ] Results/Debrief lists each published claim: its evidence state, ground truth, points, and penalties, plus the secondary scores.
+- [x] Scorer adds verification depth (0–25), source quality (0–15), newsworthiness (0–10), and speed bonus (0–10), each clamped to its range (tests at the bounds).
+- [x] Speed bonus is 0 unless accuracy exceeds the threshold (tests just under and just over).
+- [x] Formulas and starting constants live in one config object and are written down in decisions.md as tunable.
+- [x] Results/Debrief lists each published claim: its evidence state, ground truth, points, and penalties, plus the secondary scores.
 
 ---
 

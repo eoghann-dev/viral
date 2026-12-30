@@ -276,6 +276,7 @@ button:disabled {
 }
 
 .results .points {
+  white-space: nowrap;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -438,8 +439,8 @@ button:disabled {
   font-weight: 600;
 }
 
-.results .retractions th,
-.results .retractions td {
+.results .retraction th,
+.results .retraction td {
   color: #a1260d;
   font-weight: 400;
   background: #fbeee9;
@@ -667,4 +668,18 @@ button:disabled {
 .publish fieldset:disabled,
 .publish textarea:disabled {
   opacity: 0.6;
+}
+
+.results {
+  max-width: 56rem;
+}
+
+.results h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.results tbody th {
+  font-weight: 600;
+  white-space: nowrap;
 }

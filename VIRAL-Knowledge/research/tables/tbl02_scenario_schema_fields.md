@@ -13,7 +13,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | `deadlineSeconds` | integer | Yes | Round deadline in seconds (tunable). | `420` |
 | `interviewBudget` | integer | Yes | Maximum interview questions per player (tunable). | `6` |
 | `documentRequestSeconds` | integer | No | Time cost for the request-document action (tunable; starting value 45). | `45` |
-| `accuracyThreshold` | number | No | Accuracy threshold above which the speed bonus is awarded (tunable). | `[TO BE COMPLETED: final threshold]` |
+| `accuracyThreshold` | number | No | Accuracy (0–1: share of published claims presented correctly with no retraction) that must be exceeded for the speed bonus (tunable; default 0.8, see decisions.md). | `0.8` |
 | `npcs` | array of `NPC` | Yes | Non-player characters available in the scenario (4–6 per scenario in the design target). | `[ { "id": "npc_carla", "...": "..." } ]` |
 | `documents` | array of `Document` | Yes | Documents that can be requested or discovered. | `[ { "id": "doc_advisor", "...": "..." } ]` |
 | `claims` | array of `Claim` | Yes | Claims that can be unlocked, verified, and published. | `[ { "id": "claim_lifted", "...": "..." } ]` |

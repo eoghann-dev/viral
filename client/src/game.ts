@@ -237,7 +237,9 @@ export class Game {
   /** Scores the front page and shows Results; the round ends. */
   private publish(draft: FrontPage): void {
     this.draft = draft;
-    const result = scoreFrontPage(this.scenario, evidenceOf(this.round), draft);
+    const result = scoreFrontPage(this.scenario, evidenceOf(this.round), draft, {
+      timeRemaining: this.round.timeRemaining,
+    });
     if (!result.ok) {
       this.showPublish(result.issues);
       return;
