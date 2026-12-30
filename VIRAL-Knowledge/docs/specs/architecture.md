@@ -20,7 +20,7 @@ npm workspaces, declared in the root `package.json`:
 - `engine/` (`@viral/engine`): rules engine package (ScenarioLoader, InterviewSystem, VerificationEngine, PublishScorer). Entry `engine/src/index.ts`, consumed as TypeScript source (no build step). Tests sit next to the code as `engine/src/**/*.test.ts` and run with Vitest.
   - NFR 1 is enforced two ways: `engine/tsconfig.json` uses `lib: ["ES2022"]` and `types: []` (no DOM, `fetch`, `WebSocket`, or Node types), and an ESLint `no-restricted-imports` rule rejects `three`, `node:*`, `ws`, `http`, `https`, and `net` in `engine/src`. Test files are type-checked separately (`engine/tsconfig.test.json`), because Vitest's types bring in Node types.
 - `client/` (`@viral/client`): browser game (Vite, Three.js from T-015, HTML/CSS UI). Dev server on port 5173.
-- `editor/` (`@viral/editor`): scenario editor web form (Vite). Dev server on port 5174.
+- `editor/` (`@viral/editor`): scenario editor web form (Vite). Dev server on port 5174. `editor/src/draft.ts` holds the DOM-free draft model (`importScenario`, `draftToJson`, `draftIssues`, `exportScenario`, and add/remove helpers that keep references in step); `editor/src/form.ts` renders the form, each input tagged with the loader path it edits (`data-path`); `editor/src/editor.ts` runs New / Import JSON / Export JSON, lists the ScenarioLoader's issues beside the form and under each field, and disables export while any exist. Tests: `editor/src/draft.test.ts` (Vitest).
 - `scenarios/` (`@viral/scenarios`): scenario JSON files, imported as `@viral/scenarios/<name>.json` (the package exports `./*.json`). The client depends on it; the engine uses it only in tests (dev dependency).
 
 Engine modules: `engine/src/scenario/types.ts` (the Data Model as read-only TypeScript types) and `engine/src/scenario/loader.ts` (ScenarioLoader: `loadScenario(json value)` and `parseScenario(text)` throw a `ScenarioValidationError`; `validateScenario` returns `{ ok, scenario | issues }`). Each issue has the path of the field at fault, e.g. `npcs[0].reliability`, and every issue is reported at once. The loader checks types, the reliability, truth-status, and stance enums, document strength 1–3, unique ids (NPCs and documents share one id namespace, since evidence names either as `sourceId`), and that every referenced claim and evidence source is defined. Fields outside the schema are dropped.
@@ -29,7 +29,7 @@ Engine modules: `engine/src/scenario/types.ts` (the Data Model as read-only Type
 
 Shared config at the root: `tsconfig.base.json` (`strict`, extended by every workspace), `eslint.config.js`, `.prettierrc.json`, `.env.example`. Both Vite apps read `.env` from the root (`envDir: '..'`); only `VITE_`-prefixed variables reach browser code, and every variable has a default.
 
-Root scripts: `dev` / `dev:client`, `dev:editor`, `build` (client and editor), `test` / `test:watch` (engine), `typecheck` (all workspaces), `lint`, `format`, `format:check`.
+Root scripts: `dev` / `dev:client`, `dev:editor`, `build` (client and editor), `test` (every workspace with tests: engine and editor) / `test:watch` (engine), `typecheck` (all workspaces), `lint`, `format`, `format:check`.
 
 ## Data Model
 

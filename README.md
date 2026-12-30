@@ -2,7 +2,7 @@
 
 A choice-based newsroom simulation in the browser: receive a tip, interview sources, fact-check claims, and publish a front page.
 
-> Status: from the Main Menu the client loads `scenarios/mvp.json` through the engine's ScenarioLoader and shows the Scenario Brief (T-001); a Newsroom HUD shows the deadline, budget, sources, and claim states throughout the round, and Esc pauses it (T-009); from there the player interviews an NPC and hears a claim, shown as Unverified (T-002), then publishes a front page and sees its score (T-003). Requesting a document costs time against the deadline and can make a claim Documented (T-004); cross-referencing two sources on the Fact-Check Board can make it Corroborated (T-005); conflicting evidence makes a claim Contested, and the player can pick a side or publish both sides (T-006). Publishing a false claim as true, the wrong side of a contested claim, or a claim resting on one low-reliability source costs a −25 retraction (T-007). Before publishing, the engine warns about risky interview choices and claims resting on one anonymous or low-reliability source (T-008). The debrief adds verification depth, source quality, newsworthiness, and an accuracy-gated speed bonus, and shows each claim's ground truth (T-010). See `VIRAL-Knowledge/TICKETS.md` for the plan.
+> Status: from the Main Menu the client loads `scenarios/mvp.json` through the engine's ScenarioLoader and shows the Scenario Brief (T-001); a Newsroom HUD shows the deadline, budget, sources, and claim states throughout the round, and Esc pauses it (T-009); from there the player interviews an NPC and hears a claim, shown as Unverified (T-002), then publishes a front page and sees its score (T-003). Requesting a document costs time against the deadline and can make a claim Documented (T-004); cross-referencing two sources on the Fact-Check Board can make it Corroborated (T-005); conflicting evidence makes a claim Contested, and the player can pick a side or publish both sides (T-006). Publishing a false claim as true, the wrong side of a contested claim, or a claim resting on one low-reliability source costs a −25 retraction (T-007). Before publishing, the engine warns about risky interview choices and claims resting on one anonymous or low-reliability source (T-008). The debrief adds verification depth, source quality, newsworthiness, and an accuracy-gated speed bonus, and shows each claim's ground truth (T-010). The scenario editor authors a scenario in a form, imports and exports its JSON, and shows the ScenarioLoader's errors beside the form, blocking export until they are fixed (T-011). See `VIRAL-Knowledge/TICKETS.md` for the plan.
 
 ## Prerequisites
 
@@ -21,15 +21,15 @@ Optional: `cp .env.example .env` to override defaults. Dev and build work withou
 
 All commands run from the repository root.
 
-| Task                     | Command                                                  |
-| ------------------------ | -------------------------------------------------------- |
-| Game client (dev server) | `npm run dev` (http://localhost:5173)                    |
-| Scenario editor (dev)    | `npm run dev:editor` (http://localhost:5174)             |
-| Engine tests (Vitest)    | `npm test` (watch: `npm run test:watch`)                 |
-| Type check               | `npm run typecheck`                                      |
-| Lint                     | `npm run lint`                                           |
-| Format check / fix       | `npm run format:check` / `npm run format`                |
-| Production build         | `npm run build` (output in `client/dist`, `editor/dist`) |
+| Task                     | Command                                                                |
+| ------------------------ | ---------------------------------------------------------------------- |
+| Game client (dev server) | `npm run dev` (http://localhost:5173)                                  |
+| Scenario editor (dev)    | `npm run dev:editor` (http://localhost:5174)                           |
+| Tests (Vitest)           | `npm test` (engine and editor; watch the engine: `npm run test:watch`) |
+| Type check               | `npm run typecheck`                                                    |
+| Lint                     | `npm run lint`                                                         |
+| Format check / fix       | `npm run format:check` / `npm run format`                              |
+| Production build         | `npm run build` (output in `client/dist`, `editor/dist`)               |
 
 ## Layout
 

@@ -17,7 +17,7 @@
     "dev:editor": "npm run dev -w @viral/editor",
     "build": "npm run build -w @viral/client -w @viral/editor",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test -w @viral/engine",
+    "test": "npm run test --workspaces --if-present",
     "test:watch": "npm run test:watch -w @viral/engine",
     "lint": "eslint .",
     "format": "prettier --write .",
