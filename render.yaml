@@ -1,0 +1,22 @@
+# Render Blueprint for the 1v1 match server (T-017; decisions.md, Match server).
+# In Render: New > Blueprint > connect this repository. The free plan sleeps
+# after 15 minutes without traffic; the game wakes it when Multiplayer opens.
+services:
+  - type: web
+    name: viral-match
+    runtime: node
+    plan: free
+    # Closest Render region to the Philippines.
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start -w @viral/server
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - server/**
+        - package.json
+        - package-lock.json
+    envVars:
+      - key: NODE_VERSION
+        value: '22'

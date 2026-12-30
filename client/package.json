@@ -16,6 +16,7 @@
     "@fontsource/unifrakturmaguntia": "^6.0.0",
     "@viral/engine": "*",
     "@viral/scenarios": "*",
+    "@viral/server": "*",
     "three": "^0.188.0"
   },
   "devDependencies": {

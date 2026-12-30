@@ -9,6 +9,7 @@ import { todayLine } from '../ui/newspaper';
 export interface MainMenuView {
   readonly appTitle: string;
   readonly onSingleplayer: () => void;
+  readonly onMultiplayer: () => void;
   readonly onSettings: () => void;
   readonly onExit: () => void;
 }
@@ -29,7 +30,7 @@ const CLASSIFIEDS = [
 
 /**
  * Main Menu (F12), a classifieds page: the game's own ad, circled in red pen,
- * offers Singleplayer, Multiplayer (not yet available), Settings, and Exit.
+ * offers Singleplayer, Multiplayer (the 1v1 lobby, T-017), Settings, and Exit.
  */
 export function renderMainMenu(view: MainMenuView): HTMLElement {
   const screen = document.createElement('section');
@@ -91,7 +92,7 @@ export function renderMainMenu(view: MainMenuView): HTMLElement {
   };
   nav.append(
     item('Singleplayer', view.onSingleplayer),
-    item('Multiplayer', undefined, 'Coming soon'),
+    item('Multiplayer', view.onMultiplayer),
     item('Settings', view.onSettings),
     item('Exit', view.onExit),
   );

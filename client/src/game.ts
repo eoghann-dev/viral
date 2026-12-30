@@ -32,6 +32,7 @@ import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from
 import { openPauseDialog } from './ui/pause';
 import type { NewsroomScene } from './scene/newsroomScene';
 import { renderTutorialNote, TUTORIAL_ID, tutorialNote } from './tutorial';
+import { MultiplayerFlow } from './multiplayer';
 
 /** Loads the Three.js room on first use, so the menu and brief load without it. */
 const loadSceneModule = () => import('./scene/newsroomScene');
@@ -103,6 +104,9 @@ export class Game {
   /** Singleplayer's choice: RANDOM (the default) or a scenario id. */
   private selection: string = RANDOM;
 
+  /** The open multiplayer flow (T-017), if any. */
+  private multiplayer: MultiplayerFlow | undefined;
+
   // -------------------------------------------------------------------------
   // Screens outside the round
 
@@ -111,11 +115,25 @@ export class Game {
       renderMainMenu({
         appTitle: this.appTitle,
         onSingleplayer: () => this.showSingleplayer(),
+        onMultiplayer: () => this.showMultiplayer(),
         onSettings: () =>
           openPauseDialog({ graphics: this.graphicsSetting(), onClose: () => undefined }),
         onExit: () => this.exit(),
       }),
     );
+  }
+
+  private showMultiplayer(): void {
+    this.multiplayer?.dispose();
+    this.multiplayer = new MultiplayerFlow({
+      root: this.root,
+      show: (screen) => this.show(screen),
+      onExit: () => {
+        this.multiplayer = undefined;
+        this.showMenu();
+      },
+    });
+    this.multiplayer.start();
   }
 
   private showSingleplayer(): void {

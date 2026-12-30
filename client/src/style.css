@@ -2086,3 +2086,248 @@ body {
 .exit {
   max-width: 36rem;
 }
+
+/* Multiplayer: press pass, duel lobby, and room (T-017) */
+
+.multiplayer {
+  max-width: 46rem;
+}
+
+.duel-sheet .masthead-name {
+  font-family: var(--font-headline);
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.press-pass {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  max-width: 24rem;
+  margin: 1.25rem auto;
+  padding: 1.5rem 1.5rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--typed-paper);
+  box-shadow: 4px 5px 0 rgb(29 20 12 / 25%);
+  font-family: var(--font-typewriter);
+}
+
+.press-pass::before {
+  /* The lanyard slot. */
+  content: '';
+  justify-self: center;
+  width: 3.5rem;
+  height: 0.55rem;
+  margin-bottom: 0.4rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--desk);
+}
+
+.press-pass-badge {
+  margin: 0 0 0.5rem;
+  padding: 0.2rem 0;
+  background: var(--pen);
+  color: var(--typed-paper);
+  font-family: var(--font-headline);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  text-align: center;
+}
+
+.press-pass label {
+  font-weight: 700;
+}
+
+.press-pass input,
+.room-code-input {
+  padding: 0.55rem 0.7rem;
+  border: 2px solid var(--ink);
+  background: #fffaf0;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-typewriter);
+  font-size: 1.1rem;
+}
+
+.press-pass .muted {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.duel-error {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--pen);
+  background: rgb(158 43 28 / 10%);
+  font-weight: 700;
+}
+
+.server-status {
+  margin: 1rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--rule);
+  font-family: var(--font-typewriter);
+  font-size: 0.85rem;
+}
+
+.server-status::before {
+  content: '● ';
+}
+
+.server-waking::before {
+  color: var(--amber);
+}
+
+.server-ready::before {
+  color: #3f7d3a;
+}
+
+.server-unreachable::before {
+  color: var(--pen);
+}
+
+.duel-reporter {
+  margin: 1rem 0;
+  font-family: var(--font-typewriter);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pen);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.duel-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.duel-card {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem 1.2rem;
+  border: 1px solid var(--rule);
+  background: rgb(255 255 255 / 30%);
+}
+
+.duel-card h2 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: 1.5rem;
+}
+
+.duel-card p {
+  margin: 0 0 0.4rem;
+}
+
+.duel-card .primary {
+  justify-self: start;
+}
+
+.join-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem 0.5rem;
+  align-items: center;
+}
+
+.join-form label {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.room-code-input {
+  min-width: 0;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+
+.room-code {
+  margin: 1.25rem auto;
+  text-align: center;
+}
+
+.room-code .eyebrow,
+.room-code .muted {
+  margin: 0;
+}
+
+.room-code-letters {
+  display: inline-block;
+  margin: 0.4rem 0;
+  padding: 0.2rem 0.4rem 0.2rem 0.75rem;
+  border: 4px double var(--pen);
+  color: var(--pen);
+  font-family: var(--font-headline);
+  font-size: clamp(3rem, 10vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  line-height: 1.1;
+  transform: rotate(-2deg);
+}
+
+.duel-roster {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-badge {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--typed-paper);
+  font-family: var(--font-typewriter);
+}
+
+.duel-badge-empty {
+  border-style: dashed;
+  color: var(--ink-soft);
+  background: transparent;
+}
+
+.duel-badge-role {
+  font-family: var(--font-headline);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.duel-badge-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.duel-status {
+  margin: 0.5rem 0;
+  font-family: var(--font-headline);
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.duel-status-ready {
+  color: #3f7d3a;
+}
+
+@media (max-width: 34rem) {
+  .duel-roster {
+    grid-template-columns: 1fr;
+  }
+}

@@ -20,7 +20,13 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['*.js', 'scripts/**/*.js', 'client/pwa/plugin.js', '**/*.config.{js,ts}'],
+    files: [
+      '*.js',
+      'scripts/**/*.js',
+      'client/pwa/plugin.js',
+      'server/src/**/*.ts',
+      '**/*.config.{js,ts}',
+    ],
     languageOptions: { globals: globals.node },
   },
   {

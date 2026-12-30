@@ -30,6 +30,11 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build:site
+        env:
+          # The match server's address (T-017), set under Settings > Secrets and
+          # variables > Actions > Variables. Without it, Multiplayer says the
+          # server cannot be reached; single-player is unaffected.
+          VITE_MATCH_SERVER_URL: ${{ vars.MATCH_SERVER_URL }}
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
