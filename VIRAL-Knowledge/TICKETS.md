@@ -30,7 +30,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-017 | 1v1: host and join a room by code                  | Done        | T-013        | 2026-12-30 |
 | T-018 | 1v1: shared tip and opponent status                | Done        | T-017        | 2026-12-30 |
 | T-019 | 1v1: exclusive sources, first claim wins           | Done        | T-018        | 2026-12-30 |
-| T-020 | 1v1: server scoring and head-to-head reveal        | Todo        | T-019        |            |
+| T-020 | 1v1: server scoring and head-to-head reveal        | Done        | T-019        | 2026-12-30 |
 | T-021 | Choices that unlock dialogue, NPCs, and documents  | Done        | T-013        | 2026-12-30 |
 | T-022 | Neutral sources: heard, but not backing            | Done        | T-008        | 2026-12-30 |
 | T-023 | Newspaper UI: front-page Publish and Results       | Done        | T-015        | 2026-12-30 |
@@ -352,11 +352,13 @@ Choices by the user (2026-12-30): the host picks the story (Random by default); 
 **Blocked by:** T-019
 **Read first:** docs/specs/requirements.md (F14, F15); docs/specs/architecture.md (Key Flows 5–6)
 
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). A reporter who runs out of time without filing has no page and counts 0. Rules in decisions.md (Duel scoring and reveal).
+
 **Acceptance criteria**
-- [ ] Each client submits its front page; the server scores it with the shared `PublishScorer`.
-- [ ] When both have published (or the timer ends), both front pages are revealed together.
-- [ ] The debrief shows both pages, both score breakdowns, and the decision that made the biggest point difference (the rule for choosing it is tested).
-- [ ] A disconnect before publishing ends the match cleanly for the other player.
+- [x] Each client submits its front page; the server scores it with the shared `PublishScorer`.
+- [x] When both have published (or the timer ends), both front pages are revealed together.
+- [x] The debrief shows both pages, both score breakdowns, and the decision that made the biggest point difference (the rule for choosing it is tested).
+- [x] A disconnect before publishing ends the match cleanly for the other player.
 
 ---
 

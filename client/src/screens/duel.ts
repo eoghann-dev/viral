@@ -1,9 +1,11 @@
 /**
- * Duel screens (T-018): the opponent's progress strip above each round
- * screen, the notice in place of Publish (scored on the server in T-020), and
- * the end of the duel (deadline, or the opponent left).
+ * Duel screens (T-018, T-020): the opponent's progress strip above each round
+ * screen, waiting after filing, the head-to-head reveal, and the end of a duel
+ * when the opponent leaves.
  */
-import type { OpponentStatus } from '@viral/server/protocol';
+import type { Decision, Scenario, SecondaryDecision } from '@viral/engine';
+import type { OpponentStatus, RevealedPage } from '@viral/server/protocol';
+import { renderStamp, retractionReason, storyParagraphs, TRUTH_LABEL } from './results';
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -28,7 +30,11 @@ export function statusText(status: OpponentStatus): string {
 }
 
 /** The opponent strip above the round screen; updated in place as their progress arrives. */
-export function renderOpponentStrip(name: string, status: OpponentStatus): HTMLElement {
+export function renderOpponentStrip(
+  name: string,
+  status: OpponentStatus,
+  filed = false,
+): HTMLElement {
   const strip = el('aside', 'opponent-strip');
   strip.setAttribute('aria-label', 'Opponent');
   strip.append(el('span', 'opponent-label', 'Front Page Duel'));
@@ -37,7 +43,20 @@ export function renderOpponentStrip(name: string, status: OpponentStatus): HTMLE
   const progress = el('span', 'opponent-progress', statusText(status));
   progress.setAttribute('aria-live', 'polite');
   strip.append(who, progress);
+  if (filed) strip.append(filedTag());
   return strip;
+}
+
+function filedTag(): HTMLElement {
+  const tag = el('span', 'opponent-filed', 'Filed their front page');
+  tag.setAttribute('role', 'status');
+  return tag;
+}
+
+/** The opponent filed (T-020): tag the strip in place, so a draft being typed is kept. */
+export function markOpponentFiled(root: ParentNode): void {
+  const strip = root.querySelector<HTMLElement>('.opponent-strip');
+  if (strip && !strip.querySelector('.opponent-filed')) strip.append(filedTag());
 }
 
 export function updateOpponentStrip(root: ParentNode, status: OpponentStatus): void {
@@ -45,24 +64,230 @@ export function updateOpponentStrip(root: ParentNode, status: OpponentStatus): v
   if (progress) progress.textContent = statusText(status);
 }
 
-/** Shown for Publish during a duel: filing is scored on the server (T-020). */
-export function renderDuelPublishNotice(onBack: () => void): HTMLElement {
-  const screen = el('section', 'screen duel-notice');
-  screen.setAttribute('aria-labelledby', 'duel-notice-title');
+export interface DuelWaitingView {
+  /** Why this reporter is done: they filed, or their deadline passed first. */
+  readonly reason: 'filed' | 'time-up';
+  readonly opponent: string;
+  readonly opponentFiled: boolean;
+  readonly onLeave: () => void;
+}
+
+/** Done before the opponent: wait for the reveal (T-020). */
+export function renderDuelWaiting(view: DuelWaitingView): HTMLElement {
+  const screen = el('section', 'screen duel-waiting');
+  screen.setAttribute('aria-labelledby', 'duel-waiting-title');
   const sheet = el('div', 'newspaper');
-  const title = el('h1', 'np-headline', 'Hold the presses');
-  title.id = 'duel-notice-title';
+  const title = el('h1', 'np-headline', view.reason === 'filed' ? 'Filed!' : 'Deadline!');
+  title.id = 'duel-waiting-title';
   const text = el(
     'p',
     undefined,
-    'In a duel, both front pages are scored on the server and revealed side by side. Filing arrives with the head-to-head reveal in the next update; until then, keep investigating before the deadline.',
+    view.reason === 'filed'
+      ? 'Your front page is with the editor. It is scored on the server and cannot be changed now.'
+      : 'Time ran out before you filed, so your paper goes out without a front page from you.',
   );
-  const back = el('button', 'secondary', 'Back to the newsroom');
-  back.type = 'button';
-  back.addEventListener('click', onBack);
-  sheet.append(title, text, back);
+  const status = el(
+    'p',
+    'duel-waiting-status',
+    view.opponentFiled
+      ? `${view.opponent} has filed too. Revealing both front pages…`
+      : `Waiting for ${view.opponent} to file or run out of time. Both front pages are revealed together.`,
+  );
+  status.setAttribute('role', 'status');
+  const leave = el('button', 'secondary', 'Leave the duel');
+  leave.type = 'button';
+  leave.addEventListener('click', view.onLeave);
+  sheet.append(title, text, status, leave);
   screen.append(sheet);
   return screen;
+}
+
+export interface DuelRevealView {
+  /** The full scenario, ground truth included: the duel is over. */
+  readonly scenario: Scenario;
+  readonly you: RevealedPage;
+  readonly opponent: RevealedPage;
+  /** Points as [you, opponent]. */
+  readonly decisive?: Decision;
+  readonly onLobby: () => void;
+}
+
+const SECONDARY_NAME: Record<SecondaryDecision, string> = {
+  verificationDepth: 'Verification depth',
+  sourceQuality: 'Source quality',
+  newsworthiness: 'Newsworthiness',
+  speedBonus: 'Speed bonus',
+};
+
+const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+
+/** How one page used one claim, in a few words. */
+function usedClaim(side: RevealedPage, claimId: string): string {
+  if (!side.breakdown) return 'did not file';
+  const claim = side.breakdown.claims.find((c) => c.claimId === claimId);
+  if (!claim) return 'left it out';
+  const retracted = side.breakdown.retractions.some((r) => r.claimId === claimId);
+  const how =
+    claim.state === 'CONTESTED'
+      ? claim.bothSides
+        ? 'published both sides'
+        : 'published one side'
+      : `published it ${claim.state === 'HEARD_SINGLE_SOURCE' ? 'unverified' : claim.state.toLowerCase()}`;
+  return retracted ? `${how}, then had to retract it` : how;
+}
+
+/** The decision that made the biggest point difference, in words. */
+export function describeDecision(
+  decision: Decision,
+  scenario: Scenario,
+  you: RevealedPage,
+  opponent: RevealedPage,
+): string {
+  const [mine, theirs] = decision.points;
+  if (decision.kind === 'secondary') {
+    return `${SECONDARY_NAME[decision.score]}: you scored ${mine}, ${opponent.name} scored ${theirs}.`;
+  }
+  const claim = scenario.claims.find((c) => c.id === decision.claimId);
+  const truth = claim ? TRUTH_LABEL[claim.truthStatus].toLowerCase() : '';
+  return `“${claim?.text ?? decision.claimId}” (${truth}): you ${usedClaim(you, decision.claimId)} (${signed(mine)}); ${opponent.name} ${usedClaim(opponent, decision.claimId)} (${signed(theirs)}).`;
+}
+
+/** The head-to-head reveal (T-020; F15): both front pages, both scores, and what decided it. */
+export function renderDuelReveal(view: DuelRevealView): HTMLElement {
+  const { scenario, you, opponent } = view;
+  const mine = you.breakdown?.total ?? 0;
+  const theirs = opponent.breakdown?.total ?? 0;
+  const screen = el('section', 'screen duel-reveal');
+  screen.setAttribute('aria-labelledby', 'duel-reveal-title');
+
+  const head = el('header', 'newspaper duel-reveal-head');
+  head.append(el('p', 'eyebrow', `Front Page Duel · ${scenario.title}`));
+  const title = el(
+    'h1',
+    'np-headline',
+    mine === theirs
+      ? 'Dead heat'
+      : mine > theirs
+        ? `You win by ${mine - theirs} point${mine - theirs === 1 ? '' : 's'}`
+        : `${opponent.name} wins by ${theirs - mine} point${theirs - mine === 1 ? '' : 's'}`,
+  );
+  title.id = 'duel-reveal-title';
+  head.append(title);
+  const decided = el('p', 'duel-decisive');
+  decided.append(
+    el('strong', undefined, 'What decided it: '),
+    view.decisive
+      ? describeDecision(view.decisive, scenario, you, opponent)
+      : 'nothing: both pages scored the same on every claim and score.',
+  );
+  head.append(decided);
+
+  const pages = el('div', 'duel-pages');
+  pages.append(renderSide(scenario, you, 'You'), renderSide(scenario, opponent, opponent.name));
+
+  // The truth, claim by claim, with how each reporter used it.
+  const truth = el('section', 'newspaper duel-truth');
+  truth.setAttribute('aria-labelledby', 'duel-truth-title');
+  const truthTitle = el('h2', undefined, 'The truth, claim by claim');
+  truthTitle.id = 'duel-truth-title';
+  const table = el('table', 'duel-truth-table');
+  const header = el('tr');
+  for (const text of ['Claim', 'Truth', 'You', opponent.name]) {
+    const th = el('th', undefined, text);
+    th.scope = 'col';
+    header.append(th);
+  }
+  table.createTHead().append(header);
+  const body = table.createTBody();
+  for (const claim of scenario.claims) {
+    const row = body.insertRow();
+    const th = el('th', undefined, claim.text);
+    th.scope = 'row';
+    row.append(th);
+    row.insertCell().textContent = TRUTH_LABEL[claim.truthStatus];
+    row.insertCell().textContent = usedClaim(you, claim.id);
+    row.insertCell().textContent = usedClaim(opponent, claim.id);
+  }
+  truth.append(truthTitle, table);
+
+  const back = el('button', 'primary', 'Back to the lobby');
+  back.type = 'button';
+  back.addEventListener('click', view.onLobby);
+  const actions = el('div', 'duel-reveal-actions');
+  actions.append(back);
+  screen.append(head, pages, truth, actions);
+  return screen;
+}
+
+/** One reporter's front page and score card. */
+function renderSide(scenario: Scenario, side: RevealedPage, label: string): HTMLElement {
+  const column = el('article', 'newspaper duel-page');
+  column.setAttribute('aria-label', `${label}: front page`);
+  const who = el('p', 'duel-page-who');
+  who.append(el('strong', undefined, label === 'You' ? `You (${side.name})` : side.name));
+  const total = el('p', 'score-total');
+  if (!side.breakdown || !side.page) {
+    total.textContent = 'Did not file';
+    column.append(
+      who,
+      total,
+      el('p', 'muted', 'The deadline passed before a front page was filed: 0 points.'),
+    );
+    return column;
+  }
+  const { page, breakdown } = side;
+  total.append(el('strong', undefined, String(breakdown.total)), ' points');
+  const headline = el('h2', 'np-headline duel-page-headline', breakdown.headline);
+  const story = el('div', 'np-story');
+  for (const paragraph of storyParagraphs(page.story)) story.append(el('p', undefined, paragraph));
+
+  const claims = el('ul', 'np-briefs');
+  for (const claim of breakdown.claims) {
+    const item = el('li');
+    const retracted = breakdown.retractions.some((r) => r.claimId === claim.claimId);
+    const text = scenario.claims.find((c) => c.id === claim.claimId)?.text ?? claim.claimId;
+    item.append(el('p', undefined, text), renderStamp(claim, retracted));
+    claims.append(item);
+  }
+
+  const score = el('table', 'score-table duel-score');
+  score.append(el('caption', undefined, `${label === 'You' ? 'Your' : `${side.name}'s`} score`));
+  const body = score.createTBody();
+  const row = (name: string, points: number, note?: string) => {
+    const tr = body.insertRow();
+    const th = el('th', undefined, name);
+    th.scope = 'row';
+    tr.append(th);
+    tr.insertCell().textContent = note ?? '';
+    const cell = tr.insertCell();
+    cell.className = 'points';
+    cell.textContent = String(points);
+    return tr;
+  };
+  row('Claim points', breakdown.claimPoints);
+  for (const retraction of breakdown.retractions) {
+    row('Retraction', retraction.points, retractionReason(retraction, scenario)).className =
+      'retraction';
+  }
+  for (const key of [
+    'verificationDepth',
+    'sourceQuality',
+    'newsworthiness',
+    'speedBonus',
+  ] as const) {
+    row(SECONDARY_NAME[key], breakdown.secondary[key]);
+  }
+  const foot = score.createTFoot().insertRow();
+  const totalLabel = el('th', undefined, 'Total');
+  totalLabel.scope = 'row';
+  totalLabel.colSpan = 2;
+  foot.append(totalLabel);
+  const totalCell = foot.insertCell();
+  totalCell.className = 'points';
+  totalCell.textContent = String(breakdown.total);
+
+  column.append(who, total, headline, story, claims, score);
+  return column;
 }
 
 export interface DuelOverView {

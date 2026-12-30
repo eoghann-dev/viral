@@ -15,16 +15,27 @@ import {
   documentRequestCost,
   evidenceOf,
   claimStateOf,
+  decisiveDecision,
   isNpcAvailable,
+  scoreFrontPage,
   playerView,
   requestDocument,
   resolveContradiction,
   startRound,
+  type FrontPage,
+  type FrontPageIssue,
   type PlayerView,
   type RoundState,
   type Scenario,
+  type ScoreBreakdown,
 } from '@viral/engine';
-import type { ActionOutcome, DuelAction, OpponentStatus } from './protocol';
+import type {
+  ActionOutcome,
+  DuelAction,
+  OpponentStatus,
+  RevealedPage,
+  ServerMessage,
+} from './protocol';
 
 export type ActResult =
   | {
@@ -42,6 +53,10 @@ export class Duel {
   private readonly spent = new Map<string, number>();
   /** Exclusive source id → the player who secured it. */
   private readonly owners = new Map<string, string>();
+  /** Filed front pages, scored on filing (T-020). */
+  private readonly filed = new Map<string, { page: FrontPage; breakdown: ScoreBreakdown }>();
+  /** Players who are done: filed, or out of time. */
+  private readonly finished = new Set<string>();
 
   constructor(
     readonly scenario: Scenario,
@@ -75,8 +90,12 @@ export class Duel {
 
   act(playerId: string, action: DuelAction, now: number): ActResult {
     if (!this.rounds.has(playerId)) return { ok: false, reason: 'NO_DUEL' };
+    if (this.filed.has(playerId)) return { ok: false, reason: 'ALREADY_FILED' };
     const round = this.roundAt(playerId, now);
-    if (round.timeRemaining <= 0) return { ok: false, reason: 'TIME_UP' };
+    if (round.timeRemaining <= 0) {
+      this.finished.add(playerId);
+      return { ok: false, reason: 'TIME_UP' };
+    }
     const { scenario } = this;
     let next: RoundState;
     let outcome: ActionOutcome;
@@ -149,6 +168,74 @@ export class Duel {
           owner !== playerId && isNpcAvailable(this.scenario, round.interview, npcId),
       )
       .map(([npcId]) => npcId);
+  }
+
+  /**
+   * Files the player's front page (T-020), scored with the engine's
+   * PublishScorer against the full scenario, with their time left for the
+   * speed bonus. A page with issues is refused and can be fixed and filed again.
+   */
+  publish(
+    playerId: string,
+    page: FrontPage,
+    now: number,
+  ):
+    | { readonly ok: true }
+    | { readonly ok: false; readonly reason: string; readonly issues?: readonly FrontPageIssue[] } {
+    if (!this.rounds.has(playerId)) return { ok: false, reason: 'NO_DUEL' };
+    if (this.filed.has(playerId)) return { ok: false, reason: 'ALREADY_FILED' };
+    const round = this.roundAt(playerId, now);
+    if (round.timeRemaining <= 0) {
+      this.finished.add(playerId);
+      return { ok: false, reason: 'TIME_UP' };
+    }
+    const result = scoreFrontPage(this.scenario, evidenceOf(round), page, {
+      timeRemaining: round.timeRemaining,
+    });
+    if (!result.ok) return { ok: false, reason: 'BAD_PAGE', issues: result.issues };
+    this.filed.set(playerId, { page, breakdown: result.breakdown });
+    this.finished.add(playerId);
+    return { ok: true };
+  }
+
+  /** The player's deadline passed: they are done, with or without a page. */
+  expire(playerId: string): void {
+    if (this.rounds.has(playerId)) this.finished.add(playerId);
+  }
+
+  hasFiled(playerId: string): boolean {
+    return this.filed.has(playerId);
+  }
+
+  /** Every player has filed or run out of time: time for the reveal. */
+  get over(): boolean {
+    return this.playerIds.every((id) => this.finished.has(id));
+  }
+
+  /** The reveal for one player: their page first, then the opponent's. */
+  reveal(
+    playerId: string,
+    names: (id: string) => string,
+  ): Extract<ServerMessage, { type: 'reveal' }> {
+    const opponentId = this.playerIds.find((id) => id !== playerId) ?? '';
+    const side = (id: string): RevealedPage => {
+      const filed = this.filed.get(id);
+      return filed
+        ? { name: names(id), page: filed.page, breakdown: filed.breakdown }
+        : { name: names(id) };
+    };
+    const decisive = decisiveDecision(
+      this.scenario,
+      this.filed.get(playerId)?.breakdown,
+      this.filed.get(opponentId)?.breakdown,
+    );
+    return {
+      type: 'reveal',
+      scenario: this.scenario,
+      you: side(playerId),
+      opponent: side(opponentId),
+      ...(decisive ? { decisive } : {}),
+    };
   }
 
   /** The player's progress as their opponent sees it: counts only. */

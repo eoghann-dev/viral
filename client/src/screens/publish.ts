@@ -5,13 +5,13 @@ import {
   type FrontPage,
   type FrontPageIssue,
   type PlayerEvidence,
-  type Scenario,
+  type ScenarioView,
 } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
 import { leadSource, renderMasthead, renderPhoto } from '../ui/newspaper';
 
 export interface PublishView {
-  readonly scenario: Scenario;
+  readonly scenario: ScenarioView;
   readonly evidence: PlayerEvidence;
   /** The draft so far; kept when the player leaves the Publish Screen. */
   readonly draft: FrontPage;
@@ -222,7 +222,7 @@ export function renderPublish(view: PublishView): HTMLElement {
 
 function renderConfirm(
   warnings: readonly EthicsWarning[],
-  scenario: Scenario,
+  scenario: ScenarioView,
   onEdit: () => void,
   onPublishAnyway: () => void,
 ): HTMLElement {
@@ -262,7 +262,7 @@ function renderConfirm(
   return panel;
 }
 
-function describeWarning(warning: EthicsWarning, scenario: Scenario): string {
+function describeWarning(warning: EthicsWarning, scenario: ScenarioView): string {
   const claim = scenario.claims.find((c) => c.id === warning.claimId)?.text ?? warning.claimId;
   const npc = scenario.npcs.find((n) => n.id === warning.npcId)?.name ?? warning.npcId;
   const names = (ids: readonly string[] | undefined) =>
@@ -293,7 +293,7 @@ function labelled(input: HTMLInputElement, text: string): HTMLLabelElement {
   return row;
 }
 
-function describeIssue(issue: FrontPageIssue, scenario: Scenario): string {
+function describeIssue(issue: FrontPageIssue, scenario: ScenarioView): string {
   const claimText = (id: string) => scenario.claims.find((claim) => claim.id === id)?.text ?? id;
   switch (issue.code) {
     case 'NO_CLAIMS':

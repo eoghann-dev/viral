@@ -12,12 +12,13 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
-import { SIDES, type Scenario, type Side } from '@viral/engine';
+import { SIDES, type FrontPage, type Scenario, type Side } from '@viral/engine';
 import { WebSocket, WebSocketServer } from 'ws';
 import { Duel } from './duel';
 import {
   ERROR_TEXT,
   RANDOM_SCENARIO,
+  STORY_MAX,
   type ClientMessage,
   type DuelAction,
   type ErrorReason,
@@ -103,8 +104,49 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
       setTimeout(() => {
         deadlines.delete(playerId);
         sendTo(playerId, { type: 'time-up' });
+        duel.expire(playerId);
+        revealIfOver(duel);
       }, seconds * 1000),
     );
+  };
+
+  /** Once both reporters have filed or run out of time, both see both pages (T-020). */
+  const revealIfOver = (duel: Duel) => {
+    if (!duel.over) return;
+    const code = [...duels].find(([, d]) => d === duel)?.[0];
+    if (code === undefined) return;
+    endDuel(code);
+    for (const id of duel.playerIds)
+      sendTo(
+        id,
+        duel.reveal(id, (p) => rooms.nameOf(p) ?? ''),
+      );
+  };
+
+  const publish = (playerId: string, page: FrontPage) => {
+    const found = duelOf(playerId);
+    if (!found) return sendTo(playerId, { type: 'rejected', action: 'publish', reason: 'NO_DUEL' });
+    const { duel } = found;
+    const result = duel.publish(playerId, page, now());
+    if (!result.ok) {
+      sendTo(playerId, {
+        type: 'rejected',
+        action: 'publish',
+        reason: result.reason,
+        ...(result.issues ? { issues: result.issues } : {}),
+      });
+      if (result.reason === 'TIME_UP') {
+        sendTo(playerId, { type: 'time-up' });
+        revealIfOver(duel);
+      }
+      return;
+    }
+    clearTimeout(deadlines.get(playerId));
+    deadlines.delete(playerId);
+    sendTo(playerId, { type: 'filed' });
+    const opponent = opponentOf(duel, playerId);
+    if (opponent) sendTo(opponent, { type: 'opponent-filed' });
+    revealIfOver(duel);
   };
 
   const endDuel = (code: string) => {
@@ -153,7 +195,10 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
     const result = duel.act(playerId, action, now());
     if (!result.ok) {
       sendTo(playerId, { type: 'rejected', action: action.type, reason: result.reason });
-      if (result.reason === 'TIME_UP') sendTo(playerId, { type: 'time-up' });
+      if (result.reason === 'TIME_UP') {
+        sendTo(playerId, { type: 'time-up' });
+        revealIfOver(duel);
+      }
       return;
     }
     sendTo(playerId, {
@@ -208,6 +253,8 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
         }
         case 'start':
           return start(id, message.scenarioId);
+        case 'publish':
+          return publish(id, message.page);
         default:
           return act(id, message);
       }
@@ -289,9 +336,37 @@ function parse(text: string): ClientMessage | undefined {
         ? { type: 'resolve', claimId, side: side as Side }
         : undefined;
     }
+    case 'publish':
+      return parsePage(m.page);
     default:
       return undefined;
   }
+}
+
+/** A front page with the right shape and sane sizes, keeping only its fields. */
+function parsePage(value: unknown): ClientMessage | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const p = value as Record<string, unknown>;
+  const ids = (list: unknown) =>
+    Array.isArray(list) && list.length <= 50 && list.every((id) => typeof id === 'string')
+      ? (list as string[])
+      : undefined;
+  const claimIds = ids(p.claimIds);
+  const bothSides = p.bothSides === undefined ? [] : ids(p.bothSides);
+  if (
+    typeof p.headline !== 'string' ||
+    p.headline.length > 500 ||
+    typeof p.story !== 'string' ||
+    p.story.length > STORY_MAX ||
+    !claimIds ||
+    !bothSides
+  ) {
+    return undefined;
+  }
+  return {
+    type: 'publish',
+    page: { headline: p.headline, story: p.story, claimIds, bothSides },
+  };
 }
 
 function handleHttp(

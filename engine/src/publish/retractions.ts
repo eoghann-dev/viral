@@ -2,7 +2,7 @@
  * Retraction penalties (requirements F7, F9; research/tables/tbl04_scoring_rubric.md).
  * The rules and the no-stacking decision are recorded in docs/specs/decisions.md.
  */
-import type { Scenario, TruthStatus } from '../scenario/types';
+import type { Scenario, ScenarioView, TruthStatus } from '../scenario/types';
 import {
   claimEvidence,
   claimStateOf,
@@ -103,7 +103,7 @@ export function retractionFor(
  * but mentioning a claim without confirming it is not backing.
  */
 export function backingSources(
-  scenario: Scenario,
+  scenario: ScenarioView,
   evidence: PlayerEvidence,
   claimId: string,
 ): SourceEvidence[] {
@@ -112,7 +112,7 @@ export function backingSources(
 
 /** Ids of the NPCs the player heard the claim from who stayed neutral on it (T-022). */
 export function mentionOnlySources(
-  scenario: Scenario,
+  scenario: ScenarioView,
   evidence: PlayerEvidence,
   claimId: string,
 ): string[] {
@@ -126,7 +126,7 @@ export function mentionOnlySources(
  * takes a side, no document. Neutral sources do not count (T-022).
  */
 export function restsOnSingleLowSource(
-  scenario: Scenario,
+  scenario: ScenarioView,
   evidence: PlayerEvidence,
   claimId: string,
 ): boolean {

@@ -8,6 +8,8 @@ import mvp from '@viral/scenarios/mvp.json';
 import tutorial from '@viral/scenarios/tutorial.json';
 import { describe, expect, it } from 'vitest';
 import { canAsk, isChoiceAvailable, isNpcAvailable, wasAsked } from '../interview/system';
+import { ethicsWarnings } from '../publish/ethics';
+import { frontPageIssues, type FrontPage } from '../publish/scorer';
 import { loadScenario } from '../scenario/loader';
 import type { Scenario } from '../scenario/types';
 import { claimStateOf } from '../verification/claimState';
@@ -76,6 +78,22 @@ describe.each(SCENARIOS.map((s) => [s.id, s] as const))('playerView on %s', (_, 
           canCrossReference(scenario, round, claim.id),
         );
       }
+      // The same checks before publishing (T-020), for a page of every heard claim under each headline.
+      const heard = view.scenario.claims.map((c) => c.id);
+      for (const option of scenario.publishOptions) {
+        const page: FrontPage = {
+          headline: option.headline,
+          story: '',
+          claimIds: heard,
+          bothSides: [],
+        };
+        expect(frontPageIssues(view.scenario, evidenceOf(view.round), page)).toEqual(
+          frontPageIssues(scenario, evidenceOf(round), page),
+        );
+        expect(ethicsWarnings(view.scenario, view.round, page)).toEqual(
+          ethicsWarnings(scenario, round, page),
+        );
+      }
     }
   });
 
@@ -85,8 +103,15 @@ describe.each(SCENARIOS.map((s) => [s.id, s] as const))('playerView on %s', (_, 
       const json = JSON.stringify(view);
       expect(json).not.toContain('truthStatus');
       expect(json).not.toContain('verificationRequired');
-      expect(view.scenario.publishOptions).toEqual([]);
       const evidence = evidenceOf(round);
+      // Every headline, with only the claims heard.
+      expect(view.scenario.publishOptions.map((o) => o.headline)).toEqual(
+        scenario.publishOptions.map((o) => o.headline),
+      );
+      for (const option of view.scenario.publishOptions) {
+        for (const id of option.claimIds)
+          expect(claimStateOf(scenario, evidence, id)).not.toBe('UNHEARD');
+      }
       for (const claim of scenario.claims) {
         if (claimStateOf(scenario, evidence, claim.id) === 'UNHEARD')
           expect(json).not.toContain(claim.text);

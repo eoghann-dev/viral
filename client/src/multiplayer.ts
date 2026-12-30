@@ -26,7 +26,7 @@ const NAME_KEY = 'viral.reporterName';
 
 /** What the game gets to run a duel: send actions, hear the server, leave. */
 export interface DuelLink {
-  readonly send: (action: DuelAction) => void;
+  readonly send: (action: DuelAction | Extract<ClientMessage, { type: 'publish' }>) => void;
   readonly listen: (listener: (message: ServerMessage) => void) => () => void;
   /** Leaves the room and goes back to the lobby. */
   readonly leave: () => void;

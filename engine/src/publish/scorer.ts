@@ -7,7 +7,7 @@
  * ./retractions.ts and secondary scores in ./secondary.ts. Total = claim
  * points + retraction penalties + secondary scores (tbl04).
  */
-import type { Scenario, TruthStatus } from '../scenario/types';
+import type { Scenario, ScenarioView, TruthStatus } from '../scenario/types';
 import { retractionFor, type Retraction } from './retractions';
 import { secondaryScores, type SecondaryScores } from './secondary';
 import {
@@ -120,7 +120,7 @@ export type ScoreResult =
  * cannot be selected (F8, tbl03).
  */
 export function frontPageIssues(
-  scenario: Scenario,
+  scenario: ScenarioView,
   evidence: PlayerEvidence,
   page: FrontPage,
 ): FrontPageIssue[] {

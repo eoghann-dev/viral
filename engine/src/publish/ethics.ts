@@ -5,7 +5,7 @@
  */
 import type { RoundState } from '../round/controller';
 import { evidenceOf } from '../round/controller';
-import type { Scenario } from '../scenario/types';
+import type { ScenarioView } from '../scenario/types';
 import { claimEvidence } from '../verification/claimState';
 import {
   backingSources,
@@ -46,7 +46,7 @@ export type EthicsWarning =
 
 /** Warnings for a draft front page, in front-page order; empty for a clean draft. */
 export function ethicsWarnings(
-  scenario: Scenario,
+  scenario: ScenarioView,
   round: RoundState,
   page: FrontPage,
 ): EthicsWarning[] {
