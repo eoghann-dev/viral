@@ -4,10 +4,12 @@
  * the scenario, and the player's evidence that returns a score breakdown.
  *
  * Per-claim points cover every claim state; retraction penalties are in
- * ./retractions.ts. Secondary scores (T-010) are added by a later ticket.
+ * ./retractions.ts and secondary scores in ./secondary.ts. Total = claim
+ * points + retraction penalties + secondary scores (tbl04).
  */
 import type { Scenario, TruthStatus } from '../scenario/types';
 import { retractionFor, type Retraction } from './retractions';
+import { secondaryScores, type SecondaryScores } from './secondary';
 import {
   claimStateOf,
   type ClaimState,
@@ -96,8 +98,17 @@ export interface ScoreBreakdown {
   readonly claimPoints: number;
   /** At most one per claim, in front-page order. */
   readonly retractions: readonly Retraction[];
-  /** Claim points plus retraction penalties. */
+  /** Claim points plus retraction penalties (fig06: per-claim accuracy and penalty). */
+  readonly accuracyPoints: number;
+  readonly secondary: SecondaryScores;
+  /** Claim points + retraction penalties + the four secondary scores. */
   readonly total: number;
+}
+
+/** What the scorer needs to know about the round besides the evidence. */
+export interface ScoreContext {
+  /** Seconds left on the deadline when the page was published (for the speed bonus); default 0. */
+  readonly timeRemaining?: number;
 }
 
 export type ScoreResult =
@@ -148,6 +159,7 @@ export function scoreFrontPage(
   scenario: Scenario,
   evidence: PlayerEvidence,
   page: FrontPage,
+  context: ScoreContext = {},
 ): ScoreResult {
   const issues = frontPageIssues(scenario, evidence, page);
   if (issues.length > 0) return { ok: false, issues };
@@ -164,6 +176,21 @@ export function scoreFrontPage(
     return retraction ? [retraction] : [];
   });
   const claimTotal = claims.reduce((sum, claim) => sum + claim.points, 0);
+  const accuracyPoints =
+    claimTotal + retractions.reduce((sum, retraction) => sum + retraction.points, 0);
+  const secondary = secondaryScores({
+    scenario,
+    evidence,
+    page,
+    claims,
+    retractions,
+    timeRemaining: context.timeRemaining ?? 0,
+  });
+  const secondaryTotal =
+    secondary.verificationDepth +
+    secondary.sourceQuality +
+    secondary.newsworthiness +
+    secondary.speedBonus;
   return {
     ok: true,
     breakdown: {
@@ -171,7 +198,9 @@ export function scoreFrontPage(
       claims,
       claimPoints: claimTotal,
       retractions,
-      total: claimTotal + retractions.reduce((sum, retraction) => sum + retraction.points, 0),
+      accuracyPoints,
+      secondary,
+      total: accuracyPoints + secondaryTotal,
     },
   };
 }

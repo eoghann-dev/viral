@@ -84,7 +84,7 @@ describe('Retraction: FALSE claim published as true', () => {
         truthStatus: 'FALSE',
       },
     ]);
-    expect(breakdown.total).toBe(10 - 25);
+    expect(breakdown.accuracyPoints).toBe(10 - 25);
   });
 
   it('charges nothing for a TRUE claim from one MEDIUM source', () => {
@@ -105,7 +105,7 @@ describe('Retraction: single LOW-reliability source published as fact', () => {
     expect(breakdown.retractions).toMatchObject([
       { claimId: 'claim_true', code: 'SINGLE_LOW_SOURCE', points: RETRACTION_PENALTY },
     ]);
-    expect(breakdown.total).toBe(10 - 25);
+    expect(breakdown.accuracyPoints).toBe(10 - 25);
   });
 
   it('charges nothing when a document also backs the claim', () => {
@@ -146,7 +146,7 @@ describe('Retraction: wrong contradiction choice', () => {
   it('charges nothing when the wrong side was chosen but both sides are published', () => {
     const breakdown = breakdownOf(contested('FALSE'), ['claim_true'], ['claim_true']);
     expect(breakdown.retractions).toEqual([]);
-    expect(breakdown.total).toBe(5);
+    expect(breakdown.accuracyPoints).toBe(5);
   });
 
   it('charges -25 for either side of a claim whose ground truth is CONTESTED', () => {
@@ -177,7 +177,7 @@ describe('Retraction: penalties do not stack on one claim', () => {
     const breakdown = breakdownOf(evidence, ['claim_false']);
     expect(breakdown.retractions).toHaveLength(1);
     expect(breakdown.retractions[0]?.code).toBe('FALSE_PUBLISHED_AS_TRUE');
-    expect(breakdown.total).toBe(10 - 25);
+    expect(breakdown.accuracyPoints).toBe(10 - 25);
   });
 
   it('a contested FALSE claim published as true on the wrong side is charged once, as FALSE_PUBLISHED_AS_TRUE', () => {
@@ -196,6 +196,6 @@ describe('Retraction: penalties do not stack on one claim', () => {
       ['claim_false', 'FALSE_PUBLISHED_AS_TRUE'],
     ]);
     expect(breakdown.claimPoints).toBe(20);
-    expect(breakdown.total).toBe(20 - 50);
+    expect(breakdown.accuracyPoints).toBe(20 - 50);
   });
 });
