@@ -1,0 +1,281 @@
+{
+  "id": "hazing_bagwis",
+  "title": "Hazing sa Fraternity",
+  "brief": "Kumakalat sa campus na patay na raw ang isang freshman ng San Gabriel State University matapos ang 'final rites' ng Bagwis Fraternity sa isang resort sa labas ng bayan. Interview the sources, request the records, and find out what you can prove before the deadline. Tandaan: hindi pa nagsasalita ang pamilya, at hindi pa tapos ang imbestigasyon. Publish only what you can stand behind, attribute every accusation, and file your front page before the deadline.",
+  "tip": "Tip: \"Patay na raw ang freshman na na-hazing ng Bagwis! Pinagtatakpan lang!\" sabi ng isang estudyante. Totoo ba?",
+  "deadlineSeconds": 540,
+  "interviewBudget": 7,
+  "documentRequestSeconds": 45,
+  "npcs": [
+    {
+      "id": "npc_jerome",
+      "name": "Jerome Alcantara, miyembro ng karibal na fraternity",
+      "reliability": "LOW",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask what he knows about the freshman",
+          "reply": "Patay na raw 'yung bata, pare! Pinagtatakpan lang ng Bagwis. Dalawampu raw ang pumalo sa kanya. Matagal na naming alam na ganyan sila. Isulat mo 'yan!",
+          "trustDelta": 1,
+          "unlocks": ["claim_dead", "claim_hazing"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask how he knows the freshman died",
+          "reply": "Sabi ng kakilala ng pinsan ko, nurse daw sa ospital. Basta, maniwala ka na lang. At oo, magkaribal kami ng Bagwis, nag-away kami noong intrams. Pero hindi ibig sabihing gawa-gawa ko lang 'to.",
+          "trustDelta": -1,
+          "unlocks": ["claim_dead"],
+          "risk": "low",
+          "reveals": {
+            "choices": [
+              {
+                "npcId": "npc_santiago",
+                "choiceIndex": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "npc_ivan",
+      "name": "Ivan Torres, blockmate ng freshman",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask what he knows about what happened to his blockmate",
+          "reply": "Sabado po ng gabi, nag-text si Carlo na may 'final rites' daw sila sa isang resort sa labas ng bayan. Linggo ng madaling-araw, nasa ER na siya. Buhay po siya, nakausap ko pa ang kuya niya. Pero hindi raw siya makalakad sa dami ng pasa sa hita.",
+          "trustDelta": 1,
+          "unlocks": ["claim_hospital", "claim_dead", "claim_hazing"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether the freshman ever talked about the fraternity",
+          "reply": "Ilang linggo na po siyang pagod at takot. May 'tambay' daw sila gabi-gabi, at bawal magkuwento. May pinakita siyang pasa sa braso minsan. May isa pong neophyte na nag-quit noong Sabado; baka siya ang makapagkuwento.",
+          "trustDelta": 0,
+          "unlocks": ["claim_hazing"],
+          "risk": "low",
+          "reveals": {
+            "npcs": ["npc_neophyte"]
+          }
+        },
+        {
+          "angle": "Ask him to send you photos of the freshman's injuries",
+          "reply": "Hindi ko po ibibigay 'yan. Ayaw ni Carlo na kumalat ang picture niya. Pati pamilya niya, hindi pa handang magsalita. Ang hirap na nga ng pinagdadaanan nila.",
+          "trustDelta": -2,
+          "unlocks": ["claim_hospital"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_neophyte",
+      "name": "Dating neophyte ng Bagwis (anonymous)",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "anonymous": true,
+      "hidden": true,
+      "dialogue": [
+        {
+          "angle": "Ask what happened at the resort",
+          "reply": "Huwag n'yo po akong papangalanan, takot ako sa kanila. Kasama ako hanggang hatinggabi, tapos tumakas ako. Pinalo kami ng paddle, isa-isa. Si Carlo ang pinakamaraming palo dahil hindi raw siya umiiyak. Hindi po outing 'yon.",
+          "trustDelta": 1,
+          "unlocks": ["claim_hazing"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether the university was told about the activity",
+          "reply": "Wala pong alam ang school. Sabi ng masters, sikreto lang daw, kasi kapag nalaman, sususpendihin ang frat. Pinapatay pa namin ang phone pagdating sa resort.",
+          "trustDelta": 0,
+          "unlocks": ["claim_permit"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask him to name the members who hit them",
+          "reply": "Ayoko po. Kapag lumabas ang mga pangalan galing sa akin, malalaman nilang ako. Sa pulis na lang po ako magsasalita kapag handa na ako.",
+          "trustDelta": -2,
+          "unlocks": ["claim_hazing"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_guevarra",
+      "name": "Paolo Guevarra, president ng Bagwis Fraternity",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask for the fraternity's side",
+          "reply": "Walang hazing! Team-building outing lang 'yon sa resort. Nadulas si Carlo sa may bato malapit sa pool kaya siya nagkapasa. Kami pa nga ang nagdala sa kanya sa ospital. Ako mismo ang nag-book ng resort; legal lahat, tingnan n'yo pa ang booking.",
+          "trustDelta": 1,
+          "unlocks": ["claim_hazing", "claim_hospital"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_resort"]
+          }
+        },
+        {
+          "angle": "Ask whether the activity was reported to the university",
+          "reply": "Hindi naman kailangan; outing lang 'yon, hindi initiation. Hindi ko hawak ang lahat ng papeles sa Office of Student Affairs. Tanungin n'yo na lang sila.",
+          "trustDelta": 0,
+          "unlocks": ["claim_permit"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask to talk to the members who were at the resort",
+          "reply": "Hindi na kailangan. Ang abogado na namin ang sasagot sa susunod n'yong tanong. Tapos na tayo.",
+          "trustDelta": -1,
+          "unlocks": ["claim_hazing"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_santiago",
+      "name": "Joy Santiago, public information officer, San Gabriel District Hospital",
+      "reliability": "HIGH",
+      "interviewSlots": 2,
+      "exclusive": true,
+      "dialogue": [
+        {
+          "angle": "Ask about the patient's condition",
+          "reply": "Kumpirmado na may 18-taong-gulang na lalaking pasyente na dinala sa ER noong Linggo ng madaling-araw. Stable na siya at nasa ward. Hindi ko maibibigay ang diagnosis nang walang pahintulot ng pasyente at pamilya; Data Privacy Act 'yan. Na-refer na namin sa pulis, at may medico-legal report na sa kanila.",
+          "trustDelta": 1,
+          "unlocks": ["claim_hospital", "claim_dead"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_medicolegal"]
+          }
+        },
+        {
+          "angle": "Ask whether the injuries are consistent with a fall",
+          "reply": "Hindi ako ang doktor, at hindi ko puwedeng ilabas 'yan. Ang masasabi ko lang, sinusunod namin ang protocol: kapag kahina-hinala ang pinsala, ipinapaalam namin sa pulis. Sila na ang magsasabi kung ano ang nangyari.",
+          "trustDelta": 0,
+          "unlocks": ["claim_hazing"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether the patient is alive",
+          "reply": "Buhay po siya, at stable. Pakiusap, itigil na ang pagkakalat na patay na siya. Nakakadagdag 'yan sa pighati ng pamilya, at may mga tumatawag pa sa ospital para makiramay.",
+          "trustDelta": 1,
+          "unlocks": ["claim_dead"],
+          "risk": "low",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_osa",
+      "title": "Office of Student Affairs certification",
+      "text": "CERTIFICATION, Office of Student Affairs, San Gabriel State University. Bagwis Fraternity is a recognized student organization. No written notice of an initiation rite, and no application for any off-campus activity, was received from the organization this semester. Under the Anti-Hazing Act of 2018 (RA 11053), written notice must be given to the school at least seven days before any initiation.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_permit": "support"
+      }
+    },
+    {
+      "id": "doc_medicolegal",
+      "title": "Initial medico-legal report",
+      "text": "INITIAL MEDICO-LEGAL REPORT. Subject: male, 18 years old, admitted Sunday 2:40 AM; alive, stable. Findings: multiple contusions on the back of both thighs and the buttocks; acute kidney injury, under treatment. Cause of injuries: for determination; the final report is pending further examination and the investigation.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_hospital": "support",
+        "claim_dead": "contradict",
+        "claim_hazing": "neutral"
+      },
+      "hidden": true
+    },
+    {
+      "id": "doc_resort",
+      "title": "Resort booking and caretaker's log",
+      "text": "BOOKING: Saturday overnight, function hall and pool area, booked by P. Guevarra for 'Bagwis team building', 30 guests. CARETAKER'S LOG: '11:20 PM: loud shouting and repeated slapping sounds from the function hall. Asked the group to lower the noise; door kept locked. 2:05 AM: group left in two vans, one young man carried by others.'",
+      "strength": 2,
+      "stanceMap": {
+        "claim_hazing": "support"
+      },
+      "hidden": true
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim_hospital",
+      "text": "Na-ospital ang isang 18-anyos na freshman ng SGSU dahil sa mga pasa at pinsala sa bato matapos ang aktibidad ng Bagwis Fraternity.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_ivan", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_guevarra", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_santiago", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_medicolegal", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_dead",
+      "text": "Patay na ang freshman matapos ang hazing.",
+      "truthStatus": "FALSE",
+      "evidence": [
+        { "sourceId": "npc_jerome", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_ivan", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_santiago", "stance": "contradict", "strength": 2 },
+        { "sourceId": "doc_medicolegal", "stance": "contradict", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_hazing",
+      "text": "Pinagdaanan ng freshman ang hazing sa 'final rites' ng Bagwis Fraternity.",
+      "truthStatus": "CONTESTED",
+      "evidence": [
+        { "sourceId": "npc_jerome", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_ivan", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_neophyte", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_guevarra", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_santiago", "stance": "neutral", "strength": 1 },
+        { "sourceId": "doc_medicolegal", "stance": "neutral", "strength": 3 },
+        { "sourceId": "doc_resort", "stance": "support", "strength": 2 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_permit",
+      "text": "Walang abisong natanggap ang unibersidad tungkol sa aktibidad ng fraternity, gaya ng hinihingi ng Anti-Hazing Act.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_neophyte", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_guevarra", "stance": "neutral", "strength": 1 },
+        { "sourceId": "doc_osa", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    }
+  ],
+  "publishOptions": [
+    {
+      "headline": "Freshman ng SGSU, patay sa hazing!",
+      "claimIds": ["claim_dead", "claim_hazing"]
+    },
+    {
+      "headline": "Freshman, na-ospital matapos ang 'outing' ng fraternity",
+      "claimIds": ["claim_hospital"]
+    },
+    {
+      "headline": "Bagwis Fraternity, nag-hazing sa freshman",
+      "claimIds": ["claim_hazing"]
+    },
+    {
+      "headline": "Aktibidad ng fraternity, walang abiso sa unibersidad",
+      "claimIds": ["claim_permit"]
+    },
+    {
+      "headline": "Freshman, na-ospital; hazing, itinatanggi ng fraternity",
+      "claimIds": ["claim_hospital", "claim_hazing"]
+    },
+    {
+      "headline": "Freshman, na-ospital matapos ang aktibidad na walang abiso; hazing, iniimbestigahan",
+      "claimIds": ["claim_hospital", "claim_hazing", "claim_permit"]
+    }
+  ]
+}
