@@ -3,7 +3,7 @@
  * the client only displays them.
  */
 import { canAsk, isNpcAvailable } from '../interview/system';
-import type { Reliability, Scenario } from '../scenario/types';
+import type { Reliability, ScenarioView } from '../scenario/types';
 import { claimStateOf, hasHeardAnyClaim, type ClaimState } from '../verification/claimState';
 import { evidenceOf, isPastDeadline, type RoundState } from './controller';
 
@@ -41,7 +41,7 @@ export interface HudSummary {
   readonly canPublish: boolean;
 }
 
-export function hudSummary(scenario: Scenario, round: RoundState): HudSummary {
+export function hudSummary(scenario: ScenarioView, round: RoundState): HudSummary {
   const evidence = evidenceOf(round);
   const visible = scenario.npcs.filter((npc) => isNpcAvailable(scenario, round.interview, npc.id));
   const npcs = visible.map((npc): NpcStatus => {

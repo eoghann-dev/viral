@@ -1,7 +1,7 @@
-import type { HudSummary, NpcStatus, Scenario } from '@viral/engine';
+import type { HudSummary, NpcStatus, ScenarioView } from '@viral/engine';
 
 export interface NewsroomView {
-  readonly scenario: Scenario;
+  readonly scenario: ScenarioView;
   readonly hud: HudSummary;
   readonly onInterview: (npcId: string) => void;
   readonly onDesk: () => void;

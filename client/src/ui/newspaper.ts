@@ -3,7 +3,7 @@
  * masthead, and the front-page "photo", an ink caricature of the story's lead
  * source. The paper is fictional.
  */
-import type { NPC, PlayerEvidence, Reliability, Scenario } from '@viral/engine';
+import type { NPC, PlayerEvidence, Reliability, ScenarioView } from '@viral/engine';
 import { appearanceFor } from '../art/cast';
 import { renderPortrait } from '../art/portrait';
 
@@ -12,7 +12,7 @@ export const PAPER_NAME = 'The Viral Gazette';
 const RANK: Record<Reliability, number> = { HIGH: 3, MEDIUM: 2, LOW: 1 };
 
 /** The masthead: paper name, motto, and a dateline for today's edition. */
-export function renderMasthead(scenario: Scenario): HTMLElement {
+export function renderMasthead(scenario: ScenarioView): HTMLElement {
   const head = document.createElement('header');
   head.className = 'masthead';
   const ears = document.createElement('div');
@@ -57,7 +57,7 @@ export function todayLine(): string {
  * sources are never pictured. None when no such source exists.
  */
 export function leadSource(
-  scenario: Scenario,
+  scenario: ScenarioView,
   evidence: PlayerEvidence,
   claimIds: readonly string[],
 ): NPC | undefined {

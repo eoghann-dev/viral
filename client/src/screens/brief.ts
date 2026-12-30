@@ -1,11 +1,11 @@
-import type { Scenario } from '@viral/engine';
+import type { ScenarioView } from '@viral/engine';
 import { todayLine } from '../ui/newspaper';
 
 /**
  * Scenario Brief (F12), as the editor's assignment memo: the title, the tip
  * that opens the round (as a telegram), and the brief.
  */
-export function renderBrief(scenario: Scenario, onStart: () => void): HTMLElement {
+export function renderBrief(scenario: ScenarioView, onStart: () => void): HTMLElement {
   const screen = document.createElement('section');
   screen.className = 'screen brief';
   screen.setAttribute('aria-labelledby', 'brief-title');

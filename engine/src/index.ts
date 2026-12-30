@@ -105,3 +105,4 @@ export {
   secondaryScores,
   type SecondaryScores,
 } from './publish/secondary';
+export { playerView, type PlayerView } from './round/view';

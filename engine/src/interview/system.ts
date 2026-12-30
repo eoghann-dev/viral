@@ -5,7 +5,7 @@
  * questions (T-021). Functions are pure: they return a new state and
  * never mutate the scenario or the state passed in. Interviews award no points.
  */
-import type { NPC, Scenario } from '../scenario/types';
+import type { NPC, ScenarioView } from '../scenario/types';
 
 /** What the player has uncovered so far (T-021): ids of revealed hidden items. */
 export interface Revealed {
@@ -61,7 +61,7 @@ export type InterviewResult =
     };
 
 /** The interview state at the start of a round. */
-export function startInterviews(scenario: Scenario): InterviewState {
+export function startInterviews(scenario: ScenarioView): InterviewState {
   return {
     budget: scenario.interviewBudget,
     trust: Object.fromEntries(scenario.npcs.map((npc) => [npc.id, 0])),
@@ -73,7 +73,7 @@ export function startInterviews(scenario: Scenario): InterviewState {
 
 /** Asks `npcId` the dialogue choice at `choiceIndex`. */
 export function askQuestion(
-  scenario: Scenario,
+  scenario: ScenarioView,
   state: InterviewState,
   npcId: string,
   choiceIndex: number,
@@ -136,14 +136,18 @@ export function askQuestion(
 }
 
 /** Whether the NPC is in the newsroom: not hidden, or revealed (T-021). Unknown ids are not. */
-export function isNpcAvailable(scenario: Scenario, state: InterviewState, npcId: string): boolean {
+export function isNpcAvailable(
+  scenario: ScenarioView,
+  state: InterviewState,
+  npcId: string,
+): boolean {
   const npc = findNpc(scenario, npcId);
   return npc !== undefined && (!npc.hidden || state.revealed.npcs.includes(npcId));
 }
 
 /** Whether the dialogue choice is offered: not hidden, or revealed (T-021). Ignores the NPC's own visibility. */
 export function isChoiceAvailable(
-  scenario: Scenario,
+  scenario: ScenarioView,
   state: InterviewState,
   npcId: string,
   choiceIndex: number,
@@ -158,7 +162,7 @@ export function isChoiceAvailable(
 
 /** Whether the document is on the records desk: not hidden, or revealed (T-021). */
 export function isDocumentAvailable(
-  scenario: Scenario,
+  scenario: ScenarioView,
   state: InterviewState,
   documentId: string,
 ): boolean {
@@ -179,7 +183,7 @@ export function wasAsked(state: InterviewState, npcId: string, choiceIndex: numb
 
 /** Whether `askQuestion` would accept this choice now. */
 export function canAsk(
-  scenario: Scenario,
+  scenario: ScenarioView,
   state: InterviewState,
   npcId: string,
   choiceIndex: number,
@@ -187,6 +191,6 @@ export function canAsk(
   return askQuestion(scenario, state, npcId, choiceIndex).ok;
 }
 
-function findNpc(scenario: Scenario, npcId: string): NPC | undefined {
+function findNpc(scenario: ScenarioView, npcId: string): NPC | undefined {
   return scenario.npcs.find((npc) => npc.id === npcId);
 }

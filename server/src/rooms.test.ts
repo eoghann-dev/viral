@@ -27,7 +27,13 @@ describe('RoomRegistry', () => {
     expect(result.notices).toEqual([
       {
         to: 'p1',
-        message: { type: 'room', code, you: 'host', players: [{ name: 'Mika', host: true }] },
+        message: {
+          type: 'room',
+          code,
+          you: 'host',
+          players: [{ name: 'Mika', host: true }],
+          scenarios: [],
+        },
       },
     ]);
   });
@@ -54,8 +60,8 @@ describe('RoomRegistry', () => {
       { name: 'Dante', host: false },
     ];
     expect(result.notices).toEqual([
-      { to: 'p1', message: { type: 'room', code: 'AAAA', you: 'host', players } },
-      { to: 'p2', message: { type: 'room', code: 'AAAA', you: 'guest', players } },
+      { to: 'p1', message: { type: 'room', code: 'AAAA', you: 'host', players, scenarios: [] } },
+      { to: 'p2', message: { type: 'room', code: 'AAAA', you: 'guest', players, scenarios: [] } },
     ]);
   });
 
@@ -95,6 +101,7 @@ describe('RoomRegistry', () => {
           code: 'AAAA',
           you: 'host',
           players: [{ name: 'Mika', host: true }],
+          scenarios: [],
         },
       },
     ]);
@@ -112,6 +119,15 @@ describe('RoomRegistry', () => {
     expect(rooms.join('p3', 'AAAA', 'Reyes')).toEqual({ ok: false, reason: 'NO_SUCH_ROOM' });
     // The guest is free to host or join again.
     expect(rooms.create('p2', 'Dante').ok).toBe(true);
+  });
+
+  it('still finds a free code when the random source keeps repeating itself', () => {
+    const rooms = new RoomRegistry(() => 0);
+    const codes = ['p1', 'p2', 'p3'].map((id) => {
+      const result = rooms.create(id, 'Reporter');
+      return result.ok ? codeOf(result.notices) : '';
+    });
+    expect(new Set(codes).size).toBe(3);
   });
 
   it('leaving when not in a room does nothing', () => {

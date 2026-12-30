@@ -5,13 +5,13 @@ import {
   type ClaimState,
   type PlayerEvidence,
   type RoundState,
-  type Scenario,
+  type ScenarioView,
   type Side,
 } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
 
 export interface BoardView {
-  readonly scenario: Scenario;
+  readonly scenario: ScenarioView;
   readonly round: RoundState;
   readonly evidence: PlayerEvidence;
   /** The outcome of the last cross-reference, shown next to its claim. */

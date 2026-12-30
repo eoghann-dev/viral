@@ -17,7 +17,9 @@ import {
   type Revealed,
   type RoundState,
   type Scenario,
+  type ScenarioView,
 } from '@viral/engine';
+import type { DuelAction, OpponentStatus, ServerMessage } from '@viral/server/protocol';
 import { renderBoard } from './screens/board';
 import { renderBrief } from './screens/brief';
 import { renderDocuments, renderDocumentViewer } from './screens/documents';
@@ -32,7 +34,13 @@ import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from
 import { openPauseDialog } from './ui/pause';
 import type { NewsroomScene } from './scene/newsroomScene';
 import { renderTutorialNote, TUTORIAL_ID, tutorialNote } from './tutorial';
-import { MultiplayerFlow } from './multiplayer';
+import { MultiplayerFlow, type DuelLink, type DuelStart } from './multiplayer';
+import {
+  renderDuelOver,
+  renderDuelPublishNotice,
+  renderOpponentStrip,
+  updateOpponentStrip,
+} from './screens/duel';
 
 /** Loads the Three.js room on first use, so the menu and brief load without it. */
 const loadSceneModule = () => import('./scene/newsroomScene');
@@ -46,6 +54,10 @@ const loadSceneModule = () => import('./scene/newsroomScene');
  * The engine (RoundController) owns every rule and the deadline; this class
  * keeps the round state, advances the clock once a second while the round runs
  * and is not paused, and re-renders after every action.
+ *
+ * In a 1v1 duel (T-018) the same screens run on the player's view of the
+ * scenario, sent by the match server; actions go to the server, which applies
+ * them and sends back the new view and round. The clock is the server's.
  */
 export class Game {
   private round: RoundState;
@@ -66,8 +78,23 @@ export class Game {
   /** Re-renders the current screen when time-dependent controls may change; unset on screens with text input. */
   private refresh: (() => void) | undefined;
 
-  /** The scenario being played, chosen on the Main Menu. */
-  private scenario: Scenario;
+  /**
+   * The scenario the round screens show: the full scenario in single-player,
+   * or the player's view of it in a duel (no ground truth, T-018).
+   */
+  private scenario: ScenarioView;
+  /** The full single-player scenario, for scoring; kept while a duel runs. */
+  private full: Scenario;
+  /** The duel being played, if any (T-018). */
+  private duel:
+    | {
+        readonly link: DuelLink;
+        readonly opponent: string;
+        status: OpponentStatus;
+        readonly stopListening: () => void;
+        over: boolean;
+      }
+    | undefined;
   private graphics: GraphicsQuality = loadGraphics();
   /** The 3D room, kept between visits to the newsroom; rebuilt for a new scenario or setting. */
   private room: NewsroomScene | undefined;
@@ -86,6 +113,7 @@ export class Game {
     const first = scenarios[0];
     if (!first) throw new Error('No scenarios to play.');
     this.scenario = first;
+    this.full = first;
     this.setTitle();
     this.round = startRound(first);
     this.draft = this.emptyDraft();
@@ -132,6 +160,8 @@ export class Game {
         this.multiplayer = undefined;
         this.showMenu();
       },
+      startDuel: (start, link) => this.startDuel(start, link),
+      stopDuel: () => this.stopDuel(),
     });
     this.multiplayer.start();
   }
@@ -172,6 +202,7 @@ export class Game {
     const next = [...this.scenarios, this.tutorial].find((scenario) => scenario.id === id);
     if (!next || next === this.scenario) return;
     this.scenario = next;
+    this.full = next;
     this.setTitle();
     this.disposeRoom();
     this.restart(() => undefined);
@@ -296,21 +327,25 @@ export class Game {
             .map((_, index) => index)
             .filter((index) => this.newQuestions.has(`${npc.id}#${index}`)),
           onAsk: (id, choiceIndex) => {
+            if (this.duel) return this.sendDuel({ type: 'ask', npcId: id, choiceIndex });
             const result = ask(this.scenario, this.round, id, choiceIndex);
             if (!result.ok) return;
             this.round = result.state;
-            this.lastReplies.set(id, { choiceIndex, reply: result.reply });
-            this.lastReveal = { npcId: id, revealed: result.newlyRevealed };
-            this.newQuestions.delete(`${id}#${choiceIndex}`);
-            for (const c of result.newlyRevealed.choices) {
-              this.newQuestions.add(`${c.npcId}#${c.choiceIndex}`);
-            }
-            this.showInterview(id);
+            this.afterAsk(id, choiceIndex, result.reply, result.newlyRevealed);
           },
           onBack: () => this.showNewsroom(),
         }),
       { npcId: npc.id },
     );
+  }
+
+  /** Shows the reply and what it revealed (after a local or a duel question). */
+  private afterAsk(npcId: string, choiceIndex: number, reply: string, revealed: Revealed): void {
+    this.lastReplies.set(npcId, { choiceIndex, reply });
+    this.lastReveal = { npcId, revealed };
+    this.newQuestions.delete(`${npcId}#${choiceIndex}`);
+    for (const c of revealed.choices) this.newQuestions.add(`${c.npcId}#${c.choiceIndex}`);
+    this.showInterview(npcId);
   }
 
   private showDesk(rejection?: DocumentRejection): void {
@@ -322,6 +357,7 @@ export class Game {
           round: this.round,
           ...(rejection ? { rejection } : {}),
           onRequest: (documentId) => {
+            if (this.duel) return this.sendDuel({ type: 'request-document', documentId });
             const result = requestDocument(this.scenario, this.round, documentId);
             if (!result.ok) {
               this.showDesk(result.reason);
@@ -359,12 +395,14 @@ export class Game {
         evidence: evidenceOf(this.round),
         ...(lastLinked ? { lastLinked } : {}),
         onCrossReference: (claimId) => {
+          if (this.duel) return this.sendDuel({ type: 'cross-reference', claimId });
           const result = crossReference(this.scenario, this.round, claimId);
           if (!result.ok) return;
           this.round = result.state;
           this.showBoard({ claimId, claimState: result.claimState });
         },
         onResolve: (claimId, side) => {
+          if (this.duel) return this.sendDuel({ type: 'resolve', claimId, side });
           const result = resolveContradiction(this.scenario, this.round, claimId, side);
           if (!result.ok) return;
           this.round = result.state;
@@ -380,9 +418,13 @@ export class Game {
     issues: readonly FrontPageIssue[] = [],
     warnings: readonly EthicsWarning[] = [],
   ): void {
+    if (this.duel) {
+      this.showInRound('publish', () => renderDuelPublishNotice(() => this.showNewsroom()));
+      return;
+    }
     this.showInRound('publish', () =>
       renderPublish({
-        scenario: this.scenario,
+        scenario: this.full,
         evidence: evidenceOf(this.round),
         draft: this.draft,
         issues,
@@ -391,12 +433,12 @@ export class Game {
         onBack: () => this.showNewsroom(),
         onPublish: (draft) => {
           this.draft = draft;
-          const result = scoreFrontPage(this.scenario, evidenceOf(this.round), draft);
+          const result = scoreFrontPage(this.full, evidenceOf(this.round), draft);
           if (!result.ok) {
             this.showPublish(result.issues);
             return;
           }
-          const found = ethicsWarnings(this.scenario, this.round, draft);
+          const found = ethicsWarnings(this.full, this.round, draft);
           if (found.length > 0) {
             this.showPublish([], found); // F11: confirm step
             return;
@@ -412,7 +454,7 @@ export class Game {
   /** Scores the front page and shows Results; the round ends. */
   private publish(draft: FrontPage): void {
     this.draft = draft;
-    const result = scoreFrontPage(this.scenario, evidenceOf(this.round), draft, {
+    const result = scoreFrontPage(this.full, evidenceOf(this.round), draft, {
       timeRemaining: this.round.timeRemaining,
     });
     if (!result.ok) {
@@ -423,7 +465,7 @@ export class Game {
     this.endRound();
     this.show(
       renderResults({
-        scenario: this.scenario,
+        scenario: this.full,
         evidence,
         page: draft,
         breakdown: result.breakdown,
@@ -455,9 +497,11 @@ export class Game {
           this.hudActions(),
           render(),
           current,
-          this.scenario.id === TUTORIAL_ID
-            ? renderTutorialNote(tutorialNote(this.scenario, this.round, place))
-            : undefined,
+          this.duel
+            ? renderOpponentStrip(this.duel.opponent, this.duel.status)
+            : this.scenario.id === TUTORIAL_ID
+              ? renderTutorialNote(tutorialNote(this.scenario, this.round, place))
+              : undefined,
         ),
         refreshOnTick ? draw : undefined,
       );
@@ -488,7 +532,10 @@ export class Game {
       this.round = tick(this.round, 1);
       if (this.refresh) this.refresh();
       else updateClocks(this.root, this.round.timeRemaining);
-      if (this.round.timeRemaining === 0) this.stopClock();
+      if (this.round.timeRemaining === 0) {
+        this.stopClock();
+        if (this.duel) this.endDuel('time-up');
+      }
     }, 1000);
   }
 
@@ -500,6 +547,24 @@ export class Game {
   /** Opens Pause/Settings and stops the deadline clock until it closes. */
   private pause(): void {
     if (!this.inRound || this.paused) return;
+    if (this.duel) {
+      // The duel clock is the server's: the dialog does not stop it.
+      this.paused = true;
+      openPauseDialog({
+        graphics: this.graphicsSetting(),
+        round: {
+          timeRemaining: this.round.timeRemaining,
+          live: true,
+          quitLabel: 'Leave the duel',
+          onQuit: () => {
+            this.paused = false;
+            this.leaveDuel();
+          },
+        },
+        onClose: () => (this.paused = false),
+      });
+      return;
+    }
     this.paused = true;
     this.stopClock();
     updateClocks(this.root, this.round.timeRemaining, true);
@@ -543,6 +608,123 @@ export class Game {
     next();
   }
 
+  // -------------------------------------------------------------------------
+  // 1v1 duel (T-018)
+
+  /** The duel started: the round screens now run on this player's view. */
+  private startDuel(start: DuelStart, link: DuelLink): void {
+    this.stopDuel();
+    this.endRound();
+    this.disposeRoom();
+    this.scenario = start.scenario;
+    this.round = start.round;
+    this.npcId = undefined;
+    this.lastReplies.clear();
+    this.lastReveal = undefined;
+    this.newQuestions.clear();
+    this.duel = {
+      link,
+      opponent: start.opponent,
+      status: { sources: 0, claims: 0, documents: 0 },
+      stopListening: link.listen((message) => this.onDuelMessage(message)),
+      over: false,
+    };
+    this.setTitle();
+    // Both clocks started on the server: the brief shows the tip while it runs.
+    this.inRound = true;
+    this.startClock();
+    this.show(renderBrief(this.scenario, () => this.showNewsroom()));
+  }
+
+  private sendDuel(action: DuelAction): void {
+    this.duel?.link.send(action);
+  }
+
+  private onDuelMessage(message: ServerMessage): void {
+    const duel = this.duel;
+    if (!duel || duel.over) return;
+    switch (message.type) {
+      case 'update': {
+        this.scenario = message.scenario;
+        this.round = message.round;
+        const { outcome } = message;
+        switch (outcome.type) {
+          case 'ask':
+            return this.afterAsk(
+              outcome.npcId,
+              outcome.choiceIndex,
+              outcome.reply,
+              outcome.newlyRevealed,
+            );
+          case 'request-document':
+            return this.showDocument(outcome.documentId, 'desk');
+          case 'cross-reference':
+            return this.showBoard({ claimId: outcome.claimId, claimState: outcome.claimState });
+          case 'resolve':
+            return this.showBoard();
+        }
+        return;
+      }
+      case 'rejected':
+        if (message.action === 'request-document' && message.reason !== 'TIME_UP') {
+          this.showDesk(message.reason as DocumentRejection);
+        }
+        return;
+      case 'opponent':
+        duel.status = message.status;
+        updateOpponentStrip(this.root, message.status);
+        return;
+      case 'time-up':
+        return this.endDuel('time-up');
+      case 'opponent-left':
+        return this.endDuel('opponent-left');
+      default:
+        return;
+    }
+  }
+
+  /** The duel is over for this player: show how far each reporter got. */
+  private endDuel(reason: 'time-up' | 'opponent-left'): void {
+    const duel = this.duel;
+    if (!duel || duel.over) return;
+    duel.over = true;
+    this.endRound();
+    const you: OpponentStatus = {
+      sources: new Set(this.round.interview.asked.map((q) => q.npcId)).size,
+      claims: hudSummary(this.scenario, this.round).claims.length,
+      documents: this.round.documents.length,
+    };
+    this.show(
+      renderDuelOver({
+        reason,
+        opponent: duel.opponent,
+        you,
+        them: duel.status,
+        onLobby: () => this.leaveDuel(),
+      }),
+    );
+  }
+
+  /** Leaves the duel's room and goes back to the lobby. */
+  private leaveDuel(): void {
+    const link = this.duel?.link;
+    this.stopDuel();
+    link?.leave();
+  }
+
+  /** Ends the duel round here and goes back to the single-player scenario (no screen change). */
+  private stopDuel(): void {
+    const duel = this.duel;
+    if (!duel) return;
+    duel.stopListening();
+    this.duel = undefined;
+    this.endRound();
+    this.disposeRoom();
+    this.scenario = this.full;
+    this.round = startRound(this.full);
+    this.setTitle();
+  }
+
   private emptyDraft(): FrontPage {
     return {
       headline: this.scenario.publishOptions[0]?.headline ?? '',
@@ -554,7 +736,7 @@ export class Game {
 }
 
 /** Sentences for what a question revealed (T-021), shown under the reply. */
-function describeReveal(scenario: Scenario, askedNpcId: string, revealed: Revealed): string[] {
+function describeReveal(scenario: ScenarioView, askedNpcId: string, revealed: Revealed): string[] {
   const npcName = (id: string) => scenario.npcs.find((n) => n.id === id)?.name ?? id;
   return [
     ...revealed.npcs.map((id) => `New source in the newsroom: ${npcName(id)}.`),

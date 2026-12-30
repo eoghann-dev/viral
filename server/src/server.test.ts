@@ -2,7 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import type { ServerMessage } from './protocol';
+import { DUEL_SCENARIOS } from './scenarios';
 import { startMatchServer, type MatchServer } from './server';
+
+/** The shipped duel scenarios, as the host's list shows them. */
+const TITLES = DUEL_SCENARIOS.map((s) => ({ id: s.id, title: s.title }));
 
 let server: MatchServer;
 const open: WebSocket[] = [];
@@ -58,8 +62,20 @@ describe('match server', () => {
       { name: 'Mika', host: true },
       { name: 'Dante', host: false },
     ];
-    expect(await guest.next()).toEqual({ type: 'room', code: 'AAAA', you: 'guest', players });
-    expect(await host.next()).toEqual({ type: 'room', code: 'AAAA', you: 'host', players });
+    expect(await guest.next()).toEqual({
+      type: 'room',
+      code: 'AAAA',
+      you: 'guest',
+      players,
+      scenarios: TITLES,
+    });
+    expect(await host.next()).toEqual({
+      type: 'room',
+      code: 'AAAA',
+      you: 'host',
+      players,
+      scenarios: TITLES,
+    });
   });
 
   it('a wrong or full code gives a clear error', async () => {

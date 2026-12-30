@@ -75,12 +75,16 @@ export interface Evidence {
   readonly strength: number;
 }
 
-export interface Claim {
+/** A claim as a player may see it: no ground truth (T-018). */
+export interface ClaimView {
   readonly id: string;
   readonly text: string;
+  readonly evidence: readonly Evidence[];
+}
+
+export interface Claim extends ClaimView {
   /** Ground truth; read only by the scorer. */
   readonly truthStatus: TruthStatus;
-  readonly evidence: readonly Evidence[];
   readonly verificationRequired: boolean;
 }
 
@@ -89,7 +93,26 @@ export interface PublishOption {
   readonly claimIds: readonly string[];
 }
 
-export interface Scenario {
+/**
+ * What the verification and round rules need to run (T-018): a full
+ * `Scenario` is one, and so is a player's view of a scenario in a 1v1 duel,
+ * which holds only what that player has unlocked (`round/view.ts`).
+ */
+export interface ScenarioView {
+  readonly id: string;
+  readonly title: string;
+  readonly brief: string;
+  readonly tip: string;
+  readonly deadlineSeconds: number;
+  readonly interviewBudget: number;
+  readonly documentRequestSeconds?: number;
+  readonly npcs: readonly NPC[];
+  readonly documents: readonly Document[];
+  readonly claims: readonly ClaimView[];
+  readonly publishOptions: readonly PublishOption[];
+}
+
+export interface Scenario extends ScenarioView {
   readonly id: string;
   readonly title: string;
   readonly brief: string;

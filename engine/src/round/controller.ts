@@ -13,7 +13,7 @@ import {
   isDocumentAvailable,
   type Revealed,
 } from '../interview/system';
-import type { Document, Scenario } from '../scenario/types';
+import type { Document, ScenarioView } from '../scenario/types';
 import {
   claimStateOf,
   type ClaimState,
@@ -81,7 +81,7 @@ export type DocumentResult =
   | { readonly ok: false; readonly state: RoundState; readonly reason: DocumentRejection };
 
 /** The round state at the start: the full deadline, no questions asked, no documents. */
-export function startRound(scenario: Scenario): RoundState {
+export function startRound(scenario: ScenarioView): RoundState {
   return {
     timeRemaining: scenario.deadlineSeconds,
     interview: startInterviews(scenario),
@@ -103,13 +103,13 @@ export function isPastDeadline(state: RoundState): boolean {
 }
 
 /** Seconds the request-document action costs in this scenario. */
-export function documentRequestCost(scenario: Scenario): number {
+export function documentRequestCost(scenario: ScenarioView): number {
   return scenario.documentRequestSeconds ?? ROUND_CONFIG.documentRequestSeconds;
 }
 
 /** Asks an NPC a question (InterviewSystem rules); interviews cost no time. */
 export function ask(
-  scenario: Scenario,
+  scenario: ScenarioView,
   state: RoundState,
   npcId: string,
   choiceIndex: number,
@@ -132,7 +132,7 @@ export function ask(
  * remains than the request costs.
  */
 export function requestDocument(
-  scenario: Scenario,
+  scenario: ScenarioView,
   state: RoundState,
   documentId: string,
 ): DocumentResult {
@@ -164,7 +164,7 @@ export function requestDocument(
 
 /** Whether `requestDocument` would accept this document now. */
 export function canRequestDocument(
-  scenario: Scenario,
+  scenario: ScenarioView,
   state: RoundState,
   documentId: string,
 ): boolean {
@@ -179,7 +179,7 @@ export function canRequestDocument(
  * heard source is already linked.
  */
 export function crossReference(
-  scenario: Scenario,
+  scenario: ScenarioView,
   state: RoundState,
   claimId: string,
 ): CrossReferenceResult {
@@ -202,7 +202,11 @@ export function crossReference(
 }
 
 /** Whether `crossReference` would accept this claim now. */
-export function canCrossReference(scenario: Scenario, state: RoundState, claimId: string): boolean {
+export function canCrossReference(
+  scenario: ScenarioView,
+  state: RoundState,
+  claimId: string,
+): boolean {
   return crossReference(scenario, state, claimId).ok;
 }
 
@@ -214,7 +218,7 @@ export function canCrossReference(scenario: Scenario, state: RoundState, claimId
  * or not CONTESTED.
  */
 export function resolveContradiction(
-  scenario: Scenario,
+  scenario: ScenarioView,
   state: RoundState,
   claimId: string,
   side: Side,

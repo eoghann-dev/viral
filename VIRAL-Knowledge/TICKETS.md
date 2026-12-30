@@ -28,7 +28,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-015 | Top-down placeholder newsroom in Three.js          | In Progress | T-009        |            |
 | T-016 | Offline single-player (PWA)                        | Done        | T-014        | 2026-12-30 |
 | T-017 | 1v1: host and join a room by code                  | Done        | T-013        | 2026-12-30 |
-| T-018 | 1v1: shared tip and opponent status                | Todo        | T-017        |            |
+| T-018 | 1v1: shared tip and opponent status                | Done        | T-017        | 2026-12-30 |
 | T-019 | 1v1: exclusive sources, first claim wins           | Todo        | T-018        |            |
 | T-020 | 1v1: server scoring and head-to-head reveal        | Todo        | T-019        |            |
 | T-021 | Choices that unlock dialogue, NPCs, and documents  | Done        | T-013        | 2026-12-30 |
@@ -320,12 +320,16 @@ Flow requested by the user (2026-12-30): enter a reporter name, then create or j
 **Blocked by:** T-017
 **Read first:** docs/specs/requirements.md (F4, F15); docs/specs/architecture.md (Key Flow 1, Risks: ground truth exposure)
 
+Choices by the user (2026-12-30): the host picks the story (Random by default); opponent status is counts only; requesting a document costs time on the requester's clock only.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Publishing in a duel waits for T-020: until then Publish shows a notice, and the duel ends at the deadline or when a player leaves, showing both players' counts. Rules in decisions.md (Duels run on the server; players get a view).
+
 **Acceptance criteria**
-- [ ] Both players get the same scenario tip and the same timer from the server.
-- [ ] Only events are sent (interviewed NPC id, unlocked claim id, requested document id), never per-frame data.
-- [ ] The client receives only content it has unlocked; ground-truth fields are never sent (server test inspects outgoing messages).
-- [ ] Each player sees opponent status (e.g. counts of NPCs interviewed and claims heard) but not their content.
-- [ ] Players cannot change each other's state (F4).
+- [x] Both players get the same scenario tip and the same timer from the server.
+- [x] Only events are sent (interviewed NPC id, unlocked claim id, requested document id), never per-frame data.
+- [x] The client receives only content it has unlocked; ground-truth fields are never sent (server test inspects outgoing messages).
+- [x] Each player sees opponent status (e.g. counts of NPCs interviewed and claims heard) but not their content.
+- [x] Players cannot change each other's state (F4).
 
 ---
 

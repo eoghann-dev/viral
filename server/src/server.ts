@@ -1,15 +1,30 @@
 /**
- * The 1v1 match server (T-017): an HTTP server with a WebSocket endpoint at
- * /ws for rooms, /health for waking it (free hosts sleep when idle), and,
- * optionally, the built game itself (the lab fallback: one PC serves both, so
- * players use plain http:// and ws:// on the school network).
+ * The 1v1 match server (T-017, T-018): an HTTP server with a WebSocket
+ * endpoint at /ws for rooms and duels, /health for waking it (free hosts
+ * sleep when idle), and, optionally, the built game itself (the lab fallback:
+ * one PC serves both, so players use plain http:// and ws:// on the school
+ * network).
+ *
+ * In a duel the server holds the full scenario and each player's round; it
+ * sends a player only their own view (never ground truth) and the opponent's
+ * progress as counts.
  */
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
+import { SIDES, type Scenario, type Side } from '@viral/engine';
 import { WebSocket, WebSocketServer } from 'ws';
-import { ERROR_TEXT, type ClientMessage, type ErrorReason, type ServerMessage } from './protocol';
+import { Duel } from './duel';
+import {
+  ERROR_TEXT,
+  RANDOM_SCENARIO,
+  type ClientMessage,
+  type DuelAction,
+  type ErrorReason,
+  type ServerMessage,
+} from './protocol';
 import { RoomRegistry, type Notice } from './rooms';
+import { DUEL_SCENARIOS } from './scenarios';
 
 export interface MatchServerOptions {
   /** 0 picks a free port (tests). */
@@ -19,6 +34,10 @@ export interface MatchServerOptions {
   /** How often to ping sockets, to drop dead ones and keep the host awake. */
   readonly heartbeatMs?: number;
   readonly random?: () => number;
+  /** Scenarios offered for duels (default: the shipped ones). */
+  readonly scenarios?: readonly Scenario[];
+  /** The clock in milliseconds (default Date.now; injected in tests). */
+  readonly now?: () => number;
 }
 
 export interface MatchServer {
@@ -41,21 +60,122 @@ const TYPES: Readonly<Record<string, string>> = {
 };
 
 export function startMatchServer(options: MatchServerOptions): Promise<MatchServer> {
-  const rooms = new RoomRegistry(options.random);
+  const scenarios = options.scenarios ?? DUEL_SCENARIOS;
+  const random = options.random ?? Math.random;
+  const now = options.now ?? Date.now;
+  const rooms = new RoomRegistry(
+    random,
+    scenarios.map((s) => ({ id: s.id, title: s.title })),
+  );
   const sockets = new Map<string, WebSocket>();
+  /** Room code → its running duel. */
+  const duels = new Map<string, Duel>();
+  /** Player id → the timer that tells them their deadline has passed. */
+  const deadlines = new Map<string, ReturnType<typeof setTimeout>>();
   let nextId = 1;
 
   const http = createServer((req, res) => handleHttp(req, res, options.staticDir, rooms));
   const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: MAX_MESSAGE_BYTES });
 
-  const send = (socket: WebSocket | undefined, message: ServerMessage) => {
+  const sendTo = (playerId: string, message: ServerMessage) => {
+    const socket = sockets.get(playerId);
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
   };
   const deliver = (notices: readonly Notice[]) => {
-    for (const notice of notices) send(sockets.get(notice.to), notice.message);
+    for (const notice of notices) sendTo(notice.to, notice.message);
   };
-  const fail = (socket: WebSocket, reason: ErrorReason) =>
-    send(socket, { type: 'error', reason, message: ERROR_TEXT[reason] });
+  const fail = (playerId: string, reason: ErrorReason) =>
+    sendTo(playerId, { type: 'error', reason, message: ERROR_TEXT[reason] });
+
+  const duelOf = (playerId: string) => {
+    const room = rooms.roomOfPlayer(playerId);
+    const duel = room ? duels.get(room.code) : undefined;
+    return duel?.has(playerId) ? { duel, code: room?.code ?? '' } : undefined;
+  };
+  const opponentOf = (duel: Duel, playerId: string) => duel.playerIds.find((id) => id !== playerId);
+
+  /** (Re)schedules the player's time-up notice for their current deadline. */
+  const scheduleDeadline = (duel: Duel, playerId: string) => {
+    clearTimeout(deadlines.get(playerId));
+    const seconds = duel.remaining(playerId, now());
+    deadlines.set(
+      playerId,
+      setTimeout(() => {
+        deadlines.delete(playerId);
+        sendTo(playerId, { type: 'time-up' });
+      }, seconds * 1000),
+    );
+  };
+
+  const endDuel = (code: string) => {
+    const duel = duels.get(code);
+    if (!duel) return;
+    for (const id of duel.playerIds) {
+      clearTimeout(deadlines.get(id));
+      deadlines.delete(id);
+    }
+    duels.delete(code);
+  };
+
+  const start = (playerId: string, scenarioId: string) => {
+    const room = rooms.roomOfPlayer(playerId);
+    if (!room) return fail(playerId, 'NO_SUCH_ROOM');
+    if (room.playerIds[0] !== playerId) return fail(playerId, 'NOT_HOST');
+    if (room.playerIds.length < 2) return fail(playerId, 'NEED_OPPONENT');
+    if (duels.has(room.code)) return fail(playerId, 'ALREADY_STARTED');
+    const scenario =
+      scenarioId === RANDOM_SCENARIO
+        ? scenarios[Math.floor(random() * scenarios.length)]
+        : scenarios.find((s) => s.id === scenarioId);
+    if (!scenario) return fail(playerId, 'UNKNOWN_SCENARIO');
+    const duel = new Duel(scenario, room.playerIds, now());
+    duels.set(room.code, duel);
+    for (const id of duel.playerIds) {
+      const view = duel.view(id, now());
+      const opponent = opponentOf(duel, id);
+      sendTo(id, {
+        type: 'duel-start',
+        scenario: view.scenario,
+        round: view.round,
+        opponent: (opponent && rooms.nameOf(opponent)) ?? '',
+      });
+      sendTo(id, { type: 'opponent', status: { sources: 0, claims: 0, documents: 0 } });
+      scheduleDeadline(duel, id);
+    }
+  };
+
+  const act = (playerId: string, action: DuelAction) => {
+    const found = duelOf(playerId);
+    if (!found)
+      return sendTo(playerId, { type: 'rejected', action: action.type, reason: 'NO_DUEL' });
+    const { duel } = found;
+    const result = duel.act(playerId, action, now());
+    if (!result.ok) {
+      sendTo(playerId, { type: 'rejected', action: action.type, reason: result.reason });
+      if (result.reason === 'TIME_UP') sendTo(playerId, { type: 'time-up' });
+      return;
+    }
+    sendTo(playerId, {
+      type: 'update',
+      scenario: result.view.scenario,
+      round: result.view.round,
+      outcome: result.outcome,
+    });
+    if (action.type === 'request-document') scheduleDeadline(duel, playerId);
+    const opponent = opponentOf(duel, playerId);
+    if (opponent) sendTo(opponent, { type: 'opponent', status: duel.status(playerId) });
+  };
+
+  /** The player leaves their room (or disconnects); a running duel ends for the other player. */
+  const leave = (playerId: string) => {
+    const found = duelOf(playerId);
+    if (found) {
+      const opponent = opponentOf(found.duel, playerId);
+      endDuel(found.code);
+      if (opponent) sendTo(opponent, { type: 'opponent-left' });
+    }
+    deliver(rooms.leave(playerId));
+  };
 
   const alive = new WeakSet<WebSocket>();
   wss.on('connection', (socket) => {
@@ -65,18 +185,29 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
     socket.on('pong', () => alive.add(socket));
     socket.on('message', (data) => {
       const message = parse(data.toString());
-      if (!message) return fail(socket, 'BAD_MESSAGE');
-      if (message.type === 'leave') return deliver(rooms.leave(id));
-      const result =
-        message.type === 'create'
-          ? rooms.create(id, message.name)
-          : rooms.join(id, message.code, message.name);
-      if (result.ok) deliver(result.notices);
-      else fail(socket, result.reason);
+      if (!message) return fail(id, 'BAD_MESSAGE');
+      switch (message.type) {
+        case 'leave':
+          return leave(id);
+        case 'create':
+        case 'join': {
+          const result =
+            message.type === 'create'
+              ? rooms.create(id, message.name)
+              : rooms.join(id, message.code, message.name);
+          if (result.ok) deliver(result.notices);
+          else fail(id, result.reason);
+          return;
+        }
+        case 'start':
+          return start(id, message.scenarioId);
+        default:
+          return act(id, message);
+      }
     });
     socket.on('close', () => {
+      leave(id);
       sockets.delete(id);
-      deliver(rooms.leave(id));
     });
   });
 
@@ -98,12 +229,16 @@ export function startMatchServer(options: MatchServerOptions): Promise<MatchServ
       resolvePromise({
         port,
         rooms,
-        close: () => closeAll(http, wss, heartbeat),
+        close: () => {
+          for (const code of [...duels.keys()]) endDuel(code);
+          return closeAll(http, wss, heartbeat);
+        },
       });
     });
   });
 }
 
+/** Reads a client message, keeping only the fields each type allows. */
 function parse(text: string): ClientMessage | undefined {
   let value: unknown;
   try {
@@ -112,14 +247,41 @@ function parse(text: string): ClientMessage | undefined {
     return undefined;
   }
   if (typeof value !== 'object' || value === null) return undefined;
-  const message = value as Record<string, unknown>;
-  switch (message.type) {
+  const m = value as Record<string, unknown>;
+  const str = (key: string) => (typeof m[key] === 'string' ? m[key] : undefined);
+  switch (m.type) {
     case 'create':
-      return { type: 'create', name: String(message.name ?? '') };
+      return { type: 'create', name: String(m.name ?? '') };
     case 'join':
-      return { type: 'join', code: String(message.code ?? ''), name: String(message.name ?? '') };
+      return { type: 'join', code: String(m.code ?? ''), name: String(m.name ?? '') };
     case 'leave':
       return { type: 'leave' };
+    case 'start': {
+      const scenarioId = str('scenarioId');
+      return scenarioId === undefined ? undefined : { type: 'start', scenarioId };
+    }
+    case 'ask': {
+      const npcId = str('npcId');
+      const choiceIndex = m.choiceIndex;
+      return npcId !== undefined && Number.isInteger(choiceIndex)
+        ? { type: 'ask', npcId, choiceIndex: choiceIndex as number }
+        : undefined;
+    }
+    case 'request-document': {
+      const documentId = str('documentId');
+      return documentId === undefined ? undefined : { type: 'request-document', documentId };
+    }
+    case 'cross-reference': {
+      const claimId = str('claimId');
+      return claimId === undefined ? undefined : { type: 'cross-reference', claimId };
+    }
+    case 'resolve': {
+      const claimId = str('claimId');
+      const side = str('side');
+      return claimId !== undefined && SIDES.includes(side as Side)
+        ? { type: 'resolve', claimId, side: side as Side }
+        : undefined;
+    }
     default:
       return undefined;
   }

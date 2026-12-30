@@ -3,7 +3,13 @@
  * (host or join a duel), and the room (code and opponent). Rendering only; the
  * flow lives in `client/src/multiplayer.ts`.
  */
-import { CODE_LENGTH, NAME_MAX, type PlayerInfo } from '@viral/server/protocol';
+import {
+  CODE_LENGTH,
+  NAME_MAX,
+  RANDOM_SCENARIO,
+  type PlayerInfo,
+  type ScenarioChoice,
+} from '@viral/server/protocol';
 
 export type ServerStatus = 'waking' | 'ready' | 'unreachable';
 
@@ -191,6 +197,12 @@ export interface RoomView {
   readonly code: string;
   readonly you: 'host' | 'guest';
   readonly players: readonly PlayerInfo[];
+  /** The host picks one of these, or RANDOM_SCENARIO (the default). */
+  readonly scenarios: readonly ScenarioChoice[];
+  readonly selection: string;
+  readonly error?: string;
+  readonly onSelect: (scenarioId: string) => void;
+  readonly onStart: () => void;
   readonly onLeave: () => void;
 }
 
@@ -230,16 +242,49 @@ export function renderRoom(view: RoomView): HTMLElement {
   );
   status.setAttribute('role', 'status');
 
-  const next = el(
-    'p',
-    'muted',
-    opponent
-      ? 'Both reporters are in. Starting the duel (same tip, same deadline) comes in the next update.'
-      : 'Keep this screen open. The room closes if the host leaves.',
-  );
-
   const actions = el('div', 'menu-actions');
+  const parts: HTMLElement[] = [codeBox, roster, status, errorLine(view.error)];
+  if (view.you === 'host') {
+    // The host picks the story (T-018): Random by default.
+    const choice = el('fieldset', 'duel-story');
+    choice.append(el('legend', undefined, 'Story for the duel'));
+    const options: ScenarioChoice[] = [
+      { id: RANDOM_SCENARIO, title: 'Random assignment' },
+      ...view.scenarios,
+    ];
+    for (const option of options) {
+      const id = `duel-story-${option.id}`;
+      const row = el('div', 'duel-story-option');
+      const input = el('input');
+      input.type = 'radio';
+      input.name = 'duel-story';
+      input.id = id;
+      input.value = option.id;
+      input.checked = option.id === view.selection;
+      input.addEventListener('change', () => input.checked && view.onSelect(option.id));
+      const label = el('label', undefined, option.title);
+      label.htmlFor = id;
+      row.append(input, label);
+      choice.append(row);
+    }
+    const start = button('Start the duel', 'primary', view.onStart);
+    start.disabled = !opponent;
+    parts.push(choice);
+    parts.push(
+      el(
+        'p',
+        'muted',
+        opponent
+          ? 'Both reporters get the same tip and the same deadline.'
+          : 'Keep this screen open. You can start once an opponent joins.',
+      ),
+    );
+    actions.append(start);
+  } else {
+    const host = view.players.find((p) => p.host)?.name ?? 'The host';
+    parts.push(el('p', 'muted', `Waiting for ${host} to choose a story and start the duel.`));
+  }
   actions.append(button('Leave the room', 'secondary', view.onLeave));
-  body.append(codeBox, roster, status, next, actions);
+  body.append(...parts, actions);
   return screen;
 }
