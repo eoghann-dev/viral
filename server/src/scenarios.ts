@@ -5,6 +5,9 @@
  */
 import { loadScenario, type Scenario } from '@viral/engine';
 import fire from '@viral/scenarios/fire_talahiban.json';
+import ghost from '@viral/scenarios/ghost_malinis.json';
 import mvp from '@viral/scenarios/mvp.json';
 
-export const DUEL_SCENARIOS: readonly Scenario[] = [mvp, fire].map((file) => loadScenario(file));
+export const DUEL_SCENARIOS: readonly Scenario[] = [mvp, fire, ghost].map((file) =>
+  loadScenario(file),
+);

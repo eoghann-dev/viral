@@ -1,0 +1,310 @@
+{
+  "id": "ghost_malinis",
+  "title": "Ghost Project sa Barangay Malinis?",
+  "brief": "Viral sa Facebook ang post ni Konsehal Rodel Manalastas: ghost project daw ang ₱4.8 milyong farm-to-market road sa Barangay Malinis, bayan ng San Gabriel. Interview the sources, request the records, and find out what really happened to the money. Tandaan: may source na nagsasalita lang kung hindi papangalanan, at may mga taong may pulitikal na interes sa kuwentong ito. Protect your sources and file your front page before the deadline.",
+  "tip": "Tip: \"₱4.8M na kalsada sa Malinis, ghost project! Ibinulsa lang ni Mayor!\" post ng isang konsehal. Totoo ba?",
+  "deadlineSeconds": 480,
+  "interviewBudget": 7,
+  "documentRequestSeconds": 45,
+  "npcs": [
+    {
+      "id": "npc_manalastas",
+      "name": "Konsehal Rodel Manalastas, opposition councilor",
+      "reliability": "LOW",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask what he knows about the road project",
+          "reply": "Ghost project 'yan, pare! ₱4.8 million ang budget ng farm-to-market road sa Malinis, pero pumunta ka doon, wala kang makikitang kalsada. Puro putik. Ibinulsa lang 'yan ni Mayor. Ilagay n'yo 'yan sa front page!",
+          "trustDelta": 1,
+          "unlocks": ["claim_ghost"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask who won the contract",
+          "reply": "JMB Builders. Alam mo kung kanino 'yan? Kay Jun Bernardo, bayaw ni Mayor Villareal. Asawa niya si Maria Teresa, kapatid ni Mayor. At isa lang ang nag-bid. Isa lang! Luto 'yan. Kung ayaw mong maniwala, tingnan mo ang DTI registration nila sa records.",
+          "trustDelta": 0,
+          "unlocks": ["claim_kinship", "claim_rigged"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_registration"]
+          }
+        },
+        {
+          "angle": "Ask whether he has visited the site himself",
+          "reply": "Ah... personally, hindi pa. Busy kasi sa session. Pero may nag-send sa akin ng picture sa Messenger, viral na nga sa Facebook. Kitang-kita, walang semento. Ano pa'ng kailangan mo?",
+          "trustDelta": -1,
+          "unlocks": ["claim_ghost"],
+          "risk": "low",
+          "reveals": {
+            "choices": [
+              {
+                "npcId": "npc_robles",
+                "choiceIndex": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "npc_isko",
+      "name": "Mang Isko Dela Cruz, magsasaka",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask what the road looks like now",
+          "reply": "May ginawa naman, iho. May semento mula sa highway hanggang sa tulay, mga isang kilometro siguro. Pero pagtawid mo ng tulay, putik na ulit hanggang sa palayan. Mula Hunyo, wala nang trabahador na bumalik.",
+          "trustDelta": 1,
+          "unlocks": ["claim_ghost", "claim_overpaid"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask how the unfinished road affects the farmers",
+          "reply": "Tuwing umuulan, hindi makadaan ang kuliglig. Pasan-pasan namin ang sako ng palay hanggang sa tulay. Minsan nabubulok na lang. Sabi ng mga taga-munisipyo, bayad na raw ang contractor, pero ang kalsada, bitin pa rin.",
+          "trustDelta": 1,
+          "unlocks": ["claim_overpaid"],
+          "risk": "low"
+        },
+        {
+          "angle": "Pressure him to say on record that the mayor stole the money",
+          "reply": "Hoy, wala akong sinabing ganyan! Ang alam ko lang, hindi tapos ang kalsada. Huwag n'yo akong idamay sa pulitika, may loan pa ako sa kooperatiba ng munisipyo.",
+          "trustDelta": -2,
+          "unlocks": ["claim_overpaid"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_engineer",
+      "name": "Engineer sa Municipal Engineering Office (anonymous)",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "anonymous": true,
+      "dialogue": [
+        {
+          "angle": "Ask how far along the road really is",
+          "reply": "Off the record lang 'to, ha. Thirty percent pa lang ang tapos: 1.2 kilometers out of 4. Pero 90 percent na ang nai-release sa contractor. Pinapapirma pa sa akin ang inspection report na 'completed' na raw. Hindi ko pinirmahan. Hanapin n'yo ang disbursement voucher sa Treasurer's Office.",
+          "trustDelta": 1,
+          "unlocks": ["claim_overpaid"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_voucher"]
+          }
+        },
+        {
+          "angle": "Ask whether the bidding was fair",
+          "reply": "Sa papel, malinis. Naka-post sa PhilGEPS, may BAC resolution. Pero isa lang ang nag-submit ng bid, at alam ng lahat kung kanino ang kumpanya. Hindi ko masasabing niluto, pero hindi rin ako magtataka.",
+          "trustDelta": 0,
+          "unlocks": ["claim_rigged"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask him to go on record with his name",
+          "reply": "Hindi puwede, pare. May dalawa akong anak na nag-aaral. Kapag lumabas ang pangalan ko, bukas wala na akong trabaho. Kung hindi n'yo ako kayang protektahan, tapos na ang usapan natin.",
+          "trustDelta": -2,
+          "unlocks": ["claim_overpaid"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_bernardo",
+      "name": "Jun Bernardo, may-ari ng JMB Builders",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask why the road is unfinished",
+          "reply": "Ghost project? Sino'ng nagsabi n'yan, si Konsehal? Puntahan n'yo, may 1.2 kilometrong semento doon. Natigil lang kami dahil sa tag-ulan at kulang ang supply ng semento. Tatapusin namin 'yan bago mag-Disyembre.",
+          "trustDelta": 1,
+          "unlocks": ["claim_ghost", "claim_overpaid"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask about his relationship with the mayor",
+          "reply": "Oo, bayaw ko si Mayor. Kapatid niya ang asawa ko, hindi ko itinatago 'yan. Pero dumaan kami sa public bidding, may BAC resolution. Kung kami lang ang nag-bid, kasalanan ba namin na walang ibang interesado?",
+          "trustDelta": 0,
+          "unlocks": ["claim_kinship", "claim_rigged"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask how much he paid to win the contract",
+          "reply": "Bastos ka, ah! Wala akong binayaran kahit kanino. Tapos na ang interview na 'to. Kausapin mo na lang ang abogado ko.",
+          "trustDelta": -2,
+          "unlocks": ["claim_rigged"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_robles",
+      "name": "Celia Robles, COA state auditor",
+      "reliability": "HIGH",
+      "interviewSlots": 2,
+      "exclusive": true,
+      "dialogue": [
+        {
+          "angle": "Ask what the audit found on the road project",
+          "reply": "Naglabas na kami ng Audit Observation Memorandum. Thirty percent ang actual accomplishment, pero 90 percent na ang nai-release na bayad. Para malinaw: hindi ito ghost project, may kalsada talaga. Ang problema, overpayment. Puwede n'yong hingin ang kopya ng AOM sa records.",
+          "trustDelta": 1,
+          "unlocks": ["claim_overpaid", "claim_ghost"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_aom"]
+          }
+        },
+        {
+          "angle": "Ask whether the bidding broke procurement rules",
+          "reply": "Kasama 'yan sa sinisilip namin. Isa lang ang bidder, at kung kamag-anak nga ng mayor ang may-ari, may tanong 'yan sa ilalim ng procurement law. Pero hindi pa tapos ang review. Huwag n'yo munang isulat na niluto; wala pa kaming finding.",
+          "trustDelta": 0,
+          "unlocks": ["claim_rigged", "claim_kinship"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask about the viral photo of the empty road",
+          "reply": "Nakita namin 'yan. Kinuha 'yan sa kilometro 3, sa bahaging hindi pa nagagawa. Hindi kita sa picture ang unang 1.2 kilometro na may semento na. Totoo ang picture, pero hindi buo ang kuwento.",
+          "trustDelta": 1,
+          "unlocks": ["claim_ghost"],
+          "risk": "low",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_inspection",
+      "title": "Municipal engineering inspection report",
+      "text": "INSPECTION REPORT. Project: Concreting of Barangay Malinis Farm-to-Market Road (4.0 km). Contractor: JMB Builders. Contract amount: PHP 4,800,000. Status as of September: Station 0+000 to 1+200 concreted (1.2 km). Remaining 2.8 km: subgrade only, no concrete poured. Physical accomplishment: 30%. Work suspended since June. Remarks: Not signed by the project engineer.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_ghost": "contradict",
+        "claim_overpaid": "support"
+      }
+    },
+    {
+      "id": "doc_bac",
+      "title": "BAC resolution: notice of award",
+      "text": "BIDS AND AWARDS COMMITTEE RESOLUTION No. 14. The invitation to bid for the Malinis Farm-to-Market Road was posted on PhilGEPS and the municipal bulletin board for seven (7) days. Bids received: one (1), from JMB Builders. The single bid was found complete and responsive, and the committee recommends award of the contract. Signed by the five BAC members.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_rigged": "contradict"
+      }
+    },
+    {
+      "id": "doc_voucher",
+      "title": "Disbursement voucher: JMB Builders",
+      "text": "DISBURSEMENT VOUCHER. Payee: JMB Builders. Particulars: Progress billing, concreting of Malinis Farm-to-Market Road. Amount: PHP 4,320,000 (90% of contract price). Approved for payment: Mayor Arnel Villareal. Certified funds available: Municipal Treasurer. Attached accomplishment report: 'completed', unsigned by the project engineer.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_overpaid": "support"
+      },
+      "hidden": true
+    },
+    {
+      "id": "doc_aom",
+      "title": "COA audit observation memorandum",
+      "text": "AUDIT OBSERVATION MEMORANDUM. Subject: Concreting of Malinis Farm-to-Market Road. Site validation found 1.2 km of the 4.0 km road concreted (30% physical accomplishment), while PHP 4,320,000 (90% of the contract) has been paid to the contractor. The project exists, but payments exceed the work done by about PHP 2,880,000. Management is required to explain within thirty (30) days. Procurement documents are under separate review; no finding has been made on them.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_overpaid": "support",
+        "claim_ghost": "contradict"
+      },
+      "hidden": true
+    },
+    {
+      "id": "doc_registration",
+      "title": "DTI business registration: JMB Builders",
+      "text": "CERTIFICATE OF BUSINESS NAME REGISTRATION. Business name: JMB Builders. Owner: Juanito M. Bernardo. Address: Poblacion, San Gabriel. Authorized representative: Maria Teresa Villareal-Bernardo (spouse). Line of business: general construction.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_kinship": "support"
+      },
+      "hidden": true
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim_ghost",
+      "text": "Ghost project ang ₱4.8M na farm-to-market road sa Barangay Malinis: walang kalsadang ginawa.",
+      "truthStatus": "FALSE",
+      "evidence": [
+        { "sourceId": "npc_manalastas", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_isko", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_bernardo", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_robles", "stance": "contradict", "strength": 2 },
+        { "sourceId": "doc_inspection", "stance": "contradict", "strength": 2 },
+        { "sourceId": "doc_aom", "stance": "contradict", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_overpaid",
+      "text": "30% pa lang ang tapos sa kalsada, pero 90% na ng pondo ang naibayad sa contractor.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_isko", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_engineer", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_bernardo", "stance": "neutral", "strength": 1 },
+        { "sourceId": "npc_robles", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_inspection", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_voucher", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_aom", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_kinship",
+      "text": "Pag-aari ng bayaw ni Mayor Villareal ang JMB Builders, ang kumpanyang nakakuha ng kontrata.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_manalastas", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_bernardo", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_robles", "stance": "neutral", "strength": 1 },
+        { "sourceId": "doc_registration", "stance": "support", "strength": 2 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_rigged",
+      "text": "Niluto ang bidding para manalo ang kumpanya ng bayaw ng mayor.",
+      "truthStatus": "CONTESTED",
+      "evidence": [
+        { "sourceId": "npc_manalastas", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_engineer", "stance": "neutral", "strength": 1 },
+        { "sourceId": "npc_bernardo", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_robles", "stance": "neutral", "strength": 1 },
+        { "sourceId": "doc_bac", "stance": "contradict", "strength": 2 }
+      ],
+      "verificationRequired": true
+    }
+  ],
+  "publishOptions": [
+    {
+      "headline": "₱4.8M na kalsada sa Malinis, ghost project!",
+      "claimIds": ["claim_ghost"]
+    },
+    {
+      "headline": "Bitin na kalsada: 30% pa lang ang tapos, 90% na ang bayad",
+      "claimIds": ["claim_overpaid"]
+    },
+    {
+      "headline": "Kontrata ng kalsada, napunta sa kumpanya ng bayaw ni Mayor",
+      "claimIds": ["claim_kinship"]
+    },
+    {
+      "headline": "Bidding ng kalsada sa Malinis, niluto raw para sa bayaw ni Mayor",
+      "claimIds": ["claim_rigged"]
+    },
+    {
+      "headline": "₱2.88M bayad sa hindi pa nagagawang kalsada; kontratista, bayaw ni Mayor",
+      "claimIds": ["claim_overpaid", "claim_kinship"]
+    },
+    {
+      "headline": "Hindi ghost, pero bitin: kalsada ng bayaw ni Mayor, 30% tapos, 90% bayad; bidding, sinisilip ng COA",
+      "claimIds": ["claim_overpaid", "claim_kinship", "claim_rigged"]
+    }
+  ]
+}
