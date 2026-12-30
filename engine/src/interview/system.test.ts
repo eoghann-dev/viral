@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import mvp from '@viral/scenarios/mvp.json';
 import { loadScenario } from '../scenario/loader';
 import type { Scenario } from '../scenario/types';
-import { claimStateOf } from '../verification/claimState';
+import { claimStateOf as stateWithEvidence } from '../verification/claimState';
 import {
   askQuestion,
   canAsk,
@@ -65,6 +65,11 @@ const scenario: Scenario = loadScenario({
   })),
   publishOptions: [],
 });
+
+/** A claim's state from interviews alone (no documents requested). */
+function claimStateOf(state: InterviewState, claimId: string) {
+  return stateWithEvidence(scenario, { heardFrom: state.heardFrom, documents: [] }, claimId);
+}
 
 function deepFreeze<T>(value: T): T {
   if (typeof value === 'object' && value !== null) {
@@ -189,7 +194,13 @@ describe('InterviewSystem on scenarios/mvp.json', () => {
     const mvpScenario = loadScenario(mvp);
     const result = askQuestion(mvpScenario, startInterviews(mvpScenario), 'npc_ana', 0);
     expect(result.ok).toBe(true);
-    expect(claimStateOf(result.state, 'claim_lifted_early')).toBe('HEARD_SINGLE_SOURCE');
+    expect(
+      stateWithEvidence(
+        mvpScenario,
+        { heardFrom: result.state.heardFrom, documents: [] },
+        'claim_lifted_early',
+      ),
+    ).toBe('HEARD_SINGLE_SOURCE');
     expect(result.state.budget).toBe(mvpScenario.interviewBudget - 1);
   });
 });

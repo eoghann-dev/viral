@@ -7,10 +7,12 @@ import {
   type Scenario,
 } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
+import { renderClock } from '../ui/clock';
 
 export interface PublishView {
   readonly scenario: Scenario;
   readonly evidence: PlayerEvidence;
+  readonly timeRemaining: number;
   /** The draft so far; kept when the player goes back to interviewing. */
   readonly draft: FrontPage;
   /** Issues from the engine after a rejected publish attempt. */
@@ -78,7 +80,7 @@ export function renderPublish(view: PublishView): HTMLElement {
   claimsLegend.textContent = 'Claims to publish';
   claims.append(claimsLegend);
   for (const claim of scenario.claims) {
-    const state = claimStateOf(evidence, claim.id);
+    const state = claimStateOf(scenario, evidence, claim.id);
     if (state === 'UNHEARD') continue;
     const input = document.createElement('input');
     input.type = 'checkbox';
@@ -93,7 +95,7 @@ export function renderPublish(view: PublishView): HTMLElement {
     claims.append(row);
   }
 
-  const canPublish = hasHeardAnyClaim(evidence);
+  const canPublish = hasHeardAnyClaim(scenario, evidence);
   if (!canPublish) {
     const none = document.createElement('p');
     none.className = 'muted';
@@ -129,7 +131,7 @@ export function renderPublish(view: PublishView): HTMLElement {
   });
 
   form.append(headlines, storyLabel, claims, errors, actions);
-  screen.append(label, title, form);
+  screen.append(label, title, renderClock(view.timeRemaining), form);
   return screen;
 }
 

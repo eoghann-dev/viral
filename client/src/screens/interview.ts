@@ -4,17 +4,23 @@ import {
   wasAsked,
   type InterviewState,
   type NPC,
+  type PlayerEvidence,
   type Scenario,
 } from '@viral/engine';
 import { renderClaimsList } from '../ui/claims';
+import { renderClock } from '../ui/clock';
 
 export interface InterviewView {
   readonly scenario: Scenario;
   readonly state: InterviewState;
+  /** Everything gathered so far, for the claims list. */
+  readonly evidence: PlayerEvidence;
+  readonly timeRemaining: number;
   readonly npc: NPC;
   /** The reply to the last question asked, if any. */
   readonly lastReply?: { readonly angle: string; readonly reply: string };
   readonly onAsk: (npcId: string, choiceIndex: number) => void;
+  readonly onGoToDocuments: () => void;
   readonly onGoToPublish: () => void;
 }
 
@@ -76,14 +82,24 @@ export function renderInterview(view: InterviewView): HTMLElement {
 
   const main = document.createElement('div');
   main.className = 'interview-main';
+  const toDocuments = document.createElement('button');
+  toDocuments.type = 'button';
+  toDocuments.className = 'secondary';
+  toDocuments.textContent = 'Records desk';
+  toDocuments.addEventListener('click', view.onGoToDocuments);
+
   const toPublish = document.createElement('button');
   toPublish.type = 'button';
   toPublish.className = 'primary';
   toPublish.textContent = 'Write the front page';
   toPublish.addEventListener('click', view.onGoToPublish);
 
-  main.append(label, title, budget, reply, choices, out, toPublish);
+  const nav = document.createElement('div');
+  nav.className = 'nav';
+  nav.append(toDocuments, toPublish);
 
-  screen.append(main, renderClaimsList(scenario, state));
+  main.append(label, title, renderClock(view.timeRemaining), budget, reply, choices, out, nav);
+
+  screen.append(main, renderClaimsList(scenario, view.evidence));
   return screen;
 }

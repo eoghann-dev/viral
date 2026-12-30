@@ -14,7 +14,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-001 | Load the MVP scenario and show the Scenario Brief          | Done   | T-000             | 2026-12-30 |
 | T-002 | Interview one NPC and hear a claim                         | Done   | T-001             | 2026-12-30 |
 | T-003 | Publish a front page and see a basic score                 | Done   | T-002             | 2026-12-30 |
-| T-004 | Request a document and reach DOCUMENTED                    | Todo   | T-003             |      |
+| T-004 | Request a document and reach DOCUMENTED                    | Done   | T-003             | 2026-12-30 |
 | T-005 | Corroborate a claim with two independent sources           | Todo   | T-003             |      |
 | T-006 | Conflicting evidence becomes CONTESTED; resolve it         | Todo   | T-004, T-005      |      |
 | T-007 | Retraction penalties                                       | Todo   | T-006             |      |
@@ -104,14 +104,15 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-003
 **Read first:** docs/specs/requirements.md (F6, F7, F9); docs/specs/decisions.md (confidence multiplier); docs/specs/architecture.md (VerificationEngine, RoundController, Risks: time costs)
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. Added a required document `title` (shown on the records desk before the text is read). The deadline ticks in real time (the client calls the engine's pure `tick` once a second); interviews cost no time. The request cost is the scenario's `documentRequestSeconds`, else `ROUND_CONFIG.documentRequestSeconds` (45). A requested document that supports or contradicts a claim also counts as hearing it. Reaching the deadline only blocks further requests: what else happens at 0 (forced publish, speed bonus) is left to later tickets.
 
 **Acceptance criteria**
-- [ ] A round deadline exists in `RoundController` state, shown on screen as time remaining.
-- [ ] Request-document action: deducts the document's time cost from the deadline and adds the document to gathered evidence. The cost is read from scenario/config, not hard-coded in the UI.
-- [ ] `VerificationEngine`: a supporting document with strength >= 3 makes the claim `DOCUMENTED`; strength 1–2 does not on its own (tests at strength 2 and 3).
-- [ ] Scoring: `DOCUMENTED` = 40 × 1.0 (test).
-- [ ] Requesting with too little time left is rejected (test).
-- [ ] Document Viewer screen shows the document text; the claim turns blue ("Documented") on the claims list.
+- [x] A round deadline exists in `RoundController` state, shown on screen as time remaining.
+- [x] Request-document action: deducts the document's time cost from the deadline and adds the document to gathered evidence. The cost is read from scenario/config, not hard-coded in the UI.
+- [x] `VerificationEngine`: a supporting document with strength >= 3 makes the claim `DOCUMENTED`; strength 1–2 does not on its own (tests at strength 2 and 3).
+- [x] Scoring: `DOCUMENTED` = 40 × 1.0 (test).
+- [x] Requesting with too little time left is rejected (test).
+- [x] Document Viewer screen shows the document text; the claim turns blue ("Documented") on the claims list.
 
 ---
 

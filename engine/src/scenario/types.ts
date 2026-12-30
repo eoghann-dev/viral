@@ -36,6 +36,8 @@ export interface NPC {
 
 export interface Document {
   readonly id: string;
+  /** Short name shown before the document is requested (e.g. "Health office lab log"). */
+  readonly title: string;
   readonly text: string;
   /** Documentary strength, 1–3; 3 establishes DOCUMENTED. */
   readonly strength: number;

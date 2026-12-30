@@ -29,7 +29,7 @@ export function renderClaimsList(scenario: Scenario, state: PlayerEvidence): HTM
 
   const list = document.createElement('ul');
   for (const claim of scenario.claims) {
-    const claimState = claimStateOf(state, claim.id);
+    const claimState = claimStateOf(scenario, state, claim.id);
     if (claimState === 'UNHEARD') continue;
 
     const item = document.createElement('li');

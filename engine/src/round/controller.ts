@@ -1,0 +1,141 @@
+/**
+ * RoundController (docs/specs/architecture.md): owns one player's round state:
+ * the deadline clock, interview progress, and requested documents. Functions
+ * are pure: they return a new state and never mutate their inputs. The engine
+ * keeps no timers; the client calls `tick` as real time passes.
+ */
+import {
+  askQuestion,
+  startInterviews,
+  type InterviewRejection,
+  type InterviewState,
+} from '../interview/system';
+import type { Document, Scenario } from '../scenario/types';
+import { claimStateOf, type PlayerEvidence } from '../verification/claimState';
+
+/** Tunable starting values (docs/specs/architecture.md, Risks: time costs). */
+export const ROUND_CONFIG = {
+  /** Time cost of requesting a document when the scenario sets none (tbl02). */
+  documentRequestSeconds: 45,
+} as const;
+
+export interface RoundState {
+  /** Seconds left before the deadline; never below 0. */
+  readonly timeRemaining: number;
+  readonly interview: InterviewState;
+  /** Ids of the documents the player has requested, in order. */
+  readonly documents: readonly string[];
+}
+
+export type DocumentRejection = 'UNKNOWN_DOCUMENT' | 'ALREADY_REQUESTED' | 'NOT_ENOUGH_TIME';
+
+export type AskResult =
+  | {
+      readonly ok: true;
+      readonly state: RoundState;
+      readonly reply: string;
+      readonly newlyHeard: readonly string[];
+    }
+  | { readonly ok: false; readonly state: RoundState; readonly reason: InterviewRejection };
+
+export type DocumentResult =
+  | {
+      readonly ok: true;
+      readonly state: RoundState;
+      readonly document: Document;
+      /** Claim ids that were UNHEARD before this document. */
+      readonly newlyHeard: readonly string[];
+    }
+  | { readonly ok: false; readonly state: RoundState; readonly reason: DocumentRejection };
+
+/** The round state at the start: the full deadline, no questions asked, no documents. */
+export function startRound(scenario: Scenario): RoundState {
+  return {
+    timeRemaining: scenario.deadlineSeconds,
+    interview: startInterviews(scenario),
+    documents: [],
+  };
+}
+
+/** Advances the deadline clock by `seconds` of real time (negative values are ignored). */
+export function tick(state: RoundState, seconds: number): RoundState {
+  if (!(seconds > 0) || state.timeRemaining === 0) return state;
+  return { ...state, timeRemaining: Math.max(0, state.timeRemaining - seconds) };
+}
+
+/** Whether the deadline has passed. */
+export function isPastDeadline(state: RoundState): boolean {
+  return state.timeRemaining <= 0;
+}
+
+/** Seconds the request-document action costs in this scenario. */
+export function documentRequestCost(scenario: Scenario): number {
+  return scenario.documentRequestSeconds ?? ROUND_CONFIG.documentRequestSeconds;
+}
+
+/** Asks an NPC a question (InterviewSystem rules); interviews cost no time. */
+export function ask(
+  scenario: Scenario,
+  state: RoundState,
+  npcId: string,
+  choiceIndex: number,
+): AskResult {
+  const result = askQuestion(scenario, state.interview, npcId, choiceIndex);
+  if (!result.ok) return { ok: false, state, reason: result.reason };
+  return {
+    ok: true,
+    state: { ...state, interview: result.state },
+    reply: result.reply,
+    newlyHeard: result.newlyHeard,
+  };
+}
+
+/**
+ * Requests a document: deducts the request cost from the time remaining and
+ * adds the document to the gathered evidence. Rejected, with the state
+ * unchanged, if the document is unknown or already requested, or if less time
+ * remains than the request costs.
+ */
+export function requestDocument(
+  scenario: Scenario,
+  state: RoundState,
+  documentId: string,
+): DocumentResult {
+  const reject = (reason: DocumentRejection): DocumentResult => ({ ok: false, state, reason });
+
+  const document = scenario.documents.find((doc) => doc.id === documentId);
+  if (!document) return reject('UNKNOWN_DOCUMENT');
+  if (state.documents.includes(documentId)) return reject('ALREADY_REQUESTED');
+  const cost = documentRequestCost(scenario);
+  if (state.timeRemaining < cost) return reject('NOT_ENOUGH_TIME');
+
+  const next: RoundState = {
+    ...state,
+    timeRemaining: state.timeRemaining - cost,
+    documents: [...state.documents, documentId],
+  };
+  const before = evidenceOf(state);
+  const after = evidenceOf(next);
+  const newlyHeard = scenario.claims
+    .filter(
+      (claim) =>
+        claimStateOf(scenario, before, claim.id) === 'UNHEARD' &&
+        claimStateOf(scenario, after, claim.id) !== 'UNHEARD',
+    )
+    .map((claim) => claim.id);
+  return { ok: true, state: next, document, newlyHeard };
+}
+
+/** Whether `requestDocument` would accept this document now. */
+export function canRequestDocument(
+  scenario: Scenario,
+  state: RoundState,
+  documentId: string,
+): boolean {
+  return requestDocument(scenario, state, documentId).ok;
+}
+
+/** Everything the player has gathered, for the VerificationEngine and PublishScorer. */
+export function evidenceOf(state: RoundState): PlayerEvidence {
+  return { heardFrom: state.interview.heardFrom, documents: state.documents };
+}
