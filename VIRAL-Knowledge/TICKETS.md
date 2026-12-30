@@ -12,7 +12,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 |-------|-----------------------------------------------------------|--------|-------------------|------|
 | T-000 | Scaffolding: monorepo, tooling, test runner                | Done   | —                 | 2026-12-30 |
 | T-001 | Load the MVP scenario and show the Scenario Brief          | Done   | T-000             | 2026-12-30 |
-| T-002 | Interview one NPC and hear a claim                         | Todo   | T-001             |      |
+| T-002 | Interview one NPC and hear a claim                         | Done   | T-001             | 2026-12-30 |
 | T-003 | Publish a front page and see a basic score                 | Todo   | T-002             |      |
 | T-004 | Request a document and reach DOCUMENTED                    | Todo   | T-003             |      |
 | T-005 | Corroborate a claim with two independent sources           | Todo   | T-003             |      |
@@ -72,14 +72,15 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-001
 **Read first:** docs/specs/architecture.md (InterviewSystem, Key Flow 2); docs/specs/requirements.md (F3, F6, F13); research/figures/fig04_claim_verification_state_machine.md; research/tables/tbl03_claim_state_vocabulary.md
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. Added a required `reply` field to dialogue choices (the schema had no reply text). Beyond the budget, the engine also enforces each NPC's `interviewSlots` and rejects asking the same choice twice.
 
 **Acceptance criteria**
-- [ ] `InterviewSystem` applies a dialogue choice and returns new state (no mutation of the input): the budget goes down by one, NPC trust changes by the choice's trust delta, and the choice's claims are unlocked.
-- [ ] An unlocked claim with one source has the evidence state `HEARD_SINGLE_SOURCE`; a claim not yet unlocked is `UNHEARD`. Vitest tests cover both.
-- [ ] When the budget is 0, a further choice is rejected and the state is unchanged (test).
-- [ ] Choices award no points (F3): the state has no score field changed by interviews.
-- [ ] Interview Screen: lists the NPC's choices and shows the remaining budget; choosing one shows the reply and disables choices when the budget runs out.
-- [ ] A claims list shows the heard claim in yellow ("Unverified") and hides unheard claims (F13).
+- [x] `InterviewSystem` applies a dialogue choice and returns new state (no mutation of the input): the budget goes down by one, NPC trust changes by the choice's trust delta, and the choice's claims are unlocked.
+- [x] An unlocked claim with one source has the evidence state `HEARD_SINGLE_SOURCE`; a claim not yet unlocked is `UNHEARD`. Vitest tests cover both.
+- [x] When the budget is 0, a further choice is rejected and the state is unchanged (test).
+- [x] Choices award no points (F3): the state has no score field changed by interviews.
+- [x] Interview Screen: lists the NPC's choices and shows the remaining budget; choosing one shows the reply and disables choices when the budget runs out.
+- [x] A claims list shows the heard claim in yellow ("Unverified") and hides unheard claims (F13).
 
 ---
 

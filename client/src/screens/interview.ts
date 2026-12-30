@@ -1,0 +1,82 @@
+import {
+  canAsk,
+  remainingSlots,
+  wasAsked,
+  type InterviewState,
+  type NPC,
+  type Scenario,
+} from '@viral/engine';
+import { renderClaimsList } from '../ui/claims';
+
+export interface InterviewView {
+  readonly scenario: Scenario;
+  readonly state: InterviewState;
+  readonly npc: NPC;
+  /** The reply to the last question asked, if any. */
+  readonly lastReply?: { readonly angle: string; readonly reply: string };
+  readonly onAsk: (npcId: string, choiceIndex: number) => void;
+}
+
+/** Interview Screen (F12): an NPC's dialogue choices, the remaining budget, and the reply. */
+export function renderInterview(view: InterviewView): HTMLElement {
+  const { scenario, state, npc } = view;
+
+  const screen = document.createElement('section');
+  screen.className = 'screen interview';
+  screen.setAttribute('aria-labelledby', 'interview-title');
+
+  const label = document.createElement('p');
+  label.className = 'eyebrow';
+  label.textContent = 'Interview';
+
+  const title = document.createElement('h1');
+  title.id = 'interview-title';
+  title.textContent = npc.name;
+
+  const budget = document.createElement('p');
+  budget.className = 'budget';
+  budget.setAttribute('aria-live', 'polite');
+  budget.textContent = `Questions left: ${state.budget} of ${scenario.interviewBudget} · ${remainingSlots(npc, state)} for ${npc.name}`;
+
+  const reply = document.createElement('blockquote');
+  reply.className = 'reply';
+  reply.setAttribute('aria-live', 'polite');
+  if (view.lastReply) {
+    const asked = document.createElement('p');
+    asked.className = 'asked';
+    asked.textContent = `You: ${view.lastReply.angle}`;
+    const said = document.createElement('p');
+    said.textContent = view.lastReply.reply;
+    reply.append(asked, said);
+  } else {
+    reply.classList.add('muted');
+    reply.textContent = 'Choose a question to ask.';
+  }
+
+  const choices = document.createElement('ol');
+  choices.className = 'choices';
+  npc.dialogue.forEach((choice, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = choice.angle;
+    button.disabled = !canAsk(scenario, state, npc.id, index);
+    if (wasAsked(state, npc.id, index)) button.classList.add('asked');
+    button.addEventListener('click', () => view.onAsk(npc.id, index));
+    const item = document.createElement('li');
+    item.append(button);
+    choices.append(item);
+  });
+
+  const out = document.createElement('p');
+  out.className = 'muted';
+  if (state.budget === 0) out.textContent = 'You have used all your interview questions.';
+  else if (remainingSlots(npc, state) === 0)
+    out.textContent = `${npc.name} has nothing more to say.`;
+
+  const main = document.createElement('div');
+  main.className = 'interview-main';
+  main.append(label, title, budget, reply, choices, out);
+
+  screen.append(main, renderClaimsList(scenario, state));
+  return screen;
+}

@@ -15,6 +15,8 @@ export type Stance = (typeof STANCES)[number];
 
 export interface DialogueChoice {
   readonly angle: string;
+  /** What the NPC says when the player chooses this angle. */
+  readonly reply: string;
   readonly trustDelta: number;
   /** Claim ids unlocked by choosing this angle. */
   readonly unlocks: readonly string[];

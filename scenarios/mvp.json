@@ -16,6 +16,7 @@
       "dialogue": [
         {
           "angle": "Ask what she saw",
+          "reply": "They took down the boil-water notice on the 12th. But the health office truck only came to test the tank on the 15th. I watched them.",
           "trustDelta": 0,
           "unlocks": ["claim_lifted_early"],
           "risk": "low"
