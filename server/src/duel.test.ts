@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import type { ServerMessage } from './protocol';
 import { DUEL_SCENARIOS } from './scenarios';
+import { Duel } from './duel';
 import { startMatchServer, type MatchServer } from './server';
 
 const fire = DUEL_SCENARIOS.find(
@@ -42,12 +43,12 @@ async function player() {
   const all: ServerMessage[] = [];
   const raw: string[] = [];
   let unread: ServerMessage[] = [];
-  const waiting: { type: string; resolve: (m: ServerMessage) => void }[] = [];
+  const waiting: { types: readonly string[]; resolve: (m: ServerMessage) => void }[] = [];
   socket.on('message', (data) => {
     raw.push(data.toString());
     const message = JSON.parse(data.toString()) as ServerMessage;
     all.push(message);
-    const i = waiting.findIndex((w) => w.type === message.type);
+    const i = waiting.findIndex((w) => w.types.includes(message.type));
     if (i >= 0) waiting.splice(i, 1)[0]?.resolve(message);
     else unread.push(message);
   });
@@ -61,12 +62,16 @@ async function player() {
     raw,
     send: (message: unknown) => socket.send(JSON.stringify(message)),
     next<T extends ServerMessage['type']>(type: T): Promise<Of<T>> {
-      const i = unread.findIndex((m) => m.type === type);
+      return this.first([type]);
+    },
+    /** The first unread message of any of these types. */
+    first<T extends ServerMessage['type']>(types: readonly T[]): Promise<Of<T>> {
+      const i = unread.findIndex((m) => (types as readonly string[]).includes(m.type));
       if (i >= 0) {
         const [m] = unread.splice(i, 1);
         return Promise.resolve(m as Of<T>);
       }
-      return new Promise((resolve) => waiting.push({ type, resolve: (m) => resolve(m as Of<T>) }));
+      return new Promise((resolve) => waiting.push({ types, resolve: (m) => resolve(m as Of<T>) }));
     },
     clear: () => (unread = []),
   };
@@ -267,5 +272,95 @@ describe('during a duel', () => {
     await guest.next('duel-start');
     guest.socket.close();
     expect(await host.next('opponent-left')).toEqual({ type: 'opponent-left' });
+  });
+});
+
+describe('exclusive sources (T-019)', () => {
+  const exclusive = fire.npcs.find((n) => n.exclusive);
+  const open = fire.npcs.find((n) => !n.exclusive && !n.hidden);
+
+  async function duel() {
+    const { host, guest } = await room();
+    host.send({ type: 'start', scenarioId: fire.id });
+    const [a, b] = await Promise.all([host.next('duel-start'), guest.next('duel-start')]);
+    expect(a.taken).toEqual([]);
+    expect(b.taken).toEqual([]);
+    return { host, guest };
+  }
+
+  it('the fire scenario has an exclusive source to race for', () => {
+    expect(exclusive).toBeDefined();
+  });
+
+  it('two questions sent together give exactly one winner, and the loser spends nothing', async () => {
+    const { host, guest } = await duel();
+    const npcId = exclusive?.id;
+    // Both send before either reply arrives.
+    host.send({ type: 'ask', npcId, choiceIndex: 0 });
+    guest.send({ type: 'ask', npcId, choiceIndex: 0 });
+    const settle = (p: Awaited<ReturnType<typeof player>>) => p.first(['update', 'rejected']);
+    const results = await Promise.all([settle(host), settle(guest)]);
+    const winners = results.filter((m) => m.type === 'update');
+    const losers = results.filter((m) => m.type === 'rejected');
+    expect(winners).toHaveLength(1);
+    expect(losers).toEqual([{ type: 'rejected', action: 'ask', reason: 'SOURCE_TAKEN' }]);
+
+    const loser = results[0]?.type === 'rejected' ? host : guest;
+    const winner = loser === host ? guest : host;
+    // The loser is told the source is taken, and their next view still has the full budget.
+    expect(await loser.next('taken')).toEqual({ type: 'taken', sources: [npcId] });
+    loser.send({ type: 'ask', npcId: open?.id, choiceIndex: 0 });
+    const update = await loser.next('update');
+    expect(update.round.interview.budget).toBe(fire.interviewBudget - 1);
+    expect(update.round.interview.asked.some((q) => q.npcId === npcId)).toBe(false);
+    expect(update.taken).toEqual([npcId]);
+
+    // The winner keeps the source: a second question to it is accepted.
+    winner.send({ type: 'ask', npcId, choiceIndex: 1 });
+    const again = await winner.next('update');
+    expect(again.outcome).toMatchObject({ type: 'ask', npcId, choiceIndex: 1 });
+    expect(again.taken).toEqual([]);
+    // And the loser stays refused.
+    loser.send({ type: 'ask', npcId, choiceIndex: 1 });
+    expect(await loser.next('rejected')).toMatchObject({ reason: 'SOURCE_TAKEN' });
+  });
+
+  it('many races in a row still give one winner each time', async () => {
+    for (let i = 0; i < 5; i++) {
+      const { host, guest } = await duel();
+      host.send({ type: 'ask', npcId: exclusive?.id, choiceIndex: 0 });
+      guest.send({ type: 'ask', npcId: exclusive?.id, choiceIndex: 0 });
+      const settle = (p: Awaited<ReturnType<typeof player>>) =>
+        p.first(['update', 'rejected']).then((m) => m.type);
+      const types = await Promise.all([settle(host), settle(guest)]);
+      expect(types.sort()).toEqual(['rejected', 'update']);
+    }
+  });
+
+  it('a source that is not exclusive can be interviewed by both', async () => {
+    const { host, guest } = await duel();
+    host.send({ type: 'ask', npcId: open?.id, choiceIndex: 0 });
+    guest.send({ type: 'ask', npcId: open?.id, choiceIndex: 0 });
+    expect((await host.next('update')).taken).toEqual([]);
+    expect((await guest.next('update')).taken).toEqual([]);
+  });
+
+  it('a hidden exclusive source is not named to the opponent until they find it', () => {
+    // Aling Nena is hidden until Mang Berto mentions her; make her exclusive here.
+    const scenario: Scenario = {
+      ...fire,
+      npcs: fire.npcs.map((n) => (n.id === 'npc_nena' ? { ...n, exclusive: true } : n)),
+    };
+    const duel = new Duel(scenario, ['a', 'b'], 0);
+    expect(duel.act('a', { type: 'ask', npcId: 'npc_berto', choiceIndex: 0 }, 0).ok).toBe(true);
+    const secured = duel.act('a', { type: 'ask', npcId: 'npc_nena', choiceIndex: 0 }, 0);
+    expect(secured).toMatchObject({ ok: true, secured: 'npc_nena' });
+    expect(duel.taken('b')).toEqual([]);
+    expect(duel.act('b', { type: 'ask', npcId: 'npc_berto', choiceIndex: 0 }, 0).ok).toBe(true);
+    expect(duel.taken('b')).toEqual(['npc_nena']);
+    expect(duel.act('b', { type: 'ask', npcId: 'npc_nena', choiceIndex: 0 }, 0)).toEqual({
+      ok: false,
+      reason: 'SOURCE_TAKEN',
+    });
   });
 });

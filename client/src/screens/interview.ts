@@ -20,6 +20,12 @@ export interface InterviewView {
   readonly unlocked?: readonly string[];
   /** Indexes of this NPC's revealed questions not asked yet, marked "New". */
   readonly newChoices?: readonly number[];
+  /**
+   * In a duel, if this source is exclusive (T-019): still open, secured by
+   * this player, or taken by the opponent (named), which closes the questions.
+   */
+  readonly exclusive?:
+    { readonly state: 'open' | 'yours' } | { readonly state: 'taken'; readonly opponent: string };
   readonly onAsk: (npcId: string, choiceIndex: number) => void;
   readonly onBack: () => void;
 }
@@ -55,6 +61,19 @@ export function renderInterview(view: InterviewView): HTMLElement {
   meta.className = 'name-plate-meta';
   meta.textContent = `${npc.reliability} reliability${npc.anonymous ? ' · anonymous' : ''} · ${remainingSlots(npc, state)} of ${npc.interviewSlots} questions left`;
   plate.append(title, meta);
+  const exclusive = view.exclusive;
+  if (exclusive) {
+    const stamp = document.createElement('p');
+    stamp.className = `exclusive-stamp exclusive-${exclusive.state}`;
+    stamp.textContent =
+      exclusive.state === 'open'
+        ? 'Exclusive'
+        : exclusive.state === 'yours'
+          ? 'Exclusive: yours'
+          : 'Taken';
+    plate.append(stamp);
+  }
+  const taken = exclusive?.state === 'taken';
   card.append(plate);
 
   // Dialogue: the reply, then the questions.
@@ -117,7 +136,7 @@ export function renderInterview(view: InterviewView): HTMLElement {
       tag.textContent = 'New';
       button.append(' ', tag);
     }
-    button.disabled = !canAsk(scenario, state, npc.id, index);
+    button.disabled = taken || !canAsk(scenario, state, npc.id, index);
     if (wasAsked(state, npc.id, index)) button.classList.add('asked');
     button.addEventListener('click', () => view.onAsk(npc.id, index));
     const item = document.createElement('li');
@@ -127,7 +146,13 @@ export function renderInterview(view: InterviewView): HTMLElement {
 
   const out = document.createElement('p');
   out.className = 'muted';
-  if (state.budget === 0) out.textContent = 'You have used all your interview questions.';
+  if (exclusive?.state === 'taken') {
+    out.className = 'exclusive-notice';
+    out.setAttribute('role', 'status');
+    out.textContent = `${exclusive.opponent} got to ${npc.name} first: this source is exclusive to them now. None of your questions were spent.`;
+  } else if (exclusive?.state === 'open' && remainingSlots(npc, state) === npc.interviewSlots) {
+    out.textContent = `Exclusive source: the first reporter to ask ${npc.name} a question secures them for the rest of the duel.`;
+  } else if (state.budget === 0) out.textContent = 'You have used all your interview questions.';
   else if (remainingSlots(npc, state) === 0)
     out.textContent = `${npc.name} has nothing more to say.`;
 

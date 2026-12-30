@@ -23,7 +23,7 @@ import type { DuelAction, OpponentStatus, ServerMessage } from '@viral/server/pr
 import { renderBoard } from './screens/board';
 import { renderBrief } from './screens/brief';
 import { renderDocuments, renderDocumentViewer } from './screens/documents';
-import { renderInterview } from './screens/interview';
+import { renderInterview, type InterviewView } from './screens/interview';
 import { RANDOM, renderExit, renderMainMenu, renderSingleplayer } from './screens/menu';
 import { progressText, renderNewsroom } from './screens/newsroom';
 import { renderPublish } from './screens/publish';
@@ -77,6 +77,8 @@ export class Game {
   private paused = false;
   /** Re-renders the current screen when time-dependent controls may change; unset on screens with text input. */
   private refresh: (() => void) | undefined;
+  /** Redraws the current round screen (e.g. when the opponent takes a source, T-019). */
+  private redraw: (() => void) | undefined;
 
   /**
    * The scenario the round screens show: the full scenario in single-player,
@@ -91,6 +93,8 @@ export class Game {
         readonly link: DuelLink;
         readonly opponent: string;
         status: OpponentStatus;
+        /** Exclusive sources the opponent has secured (T-019), as the server says. */
+        taken: ReadonlySet<string>;
         readonly stopListening: () => void;
         over: boolean;
       }
@@ -230,6 +234,7 @@ export class Game {
       renderNewsroom({
         scenario: this.scenario,
         hud: hudSummary(this.scenario, this.round),
+        sourceNotes: this.sourceNotes(),
         onInterview: (npcId) => this.showInterview(npcId),
         onDesk: () => this.showDesk(),
         ...(this.roomUnavailable
@@ -248,7 +253,7 @@ export class Game {
     const npcs = hudSummary(this.scenario, this.round).npcs.map((npc) => ({
       id: npc.npcId,
       name: npc.name,
-      detail: `${npc.reliability} · ${progressText(npc)}`,
+      detail: `${npc.reliability} · ${progressText(npc, this.sourceNotes())}`,
     }));
     const cast = npcs.map((npc) => npc.id).join(' ');
     if (this.room && this.roomCast !== cast) this.disposeRoom();
@@ -323,6 +328,7 @@ export class Game {
                 unlocked: describeReveal(this.scenario, npc.id, reveal),
               }
             : {}),
+          ...this.exclusiveOf(npc.id),
           newChoices: npc.dialogue
             .map((_, index) => index)
             .filter((index) => this.newQuestions.has(`${npc.id}#${index}`)),
@@ -502,10 +508,12 @@ export class Game {
             : this.scenario.id === TUTORIAL_ID
               ? renderTutorialNote(tutorialNote(this.scenario, this.round, place))
               : undefined,
+          this.sourceNotes(),
         ),
         refreshOnTick ? draw : undefined,
       );
     draw();
+    this.redraw = draw;
   }
 
   private hudActions(): HudActions {
@@ -521,6 +529,7 @@ export class Game {
 
   private show(screen: HTMLElement, refresh?: () => void): void {
     this.refresh = refresh;
+    this.redraw = undefined;
     this.onNewsroom = false;
     this.root.replaceChildren(screen);
     updateClocks(this.root, this.round.timeRemaining, this.paused);
@@ -626,6 +635,7 @@ export class Game {
       link,
       opponent: start.opponent,
       status: { sources: 0, claims: 0, documents: 0 },
+      taken: new Set(start.taken),
       stopListening: link.listen((message) => this.onDuelMessage(message)),
       over: false,
     };
@@ -634,6 +644,34 @@ export class Game {
     this.inRound = true;
     this.startClock();
     this.show(renderBrief(this.scenario, () => this.showNewsroom()));
+  }
+
+  /** In a duel, each exclusive source's tag: open, yours, or taken (T-019). */
+  private sourceNotes(): ReadonlyMap<string, string> | undefined {
+    if (!this.duel) return undefined;
+    const notes = new Map<string, string>();
+    for (const npc of this.scenario.npcs) {
+      const exclusive = this.exclusiveOf(npc.id).exclusive;
+      if (!exclusive) continue;
+      notes.set(
+        npc.id,
+        exclusive.state === 'taken'
+          ? `taken by ${exclusive.opponent}`
+          : exclusive.state === 'yours'
+            ? 'exclusive to you'
+            : 'exclusive',
+      );
+    }
+    return notes;
+  }
+
+  private exclusiveOf(npcId: string): Pick<InterviewView, 'exclusive'> {
+    const duel = this.duel;
+    const npc = this.scenario.npcs.find((n) => n.id === npcId);
+    if (!duel || !npc?.exclusive) return {};
+    if (duel.taken.has(npcId)) return { exclusive: { state: 'taken', opponent: duel.opponent } };
+    const yours = this.round.interview.asked.some((q) => q.npcId === npcId);
+    return { exclusive: { state: yours ? 'yours' : 'open' } };
   }
 
   private sendDuel(action: DuelAction): void {
@@ -647,6 +685,7 @@ export class Game {
       case 'update': {
         this.scenario = message.scenario;
         this.round = message.round;
+        duel.taken = new Set(message.taken);
         const { outcome } = message;
         switch (outcome.type) {
           case 'ask':
@@ -669,6 +708,12 @@ export class Game {
         if (message.action === 'request-document' && message.reason !== 'TIME_UP') {
           this.showDesk(message.reason as DocumentRejection);
         }
+        // The opponent got there first (T-019); the 'taken' message has already arrived.
+        if (message.reason === 'SOURCE_TAKEN') this.redraw?.();
+        return;
+      case 'taken':
+        duel.taken = new Set(message.sources);
+        if (!this.paused) this.redraw?.();
         return;
       case 'opponent':
         duel.status = message.status;

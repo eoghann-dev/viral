@@ -125,6 +125,7 @@
     {
       "id": "npc_jasmine",
       "name": "SFO1 Jasmine Reyes, fire investigator",
+      "exclusive": true,
       "reliability": "HIGH",
       "interviewSlots": 2,
       "dialogue": [
