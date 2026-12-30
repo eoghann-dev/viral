@@ -5,7 +5,7 @@
  * Vocabulary: research/tables/tbl03_claim_state_vocabulary.md. Precedence
  * rules are recorded in docs/specs/decisions.md.
  */
-import type { Reliability, Scenario, Stance } from '../scenario/types';
+import type { Reliability, ScenarioView, Stance } from '../scenario/types';
 
 export const CLAIM_STATES = [
   'UNHEARD',
@@ -112,14 +112,14 @@ export type Side = (typeof SIDES)[number];
  * An NPC's stance on a claim it told the player: the claim's evidence entry for
  * that NPC, or `support` when the scenario lists none.
  */
-export function sourceStance(scenario: Scenario, claimId: string, sourceId: string): Stance {
+export function sourceStance(scenario: ScenarioView, claimId: string, sourceId: string): Stance {
   const claim = scenario.claims.find((c) => c.id === claimId);
   return claim?.evidence.find((e) => e.sourceId === sourceId)?.stance ?? 'support';
 }
 
 /** Collects the evidence on one claim from everything the player has gathered. */
 export function claimEvidence(
-  scenario: Scenario,
+  scenario: ScenarioView,
   evidence: PlayerEvidence,
   claimId: string,
 ): ClaimEvidence {
@@ -146,7 +146,7 @@ export function claimEvidence(
 
 /** The evidence state of a claim, from what the player has gathered. */
 export function claimStateOf(
-  scenario: Scenario,
+  scenario: ScenarioView,
   evidence: PlayerEvidence,
   claimId: string,
 ): ClaimState {
@@ -154,6 +154,6 @@ export function claimStateOf(
 }
 
 /** Whether the player has heard at least one claim (F8: publishing is enabled). */
-export function hasHeardAnyClaim(scenario: Scenario, evidence: PlayerEvidence): boolean {
+export function hasHeardAnyClaim(scenario: ScenarioView, evidence: PlayerEvidence): boolean {
   return scenario.claims.some((claim) => claimStateOf(scenario, evidence, claim.id) !== 'UNHEARD');
 }

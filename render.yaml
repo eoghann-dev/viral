@@ -14,7 +14,10 @@ services:
     autoDeploy: true
     buildFilter:
       paths:
+        # The server runs the engine on the scenarios (T-018).
         - server/**
+        - engine/**
+        - scenarios/**
         - package.json
         - package-lock.json
     envVars:

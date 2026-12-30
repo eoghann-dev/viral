@@ -5,11 +5,11 @@ import {
   type Document,
   type DocumentRejection,
   type RoundState,
-  type Scenario,
+  type ScenarioView,
 } from '@viral/engine';
 
 export interface DocumentsView {
-  readonly scenario: Scenario;
+  readonly scenario: ScenarioView;
   readonly round: RoundState;
   /** Why the last request was refused, if it was. */
   readonly rejection?: DocumentRejection;
@@ -91,7 +91,7 @@ export function renderDocuments(view: DocumentsView): HTMLElement {
 }
 
 export interface DocumentViewerView {
-  readonly scenario: Scenario;
+  readonly scenario: ScenarioView;
   readonly document: Document;
   /** Where the back button returns to, e.g. "records desk". */
   readonly backLabel: string;

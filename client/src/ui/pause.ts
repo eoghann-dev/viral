@@ -5,8 +5,12 @@ export interface PauseView {
   /** Present while a round is running: the dialog then pauses it. */
   readonly round?: {
     readonly timeRemaining: number;
-    readonly onRestart: () => void;
+    /** Not offered in a duel (T-018). */
+    readonly onRestart?: () => void;
     readonly onQuit: () => void;
+    /** A duel: the server's clock keeps running while the dialog is open (T-018). */
+    readonly live?: boolean;
+    readonly quitLabel?: string;
   };
   /** The graphics setting (T-015). */
   readonly graphics: {
@@ -28,7 +32,7 @@ export function openPauseDialog(view: PauseView): HTMLDialogElement {
 
   const title = document.createElement('h2');
   title.id = 'pause-title';
-  title.textContent = view.round ? 'Paused' : 'Settings';
+  title.textContent = view.round?.live ? 'Duel menu' : view.round ? 'Paused' : 'Settings';
   dialog.append(title);
 
   let closed = false;
@@ -44,23 +48,22 @@ export function openPauseDialog(view: PauseView): HTMLDialogElement {
     const { round } = view;
     const status = document.createElement('p');
     status.className = 'muted';
-    status.textContent = `The deadline clock is stopped at ${formatTime(round.timeRemaining)}.`;
+    status.textContent = round.live
+      ? `This is a duel: the deadline clock keeps running (${formatTime(round.timeRemaining)} left).`
+      : `The deadline clock is stopped at ${formatTime(round.timeRemaining)}.`;
     const actions = document.createElement('div');
     actions.className = 'pause-actions';
+    const leaveWith = (action: () => void) => () => {
+      closed = true;
+      dialog.close();
+      dialog.remove();
+      action();
+    };
+    const { onRestart } = round;
     actions.append(
-      button('Resume', 'primary', close),
-      button('Restart scenario', 'secondary', () => {
-        closed = true;
-        dialog.close();
-        dialog.remove();
-        round.onRestart();
-      }),
-      button('Quit to main menu', 'secondary', () => {
-        closed = true;
-        dialog.close();
-        dialog.remove();
-        round.onQuit();
-      }),
+      button(round.live ? 'Back to the duel' : 'Resume', 'primary', close),
+      ...(onRestart ? [button('Restart scenario', 'secondary', leaveWith(onRestart))] : []),
+      button(round.quitLabel ?? 'Quit to main menu', 'secondary', leaveWith(round.onQuit)),
     );
     dialog.append(status, actions);
   }

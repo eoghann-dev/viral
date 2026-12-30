@@ -8,7 +8,7 @@ import {
   claimStateOf,
   evidenceOf,
   type RoundState,
-  type Scenario,
+  type ScenarioView,
 } from '@viral/engine';
 import type { HudPlace } from './ui/hud';
 
@@ -22,7 +22,11 @@ export interface TutorialNote {
   readonly text: string;
 }
 
-export function tutorialNote(scenario: Scenario, round: RoundState, place: HudPlace): TutorialNote {
+export function tutorialNote(
+  scenario: ScenarioView,
+  round: RoundState,
+  place: HudPlace,
+): TutorialNote {
   const evidence = evidenceOf(round);
   const states = scenario.claims.map((claim) => claimStateOf(scenario, evidence, claim.id));
   const verified = states.some((s) => s === 'CORROBORATED' || s === 'DOCUMENTED');

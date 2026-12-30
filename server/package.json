@@ -19,6 +19,8 @@
     "@types/ws": "^8.18.2"
   },
   "dependencies": {
+    "@viral/engine": "*",
+    "@viral/scenarios": "*",
     "tsx": "^4.23.18",
     "ws": "^8.23.4"
   }

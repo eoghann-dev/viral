@@ -11,6 +11,7 @@ import {
   normalizeName,
   type ErrorReason,
   type PlayerInfo,
+  type ScenarioChoice,
   type ServerMessage,
 } from './protocol';
 
@@ -38,8 +39,26 @@ export class RoomRegistry {
   private readonly rooms = new Map<string, Room>();
   private readonly roomOf = new Map<string, string>();
 
-  /** `random` returns a number in [0, 1), like Math.random (injected for tests). */
-  constructor(private readonly random: () => number = Math.random) {}
+  /**
+   * `random` returns a number in [0, 1), like Math.random (injected for tests);
+   * `scenarios` are listed in every room message for the host to pick from.
+   */
+  constructor(
+    private readonly random: () => number = Math.random,
+    private readonly scenarios: readonly ScenarioChoice[] = [],
+  ) {}
+
+  /** The room the player is in, with its players in order (host first). */
+  roomOfPlayer(playerId: string): { code: string; playerIds: readonly string[] } | undefined {
+    const code = this.roomOf.get(playerId);
+    const room = code ? this.rooms.get(code) : undefined;
+    return room ? { code: room.code, playerIds: room.players.map((p) => p.id) } : undefined;
+  }
+
+  nameOf(playerId: string): string | undefined {
+    const code = this.roomOf.get(playerId);
+    return code ? this.rooms.get(code)?.players.find((p) => p.id === playerId)?.name : undefined;
+  }
 
   get roomCount(): number {
     return this.rooms.size;
@@ -95,17 +114,37 @@ export class RoomRegistry {
     const players: PlayerInfo[] = room.players.map((p, i) => ({ name: p.name, host: i === 0 }));
     return room.players.map((p, i) => ({
       to: p.id,
-      message: { type: 'room', code, you: i === 0 ? 'host' : 'guest', players },
+      message: {
+        type: 'room',
+        code,
+        you: i === 0 ? 'host' : 'guest',
+        players,
+        scenarios: this.scenarios,
+      },
     }));
   }
 
+  /** A random unused code; after many collisions, the first unused code in order. */
   private newCode(): string {
-    for (;;) {
+    for (let attempt = 0; attempt < 100; attempt += 1) {
       let code = '';
       for (let i = 0; i < CODE_LENGTH; i += 1) {
         code += CODE_ALPHABET[Math.floor(this.random() * CODE_ALPHABET.length)] ?? 'A';
       }
       if (!this.rooms.has(code)) return code;
     }
+    // Never loops forever (a broken random source, or a crowded server).
+    for (let n = 0; n < CODE_ALPHABET.length ** CODE_LENGTH; n += 1) {
+      let code = '';
+      for (
+        let i = 0, rest = n;
+        i < CODE_LENGTH;
+        i += 1, rest = Math.floor(rest / CODE_ALPHABET.length)
+      ) {
+        code = (CODE_ALPHABET[rest % CODE_ALPHABET.length] ?? 'A') + code;
+      }
+      if (!this.rooms.has(code)) return code;
+    }
+    throw new Error('No room codes left.');
   }
 }

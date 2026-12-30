@@ -5,13 +5,13 @@ import {
   wasAsked,
   type InterviewState,
   type NPC,
-  type Scenario,
+  type ScenarioView,
 } from '@viral/engine';
 import { appearanceFor, expressionAfter } from '../art/cast';
 import { renderPortrait } from '../art/portrait';
 
 export interface InterviewView {
-  readonly scenario: Scenario;
+  readonly scenario: ScenarioView;
   readonly state: InterviewState;
   readonly npc: NPC;
   /** The last question asked of this NPC (its index) and the reply, if any. */

@@ -1,8 +1,13 @@
 /**
- * Messages between the game and the 1v1 match server (T-017), sent as JSON
- * over one WebSocket. The client imports these types only (`import type`), so
- * no server code reaches the browser.
+ * Messages between the game and the 1v1 match server (T-017, T-018), sent as
+ * JSON over one WebSocket. The client imports these types and the name and
+ * code checks below, and nothing else from the server.
+ *
+ * T-018: in a duel the server runs each player's round on the full scenario
+ * and sends that player only their view of it (`playerView` in the engine):
+ * never ground truth, and never what they have not unlocked.
  */
+import type { ClaimState, Revealed, RoundState, ScenarioView, Side } from '@viral/engine';
 
 /** Reporter names: trimmed, 1 to 20 characters. */
 export const NAME_MAX = 20;
@@ -12,10 +17,50 @@ export const CODE_LENGTH = 4;
 /** Players per room: a 1v1 duel. */
 export const ROOM_SIZE = 2;
 
+/** The host's choice in the duel room: a scenario id, or RANDOM_SCENARIO. */
+export const RANDOM_SCENARIO = 'random';
+
+/** The investigation actions a duel player can take (events only, never per-frame data). */
+export type DuelAction =
+  | { readonly type: 'ask'; readonly npcId: string; readonly choiceIndex: number }
+  | { readonly type: 'request-document'; readonly documentId: string }
+  | { readonly type: 'cross-reference'; readonly claimId: string }
+  | { readonly type: 'resolve'; readonly claimId: string; readonly side: Side };
+
 export type ClientMessage =
   | { readonly type: 'create'; readonly name: string }
   | { readonly type: 'join'; readonly code: string; readonly name: string }
-  | { readonly type: 'leave' };
+  | { readonly type: 'leave' }
+  /** Host only, with two players in the room. */
+  | { readonly type: 'start'; readonly scenarioId: string }
+  | DuelAction;
+
+/** A scenario the host can pick, by title only. */
+export interface ScenarioChoice {
+  readonly id: string;
+  readonly title: string;
+}
+
+/** What a player sees of the opponent's progress: counts, never content. */
+export interface OpponentStatus {
+  /** Different sources interviewed. */
+  readonly sources: number;
+  readonly claims: number;
+  readonly documents: number;
+}
+
+/** What an accepted action produced, beyond the new view and round. */
+export type ActionOutcome =
+  | {
+      readonly type: 'ask';
+      readonly npcId: string;
+      readonly choiceIndex: number;
+      readonly reply: string;
+      readonly newlyRevealed: Revealed;
+    }
+  | { readonly type: 'request-document'; readonly documentId: string }
+  | { readonly type: 'cross-reference'; readonly claimId: string; readonly claimState: ClaimState }
+  | { readonly type: 'resolve'; readonly claimId: string };
 
 export interface PlayerInfo {
   readonly name: string;
@@ -23,7 +68,16 @@ export interface PlayerInfo {
 }
 
 export type ErrorReason =
-  'NO_SUCH_ROOM' | 'ROOM_FULL' | 'BAD_NAME' | 'BAD_CODE' | 'ALREADY_IN_ROOM' | 'BAD_MESSAGE';
+  | 'NO_SUCH_ROOM'
+  | 'ROOM_FULL'
+  | 'BAD_NAME'
+  | 'BAD_CODE'
+  | 'ALREADY_IN_ROOM'
+  | 'BAD_MESSAGE'
+  | 'NOT_HOST'
+  | 'NEED_OPPONENT'
+  | 'ALREADY_STARTED'
+  | 'UNKNOWN_SCENARIO';
 
 export type ServerMessage =
   /** You are in a room: its code, your role, and everyone in it (you included). */
@@ -32,9 +86,32 @@ export type ServerMessage =
       readonly code: string;
       readonly you: 'host' | 'guest';
       readonly players: readonly PlayerInfo[];
+      /** Scenarios the host can pick for the duel. */
+      readonly scenarios: readonly ScenarioChoice[];
     }
   /** The room was closed: the host left. */
   | { readonly type: 'closed'; readonly reason: 'HOST_LEFT' }
+  /** The duel starts: both players get the same scenario tip and deadline. */
+  | {
+      readonly type: 'duel-start';
+      readonly scenario: ScenarioView;
+      readonly round: RoundState;
+      readonly opponent: string;
+    }
+  /** An action was accepted: the player's new view and round. */
+  | {
+      readonly type: 'update';
+      readonly scenario: ScenarioView;
+      readonly round: RoundState;
+      readonly outcome: ActionOutcome;
+    }
+  /** An action was refused (the engine's reason, e.g. BUDGET_EXHAUSTED, or TIME_UP / NO_DUEL). */
+  | { readonly type: 'rejected'; readonly action: DuelAction['type']; readonly reason: string }
+  | { readonly type: 'opponent'; readonly status: OpponentStatus }
+  /** This player's deadline has passed. */
+  | { readonly type: 'time-up' }
+  /** The opponent left during the duel. */
+  | { readonly type: 'opponent-left' }
   | { readonly type: 'error'; readonly reason: ErrorReason; readonly message: string };
 
 /** The name to use, or undefined when it is empty or too long once trimmed. */
@@ -60,4 +137,8 @@ export const ERROR_TEXT: Readonly<Record<ErrorReason, string>> = {
   BAD_CODE: `A room code is ${CODE_LENGTH} letters.`,
   ALREADY_IN_ROOM: 'You are already in a room. Leave it first.',
   BAD_MESSAGE: 'The game sent a message the server did not understand.',
+  NOT_HOST: 'Only the host can start the duel.',
+  NEED_OPPONENT: 'Wait for an opponent to join before starting.',
+  ALREADY_STARTED: 'The duel has already started.',
+  UNKNOWN_SCENARIO: 'That scenario is not available on the server.',
 };
