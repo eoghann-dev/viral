@@ -1,6 +1,7 @@
 import type {
   ClaimScore,
   FrontPage,
+  PlayerEvidence,
   Retraction,
   Scenario,
   ScoreBreakdown,
@@ -8,9 +9,12 @@ import type {
 } from '@viral/engine';
 import { SECONDARY_SCORING } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
+import { leadSource, renderMasthead, renderPhoto } from '../ui/newspaper';
 
 export interface ResultsView {
   readonly scenario: Scenario;
+  /** What the player gathered, for the front-page photo. */
+  readonly evidence: PlayerEvidence;
   readonly page: FrontPage;
   readonly breakdown: ScoreBreakdown;
   readonly onPlayAgain: () => void;
@@ -21,10 +25,12 @@ const SIDE_LABEL = { TRUE: 'true', FALSE: 'false' } as const;
 const TRUTH_LABEL = { TRUE: 'True', FALSE: 'False', CONTESTED: 'Still contested' } as const;
 
 /**
- * Results/Debrief (F10, F12): the published front page; each published claim
- * with its evidence state, ground truth, how it was published, points, and
- * penalty; then the score: claim points, each retraction with its reason, the
- * four secondary scores with how they were earned, and the total.
+ * Results/Debrief (F10, F12), as two pages side by side: on the left, the
+ * front page as it printed (masthead, headline, the lead source's caricature,
+ * the story, and each published claim with an editor's stamp); on the right,
+ * the score: the total, claim points, each retraction with its reason, the
+ * four secondary scores with how they were earned, and claim by claim the
+ * evidence state, ground truth, how it was published, points, and penalty.
  */
 export function renderResults(view: ResultsView): HTMLElement {
   const { scenario, page, breakdown } = view;
@@ -34,47 +40,71 @@ export function renderResults(view: ResultsView): HTMLElement {
   screen.className = 'screen results';
   screen.setAttribute('aria-labelledby', 'results-title');
 
-  const label = document.createElement('p');
-  label.className = 'eyebrow';
-  label.textContent = 'Results and debrief';
-
+  // Left: the front page as printed.
+  const sheet = document.createElement('article');
+  sheet.className = 'newspaper results-page';
+  sheet.setAttribute('aria-label', 'Your front page');
   const headline = document.createElement('h1');
   headline.id = 'results-title';
+  headline.className = 'np-headline';
   headline.textContent = breakdown.headline;
-
-  const story = document.createElement('p');
-  story.className = 'story';
-  story.textContent = page.story.trim() === '' ? '(No story text.)' : page.story;
-
-  // Claim by claim.
-  const claimsHeading = document.createElement('h2');
-  claimsHeading.textContent = 'Claim by claim';
-  const claims = table([
-    'Claim',
-    'Your evidence',
-    'What really happened',
-    'How you published',
-    'Points',
-    'Penalty',
-  ]);
-  for (const claim of breakdown.claims) {
-    const row = claims.body.insertRow();
-    row.insertCell().textContent = claimText(claim.claimId);
-    row.insertCell().append(renderBadge(claim.state));
-    const truth = scenario.claims.find((c) => c.id === claim.claimId)?.truthStatus;
-    row.insertCell().textContent = truth ? TRUTH_LABEL[truth] : '';
-    row.insertCell().textContent = presentation(claim);
-    numberCell(row, claim.points);
-    const retraction = breakdown.retractions.find((r) => r.claimId === claim.claimId);
-    const penalty = row.insertCell();
-    penalty.className = 'points';
-    penalty.textContent = retraction ? String(retraction.points) : '—';
+  const byline = document.createElement('p');
+  byline.className = 'np-byline';
+  byline.textContent = 'By You, Staff Reporter';
+  const story = document.createElement('div');
+  story.className = 'np-story';
+  for (const paragraph of storyParagraphs(page.story)) {
+    const p = document.createElement('p');
+    p.textContent = paragraph;
+    story.append(p);
   }
+  const lead = document.createElement('div');
+  lead.className = 'np-lead';
+  lead.append(
+    headline,
+    byline,
+    renderPhoto(leadSource(scenario, view.evidence, page.claimIds), page.claimIds.length > 0),
+    story,
+  );
 
-  // The score.
-  const scoreHeading = document.createElement('h2');
-  scoreHeading.textContent = 'Your score';
+  const edition = document.createElement('aside');
+  edition.className = 'np-side';
+  const editionHeading = document.createElement('h2');
+  editionHeading.textContent = 'In this edition';
+  const editionList = document.createElement('ul');
+  editionList.className = 'np-briefs';
+  for (const claim of breakdown.claims) {
+    const item = document.createElement('li');
+    const text = document.createElement('p');
+    text.textContent = claimText(claim.claimId);
+    const retraction = breakdown.retractions.find((r) => r.claimId === claim.claimId);
+    item.append(text, renderStamp(claim, retraction !== undefined));
+    editionList.append(item);
+  }
+  edition.append(editionHeading, editionList);
+  const body = document.createElement('div');
+  body.className = 'np-body';
+  body.append(lead, edition);
+  sheet.append(renderMasthead(scenario), body);
+
+  // Right: the score.
+  const card = document.createElement('section');
+  card.className = 'score-card';
+  card.setAttribute('aria-labelledby', 'score-title');
+  const eyebrow = document.createElement('p');
+  eyebrow.className = 'eyebrow';
+  eyebrow.textContent = 'Results and debrief';
+  const scoreTitle = document.createElement('h2');
+  scoreTitle.id = 'score-title';
+  scoreTitle.textContent = "The editor's verdict";
+  const total = document.createElement('p');
+  total.className = 'score-total';
+  const totalNumber = document.createElement('strong');
+  totalNumber.textContent = String(breakdown.total);
+  total.append(totalNumber, ' points');
+
   const score = table(['', 'How it was earned', 'Points']);
+  score.table.classList.add('score-table');
   scoreRow(
     score.body,
     'Claim points',
@@ -101,6 +131,35 @@ export function renderResults(view: ResultsView): HTMLElement {
   foot.append(totalLabel);
   numberCell(foot, breakdown.total);
 
+  // Claim by claim, as notes the editor pins to each story.
+  const claimsHeading = document.createElement('h3');
+  claimsHeading.textContent = 'Claim by claim';
+  const claims = document.createElement('ul');
+  claims.className = 'claim-notes';
+  for (const claim of breakdown.claims) {
+    const item = document.createElement('li');
+    const title = document.createElement('p');
+    title.className = 'claim-note-title';
+    title.textContent = claimText(claim.claimId);
+    const truth = scenario.claims.find((c) => c.id === claim.claimId)?.truthStatus;
+    const retraction = breakdown.retractions.find((r) => r.claimId === claim.claimId);
+    const facts = document.createElement('dl');
+    const fact = (term: string, value: string | Node) => {
+      const dt = document.createElement('dt');
+      dt.textContent = term;
+      const dd = document.createElement('dd');
+      dd.append(value);
+      facts.append(dt, dd);
+    };
+    fact('Your evidence', renderBadge(claim.state));
+    fact('What really happened', truth ? TRUTH_LABEL[truth] : '');
+    fact('How you published', presentation(claim));
+    fact('Points', String(claim.points));
+    fact('Penalty', retraction ? String(retraction.points) : '—');
+    item.append(title, facts);
+    claims.append(item);
+  }
+
   const again = document.createElement('button');
   again.type = 'button';
   again.className = 'primary';
@@ -115,17 +174,35 @@ export function renderResults(view: ResultsView): HTMLElement {
   actions.className = 'nav';
   actions.append(again, menu);
 
-  screen.append(
-    label,
-    headline,
-    story,
-    claimsHeading,
-    claims.table,
-    scoreHeading,
-    score.table,
-    actions,
-  );
+  card.append(eyebrow, scoreTitle, total, score.table, claimsHeading, claims, actions);
+  screen.append(sheet, card);
   return screen;
+}
+
+/** The story as paragraphs (blank lines split them); a placeholder when empty. */
+function storyParagraphs(story: string): string[] {
+  const paragraphs = story
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p !== '');
+  return paragraphs.length > 0 ? paragraphs : ['(No story text.)'];
+}
+
+/** The editor's stamp on a published claim: what it printed as, or Retracted. */
+function renderStamp(claim: ClaimScore, retracted: boolean): HTMLElement {
+  const stamp = document.createElement('span');
+  const [text, kind] = retracted
+    ? ['Retracted', 'bad']
+    : claim.state === 'DOCUMENTED'
+      ? ['Documented', 'good']
+      : claim.state === 'CORROBORATED'
+        ? ['Corroborated', 'good']
+        : claim.state === 'CONTESTED'
+          ? [claim.bothSides ? 'Both sides' : 'One-sided', 'warn']
+          : ['Unverified', 'warn'];
+  stamp.className = `stamp stamp-${kind}`;
+  stamp.textContent = text;
+  return stamp;
 }
 
 function table(headings: string[]) {

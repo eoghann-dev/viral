@@ -366,10 +366,12 @@ export class Game {
       this.showPublish(result.issues);
       return;
     }
+    const evidence = evidenceOf(this.round);
     this.endRound();
     this.show(
       renderResults({
         scenario: this.scenario,
+        evidence,
         page: draft,
         breakdown: result.breakdown,
         onPlayAgain: () => this.restart(() => this.showBrief()),

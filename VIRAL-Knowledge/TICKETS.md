@@ -33,6 +33,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-020 | 1v1: server scoring and head-to-head reveal                | Todo   | T-019             |      |
 | T-021 | Choices that unlock dialogue, NPCs, and documents          | Done   | T-013             | 2026-12-30 |
 | T-022 | Neutral sources: heard, but not backing                    | Done   | T-008             | 2026-12-30 |
+| T-023 | Newspaper UI: front-page Publish and Results               | Done   | T-015             | 2026-12-30 |
 
 ---
 
@@ -371,5 +372,22 @@ Chosen by the user (2026-12-30, option B of four): a source that stays neutral o
 - [x] The `SINGLE_ANONYMOUS_SOURCE` and `SINGLE_LOW_SOURCE` warnings and the `SINGLE_LOW_SOURCE` retraction ignore neutral sources, and name them in `mentionedBy` (tests for each, and for a second source that takes a side still clearing them).
 - [x] In `fire_talahiban`, the paranormal expert plus the captain's neutral answer now raises the single-low-source warning on the dwende rumour.
 - [x] The Fact-Check Board marks neutral sources "mentions, doesn't confirm", and the publish warning and debrief explain why they do not count.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above).
+
+---
+
+## T-023 · Newspaper UI: front-page Publish and Results
+
+**Blocked by:** T-015
+**Read first:** docs/specs/requirements.md (F8, F10, NFR 5); docs/specs/decisions.md (Newspaper UI and ink caricatures)
+
+Requested by the user (2026-12-30, reference image `assets/reference.png`): a newspaper-like UI, with characters drawn like caricatures in a newspaper.
+
+**Acceptance criteria**
+- [x] Portraits are drawn as ink caricatures (interview, HUD avatars, front-page photo) from the same appearance as the 3D figures.
+- [x] The Publish Screen shows the front page being written: masthead, the chosen headline as it will print, byline, the lead source's caricature, the story, and the claims to publish.
+- [x] Results shows the printed front page on the left (with a stamp per claim) and the score details on the right, and stacks them on narrow screens.
+- [x] Anonymous sources are never pictured; fonts are bundled so the page looks the same on every PC.
 
 **Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above).

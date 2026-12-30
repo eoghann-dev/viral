@@ -8,6 +8,7 @@ import {
   type Scenario,
 } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
+import { leadSource, renderMasthead, renderPhoto } from '../ui/newspaper';
 
 export interface PublishView {
   readonly scenario: Scenario;
@@ -31,8 +32,10 @@ export interface PublishView {
 }
 
 /**
- * Publish Screen (F8, F11): headline from the publish options, a story, and
- * heard claims; ethics warnings appear in a confirm step before publishing.
+ * Publish Screen (F8, F11), laid out as the front page being written: the
+ * masthead, a choice of headline (shown large as it will print), the story,
+ * a caricature of the lead source, and the heard claims in the side column.
+ * Ethics warnings appear in a confirm step before publishing.
  */
 export function renderPublish(view: PublishView): HTMLElement {
   const { scenario, evidence } = view;
@@ -41,6 +44,7 @@ export function renderPublish(view: PublishView): HTMLElement {
     draft = next;
     errors.replaceChildren(); // the engine's issues were about the old draft
     view.onChange(draft);
+    refreshPage();
   };
 
   const screen = document.createElement('section');
@@ -60,8 +64,9 @@ export function renderPublish(view: PublishView): HTMLElement {
 
   // Headline: one of the scenario's publish options.
   const headlines = document.createElement('fieldset');
+  headlines.className = 'headline-picker';
   const headlinesLegend = document.createElement('legend');
-  headlinesLegend.textContent = 'Headline';
+  headlinesLegend.textContent = 'Choose a headline';
   headlines.append(headlinesLegend);
   scenario.publishOptions.forEach((option, index) => {
     const input = document.createElement('input');
@@ -76,7 +81,7 @@ export function renderPublish(view: PublishView): HTMLElement {
 
   // Story text.
   const storyLabel = document.createElement('label');
-  storyLabel.className = 'field';
+  storyLabel.className = 'field story-field';
   storyLabel.textContent = 'Story';
   const story = document.createElement('textarea');
   story.rows = 5;
@@ -87,6 +92,7 @@ export function renderPublish(view: PublishView): HTMLElement {
 
   // Claims: only heard claims can be ticked (unheard ones are not listed).
   const claims = document.createElement('fieldset');
+  claims.className = 'np-claims';
   const claimsLegend = document.createElement('legend');
   claimsLegend.textContent = 'Claims to publish';
   claims.append(claimsLegend);
@@ -178,7 +184,35 @@ export function renderPublish(view: PublishView): HTMLElement {
     );
   }
 
-  form.append(headlines, storyLabel, claims, errors, actions);
+  // The page as it will print: the chosen headline, a byline, and the photo.
+  const printed = document.createElement('h2');
+  printed.className = 'np-headline';
+  printed.setAttribute('aria-live', 'polite');
+  const byline = document.createElement('p');
+  byline.className = 'np-byline';
+  byline.textContent = 'By You, Staff Reporter';
+  const photoSlot = document.createElement('div');
+  photoSlot.className = 'np-photo-slot';
+  function refreshPage(): void {
+    printed.textContent = draft.headline || 'Choose a headline above';
+    printed.classList.toggle('np-headline-empty', !draft.headline);
+    photoSlot.replaceChildren(
+      renderPhoto(leadSource(scenario, evidence, draft.claimIds), draft.claimIds.length > 0),
+    );
+  }
+  refreshPage();
+
+  const lead = document.createElement('div');
+  lead.className = 'np-lead';
+  lead.append(printed, byline, photoSlot, storyLabel);
+  const body = document.createElement('div');
+  body.className = 'np-body';
+  body.append(lead, claims);
+  const sheet = document.createElement('div');
+  sheet.className = 'newspaper';
+  sheet.append(renderMasthead(scenario), headlines, body);
+
+  form.append(sheet, errors, actions);
   screen.append(label, title, form);
   if (warnings.length > 0) {
     queueMicrotask(() => screen.querySelector<HTMLButtonElement>('.confirm .secondary')?.focus());

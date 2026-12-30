@@ -10,6 +10,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@fontsource/oswald": "^6.0.1",
+    "@fontsource/pt-serif": "^6.0.0",
+    "@fontsource/unifrakturmaguntia": "^6.0.0",
     "@viral/engine": "*",
     "@viral/scenarios": "*",
     "three": "^0.188.0"
