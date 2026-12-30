@@ -1,0 +1,346 @@
+{
+  "id": "ayuda_bagong_pagasa",
+  "title": "Ayuda na Naglaho",
+  "brief": "Viral ang post ng Facebook page na 'San Gabriel Updates': ibinenta raw ni Kapitan ang relief goods ng mga nasalanta ng bagyo sa Barangay Bagong Pag-asa. Interview the sources, request the records, and find out who really sold the food packs. Tandaan: puwedeng totoo ang pangyayari pero mali ang taong sinisisi. Respect the families who lost their homes, and file your front page before the deadline.",
+  "tip": "Tip: \"Ibinenta ni Kapitan ang ayuda! ₱350 isang kahon sa tindahan!\" post ng isang Facebook page. Totoo ba?",
+  "deadlineSeconds": 540,
+  "interviewBudget": 8,
+  "documentRequestSeconds": 45,
+  "npcs": [
+    {
+      "id": "npc_bong",
+      "name": "Bong Villar, admin ng Facebook page 'San Gabriel Updates'",
+      "reliability": "LOW",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask what his post is based on",
+          "reply": "May nagpadala sa akin ng picture: mga kahon ng DSWD family food pack na naka-display sa isang tindahan, ₱350 isa! Sino pa ba ang may hawak ng relief goods sa barangay? Si Kapitan! Kaya ayun, ipinost ko.",
+          "trustDelta": 1,
+          "unlocks": ["claim_sold", "claim_captain"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether he asked the captain for his side",
+          "reply": "Bakit ko pa tatanungin? Itatanggi lang naman niya. Ang mahalaga, nalaman ng tao. Limang libo na nga ang shares, o.",
+          "trustDelta": -1,
+          "unlocks": ["claim_captain"],
+          "risk": "low",
+          "reveals": {
+            "choices": [
+              {
+                "npcId": "npc_manalo",
+                "choiceIndex": 2
+              }
+            ]
+          }
+        },
+        {
+          "angle": "Ask which store is in the photo",
+          "reply": "Sa tindahan ni Aling Carmen, sa kanto ng Purok 2. Pero huwag mo nang sabihing sa akin galing, ha. Ayokong maipit.",
+          "trustDelta": 0,
+          "unlocks": ["claim_sold"],
+          "risk": "low",
+          "reveals": {
+            "npcs": ["npc_carmen"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "npc_carmen",
+      "name": "Aling Carmen, may-ari ng sari-sari store (anonymous)",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "anonymous": true,
+      "hidden": true,
+      "dialogue": [
+        {
+          "angle": "Ask where she got the relief packs",
+          "reply": "Huwag mo akong ilalagay sa diyaryo, ha. Binenta sa akin 'yan ng isang tanod, si Ernie. Gabi 'yon, naka-tricycle, apatnapung kahon. Sobra raw sa evacuation center, mabubulok lang. ₱200 isang kahon. Hindi si Kapitan; hindi ko nga nakita si Kap no'n. May resibo pa ako, sulat-kamay niya.",
+          "trustDelta": 1,
+          "unlocks": ["claim_sold", "claim_tanod", "claim_captain"],
+          "risk": "low",
+          "reveals": {
+            "npcs": ["npc_salazar"],
+            "documents": ["doc_receipt"]
+          }
+        },
+        {
+          "angle": "Ask whether she knew they were relief goods",
+          "reply": "Nakita ko 'yung tatak ng DSWD... Oo na, alam ko. Pero akala ko talaga sobra na. Ibabalik ko na lahat ng hindi pa nabebenta, promise.",
+          "trustDelta": 0,
+          "unlocks": ["claim_sold"],
+          "risk": "low"
+        },
+        {
+          "angle": "Warn her she could be charged unless she names everyone involved",
+          "reply": "Ay, Diyos ko, huwag naman! Wala akong ibang alam, si Ernie lang. Bakit ako ang tinatakot n'yo? Ako na nga ang nagsasabi ng totoo.",
+          "trustDelta": -2,
+          "unlocks": ["claim_tanod"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_salazar",
+      "name": "Ernesto 'Ernie' Salazar, barangay tanod",
+      "reliability": "LOW",
+      "interviewSlots": 2,
+      "hidden": true,
+      "dialogue": [
+        {
+          "angle": "Ask him about the boxes sold to the store",
+          "reply": "Sige na, ako 'yon. Pero sobra naman talaga 'yon! Lahat ng nasa listahan, nabigyan na. Nabubulok lang sa bodega. Walang alam si Kap dito, ako lang.",
+          "trustDelta": 1,
+          "unlocks": ["claim_tanod", "claim_sold", "claim_captain", "claim_shortage"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask why he didn't report the extra packs",
+          "reply": "Ewan ko... Gipit lang ako, pare. Nasira ang bubong ng bahay namin sa bagyo, may sakit pa ang nanay ko. Alam kong mali. Hindi ko na itatanggi.",
+          "trustDelta": 0,
+          "unlocks": ["claim_tanod"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_pascual",
+      "name": "Kapitan Danilo Pascual, barangay captain",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask for his side on the viral post",
+          "reply": "Hindi totoo 'yan! Nagulat din ako. Pagbilang namin ng bodega kahapon, kulang ng apatnapung kahon. May tanod akong pinaghihinalaan dahil siya ang may susi noong gabing 'yon. Pinakuha ko na ang CCTV ng evacuation center; puwede n'yong hingin sa records.",
+          "trustDelta": 1,
+          "unlocks": ["claim_captain", "claim_tanod"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_cctv"]
+          }
+        },
+        {
+          "angle": "Ask whether every evacuee received a food pack",
+          "reply": "Oo. Kumpleto ang listahan, may pirma ang bawat pamilya. Kung may nagsasabing wala silang natanggap, baka hindi sila rehistrado sa evacuation center.",
+          "trustDelta": 0,
+          "unlocks": ["claim_shortage"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether he will file charges against the tanod",
+          "reply": "Nagsampa na kami ng reklamo sa pulis kaninang umaga. Suspendido na rin siya. Hindi ko pagtatakpan kahit sino, kahit tauhan ko pa.",
+          "trustDelta": 1,
+          "unlocks": ["claim_tanod"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_rosing",
+      "name": "Nanay Rosing Abad, evacuee",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask whether her family received a food pack",
+          "reply": "Wala, iho. Tatlong araw kami sa evacuation center, lugaw lang ang kinakain namin. Pinapirma pa kami sa listahan, pero ubos na raw ang food pack. Hindi lang kami; marami pa kaming ganoon.",
+          "trustDelta": 1,
+          "unlocks": ["claim_shortage"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask what she heard about who sold the goods",
+          "reply": "Sabi-sabi lang sa evacuation center, si Kap daw. Pero ewan ko, wala naman akong nakita. Ayokong magbintang ng hindi ko alam.",
+          "trustDelta": 0,
+          "unlocks": ["claim_captain"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask to photograph her hungry children for the front page",
+          "reply": "Ay, huwag na. Nakakahiya. Ayoko ng picture ng mga anak ko na ganito ang itsura. Isulat n'yo na lang ang kuwento namin.",
+          "trustDelta": -2,
+          "unlocks": ["claim_shortage"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_manalo",
+      "name": "Liza Manalo, municipal social worker (MSWDO)",
+      "reliability": "HIGH",
+      "interviewSlots": 2,
+      "exclusive": true,
+      "dialogue": [
+        {
+          "angle": "Ask how many food packs were delivered and distributed",
+          "reply": "Limandaang family food pack ang na-deliver namin sa Bagong Pag-asa. Ayon sa liquidation ng barangay, 460 ang naipamigay. Ang 40, hindi maipaliwanag, at 'yon ang nakita sa tindahan. May kopya ng bodega inventory sa records.",
+          "trustDelta": 1,
+          "unlocks": ["claim_sold"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether evacuees really went without food packs",
+          "reply": "May 23 pamilyang tumawag sa hotline namin, nagsasabing pinapirma sila pero walang natanggap. Pero may pirma sila sa listahan. Kaya iniimbestigahan pa namin kung ano talaga ang nangyari. Hindi ko pa masasabi.",
+          "trustDelta": 0,
+          "unlocks": ["claim_shortage"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_hotline"]
+          }
+        },
+        {
+          "angle": "Ask whether the captain was involved",
+          "reply": "Wala kaming ebidensya na sangkot si Kapitan. Siya pa nga ang unang nag-report sa amin na may kulang. Pero sa pulis na ang buong imbestigasyon.",
+          "trustDelta": 0,
+          "unlocks": ["claim_captain"],
+          "risk": "low",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_inventory",
+      "title": "Barangay bodega inventory",
+      "text": "BODEGA INVENTORY, Bagong Pag-asa Evacuation Center. Received from MSWDO: 500 family food packs. Distributed per signed list: 460. On hand at count: 0. Unaccounted: 40. Key log, night shift: Tanod E. Salazar. Counted and signed: Kapitan Danilo Pascual and two barangay kagawad.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_tanod": "support",
+        "claim_shortage": "contradict"
+      }
+    },
+    {
+      "id": "doc_blotter",
+      "title": "Police blotter: complaint on missing relief goods",
+      "text": "POLICE BLOTTER ENTRY. Complainant: Kapitan Danilo Pascual, Barangay Bagong Pag-asa. Respondent: Ernesto Salazar, barangay tanod. Complaint: theft and sale of forty (40) DSWD family food packs from the evacuation center bodega. Twenty-eight (28) boxes recovered at a sari-sari store in Purok 2; the store owner surrendered them voluntarily. The respondent admitted taking the boxes. No other barangay official was named in the complaint or the investigation.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_sold": "support",
+        "claim_tanod": "support",
+        "claim_captain": "contradict"
+      }
+    },
+    {
+      "id": "doc_receipt",
+      "title": "Handwritten store receipt",
+      "text": "Sulat-kamay sa pahina ng kuwaderno: 'Natanggap ko ang ₱8,000 na bayad para sa 40 kahon. – Ernie S.' May petsa ng gabi matapos ang bagyo. Itinago ng may-ari ng tindahan.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_sold": "support",
+        "claim_tanod": "support"
+      },
+      "hidden": true
+    },
+    {
+      "id": "doc_cctv",
+      "title": "Evacuation center CCTV log",
+      "text": "CCTV LOG, evacuation center gate. 11:42 PM: a man in a barangay tanod vest loads boxes with DSWD markings onto a tricycle. The tricycle's plate is registered to Ernesto Salazar. No other barangay official appears on the footage that night.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_tanod": "support",
+        "claim_captain": "contradict"
+      },
+      "hidden": true
+    },
+    {
+      "id": "doc_hotline",
+      "title": "MSWDO hotline log",
+      "text": "MSWDO HOTLINE LOG. Twenty-three (23) families from the Bagong Pag-asa evacuation center report that they signed the distribution list but received no food pack. Status: for validation; the signatures on the list are being checked against the callers.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_shortage": "support"
+      },
+      "hidden": true
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim_sold",
+      "text": "Ibinenta sa isang sari-sari store ang relief packs na para sa mga nasalanta ng bagyo.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_bong", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_carmen", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_salazar", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_manalo", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_receipt", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_blotter", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_captain",
+      "text": "Si Kapitan Pascual ang nagbenta ng relief goods.",
+      "truthStatus": "FALSE",
+      "evidence": [
+        { "sourceId": "npc_bong", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_rosing", "stance": "neutral", "strength": 1 },
+        { "sourceId": "npc_carmen", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_salazar", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_pascual", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_manalo", "stance": "contradict", "strength": 2 },
+        { "sourceId": "doc_cctv", "stance": "contradict", "strength": 3 },
+        { "sourceId": "doc_blotter", "stance": "contradict", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_tanod",
+      "text": "Isang barangay tanod ang naglabas at nagbenta ng 40 kahon ng relief packs.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_carmen", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_salazar", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_pascual", "stance": "support", "strength": 1 },
+        { "sourceId": "doc_inventory", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_receipt", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_cctv", "stance": "support", "strength": 3 },
+        { "sourceId": "doc_blotter", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_shortage",
+      "text": "May mga evacuee na walang natanggap na food pack dahil sa pagbebenta ng relief goods.",
+      "truthStatus": "CONTESTED",
+      "evidence": [
+        { "sourceId": "npc_rosing", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_salazar", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_pascual", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_manalo", "stance": "neutral", "strength": 1 },
+        { "sourceId": "doc_inventory", "stance": "contradict", "strength": 2 },
+        { "sourceId": "doc_hotline", "stance": "support", "strength": 2 }
+      ],
+      "verificationRequired": true
+    }
+  ],
+  "publishOptions": [
+    {
+      "headline": "Kapitan, ibinenta ang ayuda ng mga nasalanta!",
+      "claimIds": ["claim_captain"]
+    },
+    {
+      "headline": "Relief goods para sa evacuees, ibinebenta sa tindahan",
+      "claimIds": ["claim_sold"]
+    },
+    {
+      "headline": "Tanod, nagbenta ng 40 kahon ng ayuda",
+      "claimIds": ["claim_tanod"]
+    },
+    {
+      "headline": "Evacuees sa Bagong Pag-asa, walang natanggap na food pack",
+      "claimIds": ["claim_shortage"]
+    },
+    {
+      "headline": "Hindi si Kapitan: tanod, umaming nagbenta ng 40 kahon ng ayuda",
+      "claimIds": ["claim_sold", "claim_tanod"]
+    },
+    {
+      "headline": "Ayuda, ibinenta ng tanod; evacuees, nagrereklamong walang natanggap",
+      "claimIds": ["claim_sold", "claim_tanod", "claim_shortage"]
+    }
+  ]
+}
