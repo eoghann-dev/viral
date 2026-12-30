@@ -10,6 +10,7 @@
  */
 import {
   AmbientLight,
+  CapsuleGeometry,
   BoxGeometry,
   BufferGeometry,
   Color,
@@ -25,12 +26,14 @@ import {
   Raycaster,
   RingGeometry,
   Scene,
+  SphereGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
 import type { GraphicsQuality } from '../ui/graphics';
-import { ACCENT, PALETTE } from './palette';
+import { appearanceFor, type Appearance } from '../art/cast';
+import { ACCENT, PALETTE, hex } from './palette';
 
 export interface RoomNpc {
   readonly id: string;
@@ -95,7 +98,7 @@ export class NewsroomScene {
     this.renderer = new WebGLRenderer({ antialias: standard, powerPreference: 'low-power' });
     this.renderer.setPixelRatio(standard ? Math.min(window.devicePixelRatio, 2) : 0.75);
     this.renderer.shadowMap.enabled = standard;
-    this.renderer.setClearColor(PALETTE.floor);
+    this.renderer.setClearColor(PALETTE.cream);
     const canvas = this.renderer.domElement;
     canvas.setAttribute('aria-hidden', 'true');
 
@@ -167,63 +170,83 @@ export class NewsroomScene {
       parent.add(object);
       return object;
     };
+    const place = (mesh: Mesh, x: number, y: number, z: number) => {
+      mesh.position.set(x, y, z);
+      return add(mesh);
+    };
 
-    this.scene.add(new AmbientLight(0xffffff, 1.6));
-    const sun = new DirectionalLight(0xffffff, 1.8);
+    this.scene.add(new AmbientLight(0xffffff, 1.7));
+    const sun = new DirectionalLight(0xfff1dc, 1.7);
     sun.position.set(-4, 12, 6);
     sun.castShadow = shadows;
     sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 7, bottom: -7 });
     this.scene.add(sun);
 
-    // Floor and two low walls, cut away toward the camera.
-    const floor = box(ROOM.width, 0.1, ROOM.depth, PALETTE.floor);
-    floor.position.y = -0.05;
+    // Floor: warm boards with a rug in the middle.
+    const floor = box(ROOM.width, 0.1, ROOM.depth, PALETTE.cream);
     floor.castShadow = false;
-    add(floor);
-    const backWall = box(ROOM.width, 1.4, 0.3, PALETTE.wall);
-    backWall.position.set(0, 0.7, -ROOM.depth / 2);
-    add(backWall);
-    const sideWall = box(0.3, 1.4, ROOM.depth, PALETTE.wall);
-    sideWall.position.set(-ROOM.width / 2, 0.7, 0);
-    add(sideWall);
+    place(floor, 0, -0.05, 0);
+    for (let i = 1; i < 9; i += 1) {
+      const seam = box(ROOM.width, 0.005, 0.03, PALETTE.wood);
+      seam.castShadow = false;
+      place(seam, 0, 0.003, -ROOM.depth / 2 + i * 1);
+    }
+    const rug = box(7, 0.02, 3.6, PALETTE.teal);
+    rug.castShadow = false;
+    place(rug, 0, 0.012, 1.7);
+    const rugBorder = box(7.4, 0.015, 4, PALETTE.brick);
+    rugBorder.castShadow = false;
+    place(rugBorder, 0, 0.008, 1.7);
 
-    // Set dressing (not interactive): the editor's table, a corkboard of clippings, a press.
-    const table = box(3.2, 0.75, 1.6, PALETTE.wood);
-    table.position.set(-1.2, 0.375, -2.6);
-    add(table);
+    // Brick back wall with windows to a teal sky; a plain side wall.
+    place(box(ROOM.width, 2.4, 0.3, PALETTE.brick), 0, 1.2, -ROOM.depth / 2);
+    for (let row = 0; row < 6; row += 1) {
+      const mortar = box(ROOM.width, 0.025, 0.02, PALETTE.cream);
+      place(mortar, 0, 0.3 + row * 0.38, -ROOM.depth / 2 + 0.16);
+    }
+    for (const x of [-2.4, 0.8, 3.6]) {
+      place(box(1.5, 1.2, 0.06, PALETTE.paper), x, 1.45, -ROOM.depth / 2 + 0.17);
+      place(box(1.3, 1, 0.07, PALETTE.teal), x, 1.45, -ROOM.depth / 2 + 0.18);
+      place(box(0.06, 1, 0.08, PALETTE.paper), x, 1.45, -ROOM.depth / 2 + 0.19);
+    }
+    place(box(0.3, 2.4, ROOM.depth, PALETTE.cream), -ROOM.width / 2, 1.2, 0);
+
+    // Set dressing (not interactive): the editor's table, a corkboard, the press, a plant.
+    place(box(3.2, 0.75, 1.6, PALETTE.wood), -1.2, 0.375, -2.6);
     for (const [x, z, w] of [
       [-2.2, -2.7, 0.7],
       [-1, -2.4, 0.6],
       [0, -2.8, 0.8],
     ] as const) {
-      const paper = box(w, 0.04, 0.5, PALETTE.paper);
-      paper.position.set(x, 0.77, z);
-      add(paper);
+      place(box(w, 0.04, 0.5, PALETTE.paper), x, 0.77, z);
     }
-    const cork = box(3, 0.9, 0.08, PALETTE.wood);
-    cork.position.set(-4, 1.05, -ROOM.depth / 2 + 0.2);
-    add(cork);
-    for (const [x, y] of [
-      [-4.9, 1.2],
-      [-4.1, 0.95],
-      [-3.3, 1.2],
+    place(box(2.2, 1.1, 0.08, PALETTE.wood), -5.2, 1.4, -ROOM.depth / 2 + 0.2);
+    for (const [x, y, color] of [
+      [-5.8, 1.55, PALETTE.paper],
+      [-5.1, 1.25, PALETTE.cream],
+      [-4.5, 1.55, PALETTE.paper],
     ] as const) {
-      const clipping = box(0.5, 0.35, 0.02, PALETTE.paper);
-      clipping.position.set(x, y, -ROOM.depth / 2 + 0.25);
-      add(clipping);
+      place(box(0.5, 0.38, 0.02, color), x, y, -ROOM.depth / 2 + 0.25);
     }
-    const press = box(1.6, 1.1, 1.2, PALETTE.ink);
-    press.position.set(-5.6, 0.55, 3.2);
-    add(press);
+    place(box(0.2, 0.2, 0.02, PALETTE.brick), -5.1, 1.62, -ROOM.depth / 2 + 0.26);
+    place(box(1.6, 1.1, 1.2, PALETTE.navy), -5.6, 0.55, 3.2);
+    place(box(1.7, 0.12, 0.5, PALETTE.paper), -5.6, 1.16, 3.2);
+    place(new Mesh(new CylinderGeometry(0.3, 0.24, 0.5, 8), flat(PALETTE.brick)), 6.2, 0.25, 3.4);
+    place(new Mesh(new IcosahedronGeometry(0.55, 0), flat(PALETTE.teal)), 6.2, 0.95, 3.4);
 
     // Records desk: a desk, a filing cabinet, and stacks of paper.
     const desk = new Group();
     const top = box(2.6, 0.8, 1.2, PALETTE.wood);
     top.position.y = 0.4;
-    const cabinet = box(0.9, 1.3, 0.9, PALETTE.wall);
+    const cabinet = box(0.9, 1.3, 0.9, PALETTE.navy);
     cabinet.position.set(1.8, 0.65, -0.1);
     desk.add(top, cabinet);
+    for (const y of [0.35, 0.8]) {
+      const drawer = box(0.7, 0.04, 0.02, PALETTE.cream);
+      drawer.position.set(1.8, y, 0.36);
+      desk.add(drawer);
+    }
     for (const [x, h] of [
       [-0.7, 0.25],
       [0.1, 0.4],
@@ -245,23 +268,19 @@ export class NewsroomScene {
       0.45,
     );
 
-    // One figure per NPC, spread across the floor.
+    // One person per NPC, spread across the floor, facing the camera.
     this.options.npcs.forEach((npc, i) => {
-      const figure = new Group();
-      const body = new Mesh(new CylinderGeometry(0.32, 0.45, 1.05, 6), flat(PALETTE.ink));
-      body.position.y = 0.525;
-      const head = new Mesh(new IcosahedronGeometry(0.3, 0), flat(PALETTE.skin));
-      head.position.y = 1.35;
-      figure.add(body, head);
+      const figure = person(appearanceFor(npc.id));
       const [x, z] = npcSpot(i, this.options.npcs.length);
       figure.position.set(x, 0, z);
-      figure.rotation.y = (i % 2 === 0 ? 1 : -1) * 0.4;
+      figure.scale.setScalar(1.3);
+      figure.rotation.y = (i % 2 === 0 ? 1 : -1) * 0.25;
       add(figure);
       this.addTarget(
         npc.id,
         figure,
-        0.75,
-        new Vector3(x, 1.8, z),
+        0.85,
+        new Vector3(x, 2.65, z),
         shortName(npc.name),
         npc.detail,
         npc.name,
@@ -290,7 +309,7 @@ export class NewsroomScene {
       }),
     );
     ring.rotation.x = -Math.PI / 2;
-    ring.position.set(group.position.x + ringOffsetX, 0.02, group.position.z);
+    ring.position.set(group.position.x + ringOffsetX, 0.04, group.position.z);
     this.scene.add(ring);
 
     const label = document.createElement('button');
@@ -418,6 +437,95 @@ export class NewsroomScene {
     };
     this.frame = requestAnimationFrame(step);
   }
+}
+
+/** A low-poly person in the character's colours (head, hair, eyes, arms, legs, headwear). */
+function person(look: Appearance): Group {
+  const group = new Group();
+  const skin = hex(look.skin);
+  const hair = hex(look.hair);
+  const clothes = hex(look.clothes);
+  const part = (mesh: Mesh, x: number, y: number, z: number) => {
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  };
+
+  // Legs and shoes.
+  for (const side of [-1, 1]) {
+    part(
+      new Mesh(new CylinderGeometry(0.1, 0.09, 0.62, 6), flat(PALETTE.ink)),
+      side * 0.13,
+      0.31,
+      0,
+    );
+    part(box(0.16, 0.08, 0.26, PALETTE.ink), side * 0.13, 0.04, 0.05);
+  }
+  // Torso (and an apron or a jacket front).
+  part(new Mesh(new CylinderGeometry(0.27, 0.32, 0.66, 8), flat(clothes)), 0, 0.95, 0);
+  if (look.outfit === 'apron') part(box(0.4, 0.5, 0.04, PALETTE.cream), 0, 0.9, 0.3);
+  if (look.outfit === 'blazer') part(box(0.12, 0.5, 0.04, PALETTE.paper), 0, 1.02, 0.29);
+  // Arms with hands.
+  for (const side of [-1, 1]) {
+    const arm = part(
+      new Mesh(new CapsuleGeometry(0.075, 0.46, 3, 6), flat(clothes)),
+      side * 0.36,
+      0.96,
+      0,
+    );
+    arm.rotation.z = side * 0.12;
+    part(new Mesh(new IcosahedronGeometry(0.075, 0), flat(skin)), side * 0.4, 0.66, 0);
+  }
+  // Neck, head, eyes.
+  part(new Mesh(new CylinderGeometry(0.08, 0.09, 0.12, 6), flat(skin)), 0, 1.33, 0);
+  part(new Mesh(new IcosahedronGeometry(0.25, 1), flat(skin)), 0, 1.6, 0);
+  for (const side of [-1, 1]) {
+    part(new Mesh(new IcosahedronGeometry(0.035, 0), flat(PALETTE.ink)), side * 0.09, 1.63, 0.22);
+  }
+  if (look.glasses) part(box(0.3, 0.03, 0.02, PALETTE.ink), 0, 1.64, 0.25);
+  if (look.facialHair !== 'none') {
+    part(
+      box(
+        look.facialHair === 'beard' ? 0.28 : 0.16,
+        look.facialHair === 'beard' ? 0.14 : 0.04,
+        0.06,
+        hair,
+      ),
+      0,
+      look.facialHair === 'beard' ? 1.46 : 1.52,
+      0.2,
+    );
+  }
+  // Hair.
+  if (look.hairStyle !== 'bald') {
+    const cap = part(
+      new Mesh(new SphereGeometry(0.27, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2.1), flat(hair)),
+      0,
+      1.62,
+      -0.02,
+    );
+    cap.rotation.x = -0.25;
+  }
+  if (look.hairStyle === 'long') part(box(0.44, 0.42, 0.14, hair), 0, 1.45, -0.16);
+  if (look.hairStyle === 'bun')
+    part(new Mesh(new IcosahedronGeometry(0.12, 0), flat(hair)), 0, 1.86, -0.12);
+  // Headwear.
+  if (look.headwear !== 'none') {
+    const color = hex(look.headwearColor);
+    const crown = part(
+      new Mesh(new SphereGeometry(0.27, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2.6), flat(color)),
+      0,
+      1.67,
+      -0.02,
+    );
+    crown.scale.y = look.headwear === 'helmet' ? 1.1 : 0.9;
+    const brim =
+      look.headwear === 'helmet'
+        ? new CylinderGeometry(0.38, 0.38, 0.04, 10)
+        : new BoxGeometry(0.32, 0.03, 0.22);
+    part(new Mesh(brim, flat(color)), 0, 1.76, look.headwear === 'helmet' ? 0 : 0.22);
+  }
+  return group;
 }
 
 function flat(color: number): MeshLambertMaterial {
