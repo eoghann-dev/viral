@@ -15,6 +15,7 @@ export interface InterviewView {
   /** The reply to the last question asked, if any. */
   readonly lastReply?: { readonly angle: string; readonly reply: string };
   readonly onAsk: (npcId: string, choiceIndex: number) => void;
+  readonly onGoToPublish: () => void;
 }
 
 /** Interview Screen (F12): an NPC's dialogue choices, the remaining budget, and the reply. */
@@ -75,7 +76,13 @@ export function renderInterview(view: InterviewView): HTMLElement {
 
   const main = document.createElement('div');
   main.className = 'interview-main';
-  main.append(label, title, budget, reply, choices, out);
+  const toPublish = document.createElement('button');
+  toPublish.type = 'button';
+  toPublish.className = 'primary';
+  toPublish.textContent = 'Write the front page';
+  toPublish.addEventListener('click', view.onGoToPublish);
+
+  main.append(label, title, budget, reply, choices, out, toPublish);
 
   screen.append(main, renderClaimsList(scenario, state));
   return screen;

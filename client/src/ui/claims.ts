@@ -1,4 +1,4 @@
-import { claimStateOf, type ClaimState, type InterviewState, type Scenario } from '@viral/engine';
+import { claimStateOf, type ClaimState, type PlayerEvidence, type Scenario } from '@viral/engine';
 
 /** F13 wording and colour per state (research/tables/tbl03_claim_state_vocabulary.md). */
 const BADGES: Record<Exclude<ClaimState, 'UNHEARD'>, string> = {
@@ -8,8 +8,16 @@ const BADGES: Record<Exclude<ClaimState, 'UNHEARD'>, string> = {
   CONTESTED: 'Contested',
 };
 
+/** A claim-state badge with the F13 label and colour; empty text for UNHEARD. */
+export function renderBadge(state: ClaimState): HTMLElement {
+  const badge = document.createElement('span');
+  badge.className = `badge badge-${state.toLowerCase()}`;
+  badge.textContent = state === 'UNHEARD' ? 'Unheard' : BADGES[state];
+  return badge;
+}
+
 /** The claims the player has heard, each with its state badge. Unheard claims are hidden. */
-export function renderClaimsList(scenario: Scenario, state: InterviewState): HTMLElement {
+export function renderClaimsList(scenario: Scenario, state: PlayerEvidence): HTMLElement {
   const panel = document.createElement('aside');
   panel.className = 'claims';
   panel.setAttribute('aria-labelledby', 'claims-title');
@@ -26,9 +34,7 @@ export function renderClaimsList(scenario: Scenario, state: InterviewState): HTM
 
     const item = document.createElement('li');
     item.className = 'claim';
-    const badge = document.createElement('span');
-    badge.className = `badge badge-${claimState.toLowerCase()}`;
-    badge.textContent = BADGES[claimState];
+    const badge = renderBadge(claimState);
     const text = document.createElement('span');
     text.textContent = claim.text;
     item.append(badge, text);

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import mvp from '@viral/scenarios/mvp.json';
 import { loadScenario } from '../scenario/loader';
 import type { Scenario } from '../scenario/types';
+import { claimStateOf } from '../verification/claimState';
 import {
   askQuestion,
   canAsk,
-  claimStateOf,
   remainingSlots,
   startInterviews,
   type InterviewResult,
