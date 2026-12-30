@@ -54,7 +54,7 @@ This log is the dated record of decisions, panel feedback, and next actions for 
 - **Decision or feedback:** Use plain `ws` (Node.js) for the match server and host it on Render's free web service; keep a lab-PC fallback (`npm run lab`) that serves the game and the rooms on the school network. The multiplayer flow is reporter name → lobby (create or join) → room code.
 - **Rationale / evidence:** Only free options were considered. `ws` fits event-only sync and server-held ground truth and is simple to test; Render runs the Node server unchanged. Render's free tier sleeps after 15 minutes idle and takes up to about a minute to wake, so the game wakes it when Multiplayer opens. Colyseus Cloud has no free tier; Cloudflare Durable Objects is free but uses a different runtime; Koyeb and Fly.io have no reliable free tier for new accounts.
 - **Affected artifacts:** `docs/specs/decisions.md`, `docs/specs/architecture.md`, `TICKETS.md` (T-017), `notes/open_questions.md` (OQ-14).
-- **Next action(s):** Create the Render service from `render.yaml` and set the `MATCH_SERVER_URL` repository variable — Leader/Programmer — before the first 1v1 playtest.
+- **Next action(s):** Done 2026-12-30: the Render service runs at https://viral-match.onrender.com and the deployed game uses it (`MATCH_SERVER_URL`). Next: T-018, the shared tip and opponent status — Leader/Programmer.
 
 ### YYYY-MM-DD — Weekly Sync
 

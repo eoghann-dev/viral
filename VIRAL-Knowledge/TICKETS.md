@@ -27,7 +27,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-014 | Deploy the client to free static hosting           | Done        | T-009        | 2026-12-30 |
 | T-015 | Top-down placeholder newsroom in Three.js          | In Progress | T-009        |            |
 | T-016 | Offline single-player (PWA)                        | Done        | T-014        | 2026-12-30 |
-| T-017 | 1v1: host and join a room by code                  | In Progress | T-013        |            |
+| T-017 | 1v1: host and join a room by code                  | Done        | T-013        | 2026-12-30 |
 | T-018 | 1v1: shared tip and opponent status                | Todo        | T-017        |            |
 | T-019 | 1v1: exclusive sources, first claim wins           | Todo        | T-018        |            |
 | T-020 | 1v1: server scoring and head-to-head reveal        | Todo        | T-019        |            |
@@ -303,7 +303,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 Flow requested by the user (2026-12-30): enter a reporter name, then create or join a lobby, then share or type the room code.
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Verified locally with a dev match server and with `npm run lab`. The ticket stays In Progress until the user creates the Render service from `render.yaml`, sets the `MATCH_SERVER_URL` Actions variable, and a duel room is opened from the deployed game.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Verified locally with a dev match server and with `npm run lab`. The user created the Render service from `render.yaml` (https://viral-match.onrender.com) and Claude set the `MATCH_SERVER_URL` Actions variable and redeployed (2026-12-30). On the live game, two players in separate browser sessions created and joined a room, saw "Opponent connected", got the full-room and host-left messages, and no console errors appeared.
 
 **Acceptance criteria**
 - [x] `server/` workspace: a Node.js WebSocket server that creates a room and returns a short room code.
@@ -311,7 +311,7 @@ Flow requested by the user (2026-12-30): enter a reporter name, then create or j
 - [x] Lobby screen: Host shows the code; Join takes a code; both see "opponent connected".
 - [x] A wrong or full room code gives a clear error (server test).
 - [x] The host leaving closes the room and tells the guest; an unreachable server gives a clear message and leaves single-player unaffected.
-- [ ] The server runs locally with one command (lab fallback) and on the chosen host. (Local: `npm run lab`, done; Render: pending the user's setup.)
+- [x] The server runs locally with one command (lab fallback: `npm run lab`) and on the chosen host (Render: https://viral-match.onrender.com).
 
 ---
 
