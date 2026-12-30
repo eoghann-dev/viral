@@ -231,13 +231,21 @@ function renderConfirm(
 function describeWarning(warning: EthicsWarning, scenario: Scenario): string {
   const claim = scenario.claims.find((c) => c.id === warning.claimId)?.text ?? warning.claimId;
   const npc = scenario.npcs.find((n) => n.id === warning.npcId)?.name ?? warning.npcId;
+  const names = (ids: readonly string[] | undefined) =>
+    (ids ?? [])
+      .map((id) => scenario.npcs.find((n) => n.id === id)?.name.split(',')[0] ?? id)
+      .join(', ');
+  const mentioned =
+    warning.code !== 'RISKY_DIALOGUE' && warning.mentionedBy
+      ? ` ${names(warning.mentionedBy)} only mentioned it, without confirming it, so that does not count as backing.`
+      : '';
   switch (warning.code) {
     case 'RISKY_DIALOGUE':
       return `You heard "${claim}" by choosing "${warning.angle}" with ${npc}, an approach marked ${warning.risk} risk. Consider how you got this and whether you can stand behind it.`;
     case 'SINGLE_ANONYMOUS_SOURCE':
-      return `"${claim}" relies on one anonymous source (${npc}) and nothing else.`;
+      return `"${claim}" relies on one anonymous source (${npc}) and nothing else.${mentioned}`;
     case 'SINGLE_LOW_SOURCE':
-      return `"${claim}" rests on a single low-reliability source (${npc}). Publishing it as fact risks a retraction.`;
+      return `"${claim}" rests on a single low-reliability source (${npc}).${mentioned} Publishing it as fact risks a retraction.`;
   }
 }
 

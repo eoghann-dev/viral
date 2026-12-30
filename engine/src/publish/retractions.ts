@@ -8,6 +8,7 @@ import {
   claimStateOf,
   type PlayerEvidence,
   type Side,
+  type SourceEvidence,
 } from '../verification/claimState';
 
 /** Points for one retraction (tbl04). */
@@ -34,6 +35,8 @@ export interface Retraction {
   /** The side the front page presented (one-sided publication only). */
   readonly presented: Side;
   readonly truthStatus: TruthStatus;
+  /** SINGLE_LOW_SOURCE only: NPCs who mentioned the claim without confirming it (T-022). */
+  readonly mentionedBy?: readonly string[];
 }
 
 /**
@@ -82,16 +85,46 @@ export function retractionFor(
   const claim = scenario.claims.find((c) => c.id === claimId);
   const presented = presentedSide(evidence, claimId, bothSides);
   if (!code || !claim || presented === undefined) return undefined;
+  const mentionedBy =
+    code === 'SINGLE_LOW_SOURCE' ? mentionOnlySources(scenario, evidence, claimId) : [];
   return {
     claimId,
     code,
     points: RETRACTION_PENALTY,
     presented,
     truthStatus: claim.truthStatus,
+    ...(mentionedBy.length > 0 ? { mentionedBy } : {}),
   };
 }
 
-/** The claim's only evidence is one NPC of LOW reliability: no other source, no document. */
+/**
+ * The NPC sources that back a claim, for the one-source rules (T-022): those
+ * that support or contradict it. A neutral source still makes a claim heard,
+ * but mentioning a claim without confirming it is not backing.
+ */
+export function backingSources(
+  scenario: Scenario,
+  evidence: PlayerEvidence,
+  claimId: string,
+): SourceEvidence[] {
+  return claimEvidence(scenario, evidence, claimId).sources.filter((s) => s.stance !== 'neutral');
+}
+
+/** Ids of the NPCs the player heard the claim from who stayed neutral on it (T-022). */
+export function mentionOnlySources(
+  scenario: Scenario,
+  evidence: PlayerEvidence,
+  claimId: string,
+): string[] {
+  return claimEvidence(scenario, evidence, claimId)
+    .sources.filter((s) => s.stance === 'neutral')
+    .map((s) => s.sourceId);
+}
+
+/**
+ * The claim's only backing is one NPC of LOW reliability: no other source that
+ * takes a side, no document. Neutral sources do not count (T-022).
+ */
 export function restsOnSingleLowSource(
   scenario: Scenario,
   evidence: PlayerEvidence,
@@ -99,7 +132,7 @@ export function restsOnSingleLowSource(
 ): boolean {
   const gathered = claimEvidence(scenario, evidence, claimId);
   const documents = gathered.documents.filter((doc) => doc.stance !== 'neutral');
-  const [only, ...others] = gathered.sources;
+  const [only, ...others] = backingSources(scenario, evidence, claimId);
   return (
     only !== undefined &&
     others.length === 0 &&

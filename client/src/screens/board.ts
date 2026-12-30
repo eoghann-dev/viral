@@ -67,7 +67,10 @@ export function renderBoard(view: BoardView): HTMLElement {
     for (const source of gathered.sources) {
       const npc = scenario.npcs.find((n) => n.id === source.sourceId);
       const item = document.createElement('li');
-      item.textContent = `${npc?.name ?? source.sourceId} · ${source.reliability} reliability · ${source.stance}`;
+      // A neutral source mentions the claim but does not back it (T-022).
+      const stance = source.stance === 'neutral' ? "mentions, doesn't confirm" : source.stance;
+      item.textContent = `${npc?.name ?? source.sourceId} · ${source.reliability} reliability · ${stance}`;
+      if (source.stance === 'neutral') item.classList.add('mention-only');
       if (source.crossReferenced) {
         const linked = document.createElement('span');
         linked.className = 'linked';

@@ -7,7 +7,12 @@ import type { RoundState } from '../round/controller';
 import { evidenceOf } from '../round/controller';
 import type { Scenario } from '../scenario/types';
 import { claimEvidence } from '../verification/claimState';
-import { presentedSide, restsOnSingleLowSource } from './retractions';
+import {
+  backingSources,
+  mentionOnlySources,
+  presentedSide,
+  restsOnSingleLowSource,
+} from './retractions';
 import type { FrontPage } from './scorer';
 
 /** Dialogue-choice risk values that raise no warning. Any other value does. */
@@ -23,16 +28,20 @@ export type EthicsWarning =
       readonly risk: string;
     }
   | {
-      /** A selected claim's only evidence is one anonymous source. */
+      /** A selected claim's only backing is one anonymous source. */
       readonly code: 'SINGLE_ANONYMOUS_SOURCE';
       readonly claimId: string;
       readonly npcId: string;
+      /** NPCs who mentioned the claim without confirming it (T-022), if any. */
+      readonly mentionedBy?: readonly string[];
     }
   | {
       /** A selected claim, published as fact, rests on one LOW-reliability source (tbl04). */
       readonly code: 'SINGLE_LOW_SOURCE';
       readonly claimId: string;
       readonly npcId: string;
+      /** NPCs who mentioned the claim without confirming it (T-022), if any. */
+      readonly mentionedBy?: readonly string[];
     };
 
 /** Warnings for a draft front page, in front-page order; empty for a clean draft. */
@@ -62,17 +71,25 @@ export function ethicsWarnings(
 
     const gathered = claimEvidence(scenario, evidence, claimId);
     const documents = gathered.documents.filter((doc) => doc.stance !== 'neutral');
-    const [only, ...others] = gathered.sources;
+    // Neutral sources mention the claim but do not back it (T-022).
+    const [only, ...others] = backingSources(scenario, evidence, claimId);
+    const mentioned = mentionOnlySources(scenario, evidence, claimId);
+    const mentionedBy = mentioned.length > 0 ? { mentionedBy: mentioned } : {};
     if (only && others.length === 0 && documents.length === 0) {
       if (scenario.npcs.find((n) => n.id === only.sourceId)?.anonymous) {
-        warnings.push({ code: 'SINGLE_ANONYMOUS_SOURCE', claimId, npcId: only.sourceId });
+        warnings.push({
+          code: 'SINGLE_ANONYMOUS_SOURCE',
+          claimId,
+          npcId: only.sourceId,
+          ...mentionedBy,
+        });
       }
       const bothSides = page.bothSides?.includes(claimId) ?? false;
       if (
         presentedSide(evidence, claimId, bothSides) !== undefined &&
         restsOnSingleLowSource(scenario, evidence, claimId)
       ) {
-        warnings.push({ code: 'SINGLE_LOW_SOURCE', claimId, npcId: only.sourceId });
+        warnings.push({ code: 'SINGLE_LOW_SOURCE', claimId, npcId: only.sourceId, ...mentionedBy });
       }
     }
   }
