@@ -1,7 +1,9 @@
 /**
- * Illustrated character portraits (SVG), head and shoulders, in a flat
- * storybook style. Built from the character's appearance (./cast.ts) with a
- * few expressions. Decorative: the name is always given as text beside it.
+ * Illustrated character portraits (SVG), head and shoulders, built from the
+ * character's appearance (./cast.ts) with a few expressions. Two styles:
+ * `ink` (default), a newspaper caricature: a big head on a small body, inked
+ * outlines, and tones as halftone dots and hatching on newsprint; and `color`,
+ * the flat storybook version. Decorative: the name is always given as text.
  */
 import { COLORS, type Appearance, type Expression } from './cast';
 
@@ -18,30 +20,111 @@ function shade(hex: string, amount: number): string {
   return `#${((channel(16) << 16) | (channel(8) << 8) | channel(0)).toString(16).padStart(6, '0')}`;
 }
 
+export type PortraitStyle = 'ink' | 'color';
+
+/** Newsprint paper and ink for the `ink` style. */
+export const NEWSPRINT = { paper: '#f4ecd8', ink: '#221f1c' } as const;
+
+let patternCount = 0;
+
 export function renderPortrait(
   look: Appearance,
   expression: Expression = 'neutral',
   className = 'portrait',
+  style: PortraitStyle = 'ink',
 ): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('viewBox', '0 0 200 240');
-  svg.setAttribute('class', className);
+  svg.setAttribute('class', `${className} portrait-${style}`);
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
-  svg.innerHTML = [
+  const neck = `<rect x="88" y="138" width="24" height="26" rx="6" fill="${shade(look.skin, -0.12)}"/>`;
+  const head = [
     hairBack(look),
-    body(look),
-    `<rect x="88" y="138" width="24" height="26" rx="6" fill="${shade(look.skin, -0.12)}"/>`,
     ears(look),
     `<ellipse cx="100" cy="108" rx="40" ry="46" fill="${look.skin}"/>`,
     hairFront(look),
-    face(look, expression),
+    face(look, expression, style === 'color'),
+    style === 'ink' ? inkNose() : '',
     facialHair(look),
     look.glasses ? glasses() : '',
     headwear(look),
-    accessory(look),
   ].join('');
+  if (style === 'color') {
+    svg.innerHTML = [body(look), neck, head, accessory(look)].join('');
+    return svg;
+  }
+  // Caricature: a head a fifth bigger, kept on its neck, over a narrower body.
+  patternCount += 1;
+  const id = `ink${patternCount}`;
+  svg.innerHTML = [
+    inkPatterns(id),
+    `<g transform="translate(100 240) scale(0.86 0.9) translate(-100 -240)">${body(look)}${accessory(look)}</g>`,
+    `<g transform="translate(100 150) scale(1.2) translate(-100 -150)">${neck}${head}</g>`,
+  ].join('');
+  inkOver(svg, id, [look.skin, shade(look.skin, -0.12), shade(look.skin, -0.08)]);
   return svg;
+}
+
+/** Halftone dots and hatching for the ink style (ids are unique per portrait). */
+function inkPatterns(id: string): string {
+  const { ink, paper } = NEWSPRINT;
+  const dots = (name: string, gap: number, r: number) =>
+    `<pattern id="${id}-${name}" width="${gap}" height="${gap}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${gap}" height="${gap}" fill="${paper}"/><circle cx="${gap / 2}" cy="${gap / 2}" r="${r}" fill="${ink}"/></pattern>`;
+  const hatch = `<pattern id="${id}-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${paper}"/><line x1="0" y1="0" x2="0" y2="5" stroke="${ink}" stroke-width="2.4"/></pattern>`;
+  const cross = `<pattern id="${id}-cross" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${paper}"/><path d="M0 0 V5 M0 0 H5" stroke="${ink}" stroke-width="2.4"/></pattern>`;
+  return `<defs>${dots('light', 5, 0.9)}${dots('mid', 4.5, 1.5)}${hatch}${cross}</defs>`;
+}
+
+/**
+ * Turns the colour drawing into ink: each fill becomes paper, halftone, hatching,
+ * or solid ink by its lightness, and every shape gets an inked outline.
+ */
+function inkOver(svg: SVGSVGElement, id: string, skins: readonly string[]): void {
+  const { ink, paper } = NEWSPRINT;
+  for (const node of Array.from(svg.querySelectorAll('path, rect, circle, ellipse, line'))) {
+    if (node.closest('pattern')) continue;
+    const fill = node.getAttribute('fill');
+    const stroke = node.getAttribute('stroke');
+    if (node.getAttribute('opacity') !== null) {
+      node.remove(); // soft colour touches (blush) have no place in ink
+      continue;
+    }
+    if (fill && fill !== 'none') {
+      // Skin is shaded one step lighter, so faces stay readable.
+      node.setAttribute('fill', tone(fill, id, skins.includes(fill) ? 0.14 : 0));
+      if (!stroke) {
+        node.setAttribute('stroke', ink);
+        node.setAttribute('stroke-width', '2.2');
+        node.setAttribute('stroke-linejoin', 'round');
+      }
+    }
+    if (stroke && stroke !== 'none') {
+      node.setAttribute('stroke', lightness(stroke) > 0.8 ? paper : ink);
+    }
+  }
+}
+
+function tone(hex: string, id: string, lift = 0): string {
+  const l = lightness(hex) + lift;
+  if (l > 0.8) return NEWSPRINT.paper;
+  if (l > 0.62) return `url(#${id}-light)`;
+  if (l > 0.45) return `url(#${id}-mid)`;
+  if (l > 0.3) return `url(#${id}-hatch)`;
+  if (l > 0.18) return `url(#${id}-cross)`;
+  return NEWSPRINT.ink;
+}
+
+/** Relative lightness (0–1) of a #rrggbb colour. */
+function lightness(hex: string): number {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return 0.5;
+  const n = Number.parseInt(hex.slice(1), 16);
+  return (0.299 * ((n >> 16) & 0xff) + 0.587 * ((n >> 8) & 0xff) + 0.114 * (n & 0xff)) / 255;
+}
+
+/** The caricaturist's nose: bigger and drawn in line. */
+function inkNose(): string {
+  return `<path d="M101 100 Q90 122 96 127 Q102 130 108 125" fill="none" stroke="${COLORS.ink}" stroke-width="3.4" stroke-linecap="round"/>`;
 }
 
 function body(look: Appearance): string {
@@ -93,7 +176,7 @@ function hairFront(look: Appearance): string {
   }
 }
 
-function face(look: Appearance, expression: Expression): string {
+function face(look: Appearance, expression: Expression, withNose = true): string {
   const ink = COLORS.ink;
   const brows: Record<Expression, string> = {
     neutral: 'M76 92 L92 91 M108 91 L124 92',
@@ -123,7 +206,9 @@ function face(look: Appearance, expression: Expression): string {
   return [
     `<path d="${brows[expression]}" fill="none" stroke="${shade(look.hair, -0.1)}" stroke-width="4" stroke-linecap="round"/>`,
     eyes,
-    `<path d="M100 108 Q96 120 101 122" fill="none" stroke="${shade(look.skin, -0.3)}" stroke-width="3" stroke-linecap="round"/>`,
+    withNose
+      ? `<path d="M100 108 Q96 120 101 122" fill="none" stroke="${shade(look.skin, -0.3)}" stroke-width="3" stroke-linecap="round"/>`
+      : '',
     cheeks,
     mouths[expression],
     sweat,

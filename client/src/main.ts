@@ -1,3 +1,4 @@
+import './fonts';
 import { loadScenario } from '@viral/engine';
 import { Game } from './game';
 import { SCENARIO_FILES } from './scenarios';

@@ -24,5 +24,5 @@
 2. Build the initial rules engine as a TypeScript package and test it with Vitest before building the 3D client.
 3. Target low-end PCs running a current desktop web browser, with no installation, and low- or zero-cost tooling.
 4. Use readable, schema-consistent JSON scenarios and provide a web form that exports scenario JSON.
-5. Use a top-down low-poly, flat-shaded 3D newsroom and illustrated 2D character portraits for interviews (visual-novel style), sharing a 5-8 color palette for scenes and clothing (skin and hair tones aside), with one interaction accent, clear silhouettes, and no photorealistic textures.
+5. Use a top-down low-poly, flat-shaded 3D newsroom and 2D character portraits drawn as newspaper ink caricatures (interviews in visual-novel style; Publish and Results laid out as a newspaper front page), sharing a 5-8 color palette for scenes and clothing (skin and hair tones aside), with one interaction accent, clear silhouettes, and no photorealistic textures.
 6. Single-player must remain playable offline after the first load (PWA).
