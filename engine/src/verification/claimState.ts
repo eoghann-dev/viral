@@ -3,10 +3,10 @@
  * state from what the player has gathered. The player never sets a state.
  *
  * Vocabulary: research/tables/tbl03_claim_state_vocabulary.md. Computed so far:
- * UNHEARD, HEARD_SINGLE_SOURCE, and DOCUMENTED. CORROBORATED (T-005) and
- * CONTESTED (T-006) are added by later tickets.
+ * UNHEARD, HEARD_SINGLE_SOURCE, CORROBORATED, and DOCUMENTED. CONTESTED is
+ * added by T-006. Precedence rules are recorded in docs/specs/decisions.md.
  */
-import type { Scenario, Stance } from '../scenario/types';
+import type { Reliability, Scenario, Stance } from '../scenario/types';
 
 export const CLAIM_STATES = [
   'UNHEARD',
@@ -20,20 +20,36 @@ export type ClaimState = (typeof CLAIM_STATES)[number];
 /** Minimum document strength that establishes DOCUMENTED (F6, tbl03 rule 3). */
 export const DOCUMENTED_MIN_STRENGTH = 3;
 
+/** Independent agreeing sources needed for CORROBORATED (F5). */
+export const CORROBORATION_MIN_SOURCES = 2;
+
+/** One NPC's evidence on a claim. */
+export interface SourceEvidence {
+  readonly sourceId: string;
+  readonly reliability: Reliability;
+  readonly stance: Stance;
+  /** Whether the player has linked this source to the claim by cross-referencing. */
+  readonly crossReferenced: boolean;
+}
+
 /** The gathered evidence on one claim. */
 export interface ClaimEvidence {
-  /** Ids of the NPCs the player heard the claim from, each once. */
-  readonly sources: readonly string[];
+  /** NPCs the player heard the claim from. */
+  readonly sources: readonly SourceEvidence[];
   /** Requested documents that take a stance on the claim. */
   readonly documents: readonly { readonly strength: number; readonly stance: Stance }[];
 }
 
 /**
- * Computes a claim's state from its gathered evidence:
- * - a supporting document of strength >= 3 makes it DOCUMENTED;
- * - otherwise any source, or any document that supports or contradicts it,
- *   makes it HEARD_SINGLE_SOURCE (contradictions become CONTESTED in T-006);
- * - otherwise it is UNHEARD. A neutral document is not evidence.
+ * Computes a claim's state from its gathered evidence, in precedence order:
+ * 1. DOCUMENTED: a supporting document of strength >= 3. Documentary
+ *    precedence: this wins even when the claim is also corroborated.
+ * 2. CORROBORATED: at least two different cross-referenced sources support the
+ *    claim, and at least one of them is MEDIUM or HIGH reliability. The same
+ *    NPC counts once; LOW + LOW does not corroborate.
+ * 3. HEARD_SINGLE_SOURCE: any source, or any document that supports or
+ *    contradicts the claim (contradictions become CONTESTED in T-006).
+ * 4. UNHEARD otherwise. A neutral document is not evidence.
  */
 export function computeClaimState(evidence: ClaimEvidence): ClaimState {
   const takesStance = evidence.documents.filter((doc) => doc.stance !== 'neutral');
@@ -42,8 +58,23 @@ export function computeClaimState(evidence: ClaimEvidence): ClaimState {
   ) {
     return 'DOCUMENTED';
   }
+  if (isCorroborated(evidence.sources)) return 'CORROBORATED';
   if (evidence.sources.length > 0 || takesStance.length > 0) return 'HEARD_SINGLE_SOURCE';
   return 'UNHEARD';
+}
+
+function isCorroborated(sources: readonly SourceEvidence[]): boolean {
+  const linked = new Map<string, Reliability>();
+  for (const source of sources) {
+    if (source.crossReferenced && source.stance === 'support') {
+      linked.set(source.sourceId, source.reliability);
+    }
+  }
+  const reliabilities = [...linked.values()];
+  return (
+    reliabilities.length >= CORROBORATION_MIN_SOURCES &&
+    reliabilities.some((reliability) => reliability !== 'LOW')
+  );
 }
 
 /** What a player has gathered, as the VerificationEngine and PublishScorer read it. */
@@ -52,6 +83,17 @@ export interface PlayerEvidence {
   readonly heardFrom: Readonly<Record<string, readonly string[]>>;
   /** Ids of the documents the player has requested, in order. */
   readonly documents: readonly string[];
+  /** Claim id → ids of the NPC sources the player has linked by cross-referencing. */
+  readonly crossReferenced: Readonly<Record<string, readonly string[]>>;
+}
+
+/**
+ * An NPC's stance on a claim it told the player: the claim's evidence entry for
+ * that NPC, or `support` when the scenario lists none.
+ */
+export function sourceStance(scenario: Scenario, claimId: string, sourceId: string): Stance {
+  const claim = scenario.claims.find((c) => c.id === claimId);
+  return claim?.evidence.find((e) => e.sourceId === sourceId)?.stance ?? 'support';
 }
 
 /** Collects the evidence on one claim from everything the player has gathered. */
@@ -60,12 +102,25 @@ export function claimEvidence(
   evidence: PlayerEvidence,
   claimId: string,
 ): ClaimEvidence {
+  const linked = evidence.crossReferenced[claimId] ?? [];
+  const sources = (evidence.heardFrom[claimId] ?? []).flatMap((sourceId): SourceEvidence[] => {
+    const npc = scenario.npcs.find((n) => n.id === sourceId);
+    if (!npc) return [];
+    return [
+      {
+        sourceId,
+        reliability: npc.reliability,
+        stance: sourceStance(scenario, claimId, sourceId),
+        crossReferenced: linked.includes(sourceId),
+      },
+    ];
+  });
   const documents = evidence.documents.flatMap((docId) => {
     const doc = scenario.documents.find((d) => d.id === docId);
     const stance = doc?.stanceMap[claimId];
     return doc && stance ? [{ strength: doc.strength, stance }] : [];
   });
-  return { sources: evidence.heardFrom[claimId] ?? [], documents };
+  return { sources, documents };
 }
 
 /** The evidence state of a claim, from what the player has gathered. */

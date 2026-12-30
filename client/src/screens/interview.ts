@@ -20,7 +20,9 @@ export interface InterviewView {
   /** The reply to the last question asked, if any. */
   readonly lastReply?: { readonly angle: string; readonly reply: string };
   readonly onAsk: (npcId: string, choiceIndex: number) => void;
+  readonly onSelectNpc: (npcId: string) => void;
   readonly onGoToDocuments: () => void;
+  readonly onGoToBoard: () => void;
   readonly onGoToPublish: () => void;
 }
 
@@ -39,6 +41,24 @@ export function renderInterview(view: InterviewView): HTMLElement {
   const title = document.createElement('h1');
   title.id = 'interview-title';
   title.textContent = npc.name;
+
+  const reliability = document.createElement('p');
+  reliability.className = 'muted';
+  reliability.textContent = `Reliability: ${npc.reliability}`;
+
+  const tabs = document.createElement('div');
+  tabs.className = 'npc-tabs';
+  tabs.setAttribute('role', 'tablist');
+  tabs.setAttribute('aria-label', 'Sources');
+  for (const other of scenario.npcs) {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', String(other.id === npc.id));
+    tab.textContent = `${other.name} (${remainingSlots(other, state)} left)`;
+    tab.addEventListener('click', () => view.onSelectNpc(other.id));
+    tabs.append(tab);
+  }
 
   const budget = document.createElement('p');
   budget.className = 'budget';
@@ -88,6 +108,12 @@ export function renderInterview(view: InterviewView): HTMLElement {
   toDocuments.textContent = 'Records desk';
   toDocuments.addEventListener('click', view.onGoToDocuments);
 
+  const toBoard = document.createElement('button');
+  toBoard.type = 'button';
+  toBoard.className = 'secondary';
+  toBoard.textContent = 'Fact-check board';
+  toBoard.addEventListener('click', view.onGoToBoard);
+
   const toPublish = document.createElement('button');
   toPublish.type = 'button';
   toPublish.className = 'primary';
@@ -96,9 +122,20 @@ export function renderInterview(view: InterviewView): HTMLElement {
 
   const nav = document.createElement('div');
   nav.className = 'nav';
-  nav.append(toDocuments, toPublish);
+  nav.append(toDocuments, toBoard, toPublish);
 
-  main.append(label, title, renderClock(view.timeRemaining), budget, reply, choices, out, nav);
+  main.append(
+    tabs,
+    label,
+    title,
+    reliability,
+    renderClock(view.timeRemaining),
+    budget,
+    reply,
+    choices,
+    out,
+    nav,
+  );
 
   screen.append(main, renderClaimsList(scenario, view.evidence));
   return screen;

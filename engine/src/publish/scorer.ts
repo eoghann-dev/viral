@@ -3,8 +3,8 @@
  * research/tables/tbl04_scoring_rubric.md): a pure function of the front page,
  * the scenario, and the player's evidence that returns a score breakdown.
  *
- * So far only per-claim points for UNHEARD, HEARD_SINGLE_SOURCE, and
- * DOCUMENTED exist. CORROBORATED (T-005), CONTESTED (T-006), penalties
+ * So far only per-claim points for UNHEARD, HEARD_SINGLE_SOURCE, CORROBORATED,
+ * and DOCUMENTED exist. CONTESTED (T-006), penalties
  * (T-007), and secondary scores (T-010) are added by later tickets.
  */
 import type { Scenario } from '../scenario/types';
@@ -23,6 +23,7 @@ export interface FrontPage {
 export const CLAIM_POINTS = {
   UNHEARD: 0,
   HEARD_SINGLE_SOURCE: 10,
+  CORROBORATED: 30,
   DOCUMENTED: 40,
 } as const satisfies Partial<Record<ClaimState, number>>;
 

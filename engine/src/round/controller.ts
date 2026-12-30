@@ -1,6 +1,7 @@
 /**
  * RoundController (docs/specs/architecture.md): owns one player's round state:
- * the deadline clock, interview progress, and requested documents. Functions
+ * the deadline clock, interview progress, requested documents, and
+ * cross-referenced sources. Functions
  * are pure: they return a new state and never mutate their inputs. The engine
  * keeps no timers; the client calls `tick` as real time passes.
  */
@@ -11,7 +12,7 @@ import {
   type InterviewState,
 } from '../interview/system';
 import type { Document, Scenario } from '../scenario/types';
-import { claimStateOf, type PlayerEvidence } from '../verification/claimState';
+import { claimStateOf, type ClaimState, type PlayerEvidence } from '../verification/claimState';
 
 /** Tunable starting values (docs/specs/architecture.md, Risks: time costs). */
 export const ROUND_CONFIG = {
@@ -25,9 +26,22 @@ export interface RoundState {
   readonly interview: InterviewState;
   /** Ids of the documents the player has requested, in order. */
   readonly documents: readonly string[];
+  /** Claim id → ids of the NPC sources linked by the cross-reference action. */
+  readonly crossReferenced: Readonly<Record<string, readonly string[]>>;
 }
 
 export type DocumentRejection = 'UNKNOWN_DOCUMENT' | 'ALREADY_REQUESTED' | 'NOT_ENOUGH_TIME';
+
+export type CrossReferenceRejection = 'UNKNOWN_CLAIM' | 'NOT_ENOUGH_SOURCES' | 'NOTHING_NEW';
+
+export type CrossReferenceResult =
+  | {
+      readonly ok: true;
+      readonly state: RoundState;
+      /** The claim's state after linking its sources. */
+      readonly claimState: ClaimState;
+    }
+  | { readonly ok: false; readonly state: RoundState; readonly reason: CrossReferenceRejection };
 
 export type AskResult =
   | {
@@ -54,6 +68,7 @@ export function startRound(scenario: Scenario): RoundState {
     timeRemaining: scenario.deadlineSeconds,
     interview: startInterviews(scenario),
     documents: [],
+    crossReferenced: {},
   };
 }
 
@@ -135,7 +150,46 @@ export function canRequestDocument(
   return requestDocument(scenario, state, documentId).ok;
 }
 
+/**
+ * Cross-references a claim (F7: free, costs no time): links every NPC source
+ * the player has heard the claim from, so the VerificationEngine can weigh
+ * them together for corroboration. Rejected, with the state unchanged, if the
+ * claim is unknown, fewer than two different sources have told it, or every
+ * heard source is already linked.
+ */
+export function crossReference(
+  scenario: Scenario,
+  state: RoundState,
+  claimId: string,
+): CrossReferenceResult {
+  const reject = (reason: CrossReferenceRejection): CrossReferenceResult => ({
+    ok: false,
+    state,
+    reason,
+  });
+  if (!scenario.claims.some((claim) => claim.id === claimId)) return reject('UNKNOWN_CLAIM');
+  const heard = state.interview.heardFrom[claimId] ?? [];
+  if (heard.length < 2) return reject('NOT_ENOUGH_SOURCES');
+  const linked = state.crossReferenced[claimId] ?? [];
+  if (heard.every((sourceId) => linked.includes(sourceId))) return reject('NOTHING_NEW');
+
+  const next: RoundState = {
+    ...state,
+    crossReferenced: { ...state.crossReferenced, [claimId]: [...heard] },
+  };
+  return { ok: true, state: next, claimState: claimStateOf(scenario, evidenceOf(next), claimId) };
+}
+
+/** Whether `crossReference` would accept this claim now. */
+export function canCrossReference(scenario: Scenario, state: RoundState, claimId: string): boolean {
+  return crossReference(scenario, state, claimId).ok;
+}
+
 /** Everything the player has gathered, for the VerificationEngine and PublishScorer. */
 export function evidenceOf(state: RoundState): PlayerEvidence {
-  return { heardFrom: state.interview.heardFrom, documents: state.documents };
+  return {
+    heardFrom: state.interview.heardFrom,
+    documents: state.documents,
+    crossReferenced: state.crossReferenced,
+  };
 }

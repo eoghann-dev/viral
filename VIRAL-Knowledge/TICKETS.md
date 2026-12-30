@@ -15,7 +15,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-002 | Interview one NPC and hear a claim                         | Done   | T-001             | 2026-12-30 |
 | T-003 | Publish a front page and see a basic score                 | Done   | T-002             | 2026-12-30 |
 | T-004 | Request a document and reach DOCUMENTED                    | Done   | T-003             | 2026-12-30 |
-| T-005 | Corroborate a claim with two independent sources           | Todo   | T-003             |      |
+| T-005 | Corroborate a claim with two independent sources           | Done   | T-003             | 2026-12-30 |
 | T-006 | Conflicting evidence becomes CONTESTED; resolve it         | Todo   | T-004, T-005      |      |
 | T-007 | Retraction penalties                                       | Todo   | T-006             |      |
 | T-008 | Ethics warning before publishing                           | Todo   | T-007             |      |
@@ -120,15 +120,16 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-003
 **Read first:** docs/specs/requirements.md (F5, F6, F7, F13); docs/specs/architecture.md (Risks: precedence rules); research/figures/fig04_claim_verification_state_machine.md
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. `mvp.json` gains Ramon (MEDIUM). Corroboration needs the player's cross-reference action: two sources heard but not linked stay `HEARD_SINGLE_SOURCE`. Rules and precedence are in decisions.md. The Interview Screen gains tabs to switch between NPCs.
 
 **Acceptance criteria**
-- [ ] The MVP scenario (or a test fixture) gains a second NPC whose choices also unlock the claim.
-- [ ] Two independent agreeing sources → `CORROBORATED` (test).
-- [ ] The same source counted twice (two choices with one NPC) stays `HEARD_SINGLE_SOURCE` (test).
-- [ ] A single LOW-reliability source cannot establish corroboration; the exact rule (e.g. LOW + MEDIUM) is written as a test name and recorded in docs/specs/decisions.md.
-- [ ] Precedence between `DOCUMENTED` and `CORROBORATED` when both apply is recorded in decisions.md and tested.
-- [ ] Scoring: `CORROBORATED` = 30 (test).
-- [ ] Fact-Check Board screen lists heard claims with their sources; the free cross-reference action links them, and the claim turns green.
+- [x] The MVP scenario (or a test fixture) gains a second NPC whose choices also unlock the claim.
+- [x] Two independent agreeing sources → `CORROBORATED` (test).
+- [x] The same source counted twice (two choices with one NPC) stays `HEARD_SINGLE_SOURCE` (test).
+- [x] A single LOW-reliability source cannot establish corroboration; the exact rule (e.g. LOW + MEDIUM) is written as a test name and recorded in docs/specs/decisions.md.
+- [x] Precedence between `DOCUMENTED` and `CORROBORATED` when both apply is recorded in decisions.md and tested.
+- [x] Scoring: `CORROBORATED` = 30 (test).
+- [x] Fact-Check Board screen lists heard claims with their sources; the free cross-reference action links them, and the claim turns green.
 
 ---
 

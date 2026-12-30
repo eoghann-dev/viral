@@ -68,7 +68,11 @@ const scenario: Scenario = loadScenario({
 
 /** A claim's state from interviews alone (no documents requested). */
 function claimStateOf(state: InterviewState, claimId: string) {
-  return stateWithEvidence(scenario, { heardFrom: state.heardFrom, documents: [] }, claimId);
+  return stateWithEvidence(
+    scenario,
+    { heardFrom: state.heardFrom, documents: [], crossReferenced: {} },
+    claimId,
+  );
 }
 
 function deepFreeze<T>(value: T): T {
@@ -197,7 +201,7 @@ describe('InterviewSystem on scenarios/mvp.json', () => {
     expect(
       stateWithEvidence(
         mvpScenario,
-        { heardFrom: result.state.heardFrom, documents: [] },
+        { heardFrom: result.state.heardFrom, documents: [], crossReferenced: {} },
         'claim_lifted_early',
       ),
     ).toBe('HEARD_SINGLE_SOURCE');
