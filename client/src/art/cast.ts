@@ -198,6 +198,51 @@ export const CAST: Readonly<Record<string, Appearance>> = {
     glasses: true,
     accessory: 'badge',
   },
+  // putok_sta_elena.json
+  npc_glenda: {
+    ...base,
+    skin: SKIN.medium,
+    hair: HAIR.brown,
+    hairStyle: 'long',
+    clothes: COLORS.brick,
+    accessory: 'necklace',
+  },
+  npc_witness: {
+    ...base,
+    skin: SKIN.light,
+    hairStyle: 'short',
+    outfit: 'polo',
+    clothes: COLORS.cream,
+  },
+  npc_castillo: {
+    ...base,
+    skin: SKIN.medium,
+    hair: HAIR.gray,
+    hairStyle: 'bun',
+    outfit: 'blazer',
+    clothes: COLORS.teal,
+    glasses: true,
+    accessory: 'earrings',
+  },
+  npc_guard: {
+    ...base,
+    skin: SKIN.deep,
+    outfit: 'uniform',
+    clothes: COLORS.ink,
+    headwear: 'cap',
+    headwearColor: COLORS.ink,
+    facialHair: 'mustache',
+    accessory: 'badge',
+  },
+  npc_villanueva: {
+    ...base,
+    skin: SKIN.medium,
+    outfit: 'uniform',
+    clothes: COLORS.navy,
+    headwear: 'cap',
+    headwearColor: COLORS.navy,
+    accessory: 'badge',
+  },
 };
 
 const FALLBACK_SKIN = Object.values(SKIN);
