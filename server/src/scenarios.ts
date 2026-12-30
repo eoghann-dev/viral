@@ -9,8 +9,15 @@ import fire from '@viral/scenarios/fire_talahiban.json';
 import ghost from '@viral/scenarios/ghost_malinis.json';
 import missing from '@viral/scenarios/missing_dorm.json';
 import mvp from '@viral/scenarios/mvp.json';
+import rice from '@viral/scenarios/plastic_rice.json';
 import putok from '@viral/scenarios/putok_sta_elena.json';
 
-export const DUEL_SCENARIOS: readonly Scenario[] = [mvp, fire, ghost, putok, ayuda, missing].map(
-  (file) => loadScenario(file),
-);
+export const DUEL_SCENARIOS: readonly Scenario[] = [
+  mvp,
+  fire,
+  ghost,
+  putok,
+  ayuda,
+  missing,
+  rice,
+].map((file) => loadScenario(file));

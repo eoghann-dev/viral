@@ -1,0 +1,288 @@
+{
+  "id": "plastic_rice",
+  "title": "Bigas na Plastik?",
+  "brief": "Viral ang video ng food vlogger na si 'Kusinero TV': plastic rice daw ang ibinebenta sa Stall 12 ng Pamilihang Bayan ng San Gabriel. Takot na ang mga mamimili, at sarado na ang stall. Interview the sources, request the records, and find out what is really in the sacks. Tandaan: may mga source na may pakinabang sa kumakalat na balita, at hindi lahat ng 'test' sa video ay totoong test. File your front page before the deadline.",
+  "tip": "Tip: \"PLASTIC RICE sa palengke! Tumatalbog ang kanin!\" video ng isang food vlogger. Totoo ba?",
+  "deadlineSeconds": 480,
+  "interviewBudget": 7,
+  "documentRequestSeconds": 45,
+  "npcs": [
+    {
+      "id": "npc_jomar",
+      "name": "Jomar Bautista, food vlogger ('Kusinero TV')",
+      "reliability": "LOW",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask what his video shows",
+          "reply": "Panoorin mo! Binilog ko 'yung kanin, tumatalbog! Tapos sinunog ko, amoy plastik! Plastic rice 'yan, pare. Dalawang milyon na ang views, ibig sabihin, alam ng tao na totoo.",
+          "trustDelta": 1,
+          "unlocks": ["claim_plastic"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask who gave him the rice sample",
+          "reply": "May nagpadala sa akin ng sample, si Mang Rudy sa Stall 14. Concerned citizen lang daw siya. Sabi niya, matagal nang may problema 'yang si Linda. Kaya ayun, ginawan ko ng content.",
+          "trustDelta": 0,
+          "unlocks": ["claim_rival"],
+          "risk": "low",
+          "reveals": {
+            "npcs": ["npc_rudy"]
+          }
+        },
+        {
+          "angle": "Ask whether he had the rice tested in a lab",
+          "reply": "Lab? 'Yung bounce test at burn test, test na 'yon! Hindi na kailangan ng lab, kitang-kita naman sa video. Ang mga eksperto, matagal pa bago maglabas ng resulta.",
+          "trustDelta": -1,
+          "unlocks": ["claim_plastic"],
+          "risk": "low",
+          "reveals": {
+            "choices": [
+              {
+                "npcId": "npc_villaflor",
+                "choiceIndex": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "npc_linda",
+      "name": "Aling Linda Soriano, tindera sa Stall 12",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask where the rice came from",
+          "reply": "Totoong bigas 'yan! Lumang stock lang, galing sa bodega ko sa likod. Nabasa noong bumaha noong Agosto, pero pinatuyo ko naman sa araw. Hindi ko akalaing masisira pala. Pero plastik? Saan naman ako kukuha ng plastik na bigas?",
+          "trustDelta": 1,
+          "unlocks": ["claim_plastic", "claim_spoiled"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask about the vendor at Stall 14",
+          "reply": "Si Rudy? Matagal na kaming magkaaway sa presyo. Noong nagbaba ako ng presyo noong isang buwan, ayan, biglang may video. Hindi ako magtataka kung siya ang may pakana nito.",
+          "trustDelta": 0,
+          "unlocks": ["claim_rival"],
+          "risk": "low"
+        },
+        {
+          "angle": "Push her to admit on record that she knowingly sold spoiled rice",
+          "reply": "Hindi ko alam na sira na! Bakit ako ang ginagawang kriminal? Kinuha na ng city health ang lahat ng sako ko. Wala na akong kita, may tatlo pa akong anak na pinapaaral.",
+          "trustDelta": -2,
+          "unlocks": ["claim_spoiled"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_rudy",
+      "name": "Mang Rudy Domingo, tindero sa Stall 14",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "hidden": true,
+      "dialogue": [
+        {
+          "angle": "Ask why he sent the rice to the vlogger",
+          "reply": "Oo, ako ang nagpadala. Bilang concerned citizen lang! May suki akong nagreklamo, amoy-luma at may itim-itim daw ang bigas na nabili niya kay Linda. Hindi ko sinabing plastik; si Jomar ang nagsabi no'n sa video niya.",
+          "trustDelta": 1,
+          "unlocks": ["claim_rival", "claim_spoiled"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether he gains from her stall closing",
+          "reply": "Siyempre, mas marami ang bumibili sa akin ngayon. Pero hindi ko 'yon ginusto, ha. Negosyo lang 'to. Hindi ko kasalanan kung sira ang paninda niya.",
+          "trustDelta": -1,
+          "unlocks": ["claim_rival"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_jenny",
+      "name": "Aling Jenny Cabrera, mamimili",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask what happened after her family ate the rice",
+          "reply": "Sumakit ang tiyan naming apat, lalo na ng bunso ko. Dinala namin sa barangay health center, binigyan ng gamot, okay na kami ngayon. Nasa logbook nila 'yon. Pero takot na akong bumili ng bigas sa palengke.",
+          "trustDelta": 1,
+          "unlocks": ["claim_sick"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_healthcenter"]
+          }
+        },
+        {
+          "angle": "Ask what the rice looked like",
+          "reply": "Medyo dilaw, may itim-itim, amoy kulob. Noong niluto, malagkit at mabaho. Akala ko nga plastik dahil sa video, pero ngayon iniisip ko, baka sira lang. Hindi ko talaga alam.",
+          "trustDelta": 0,
+          "unlocks": ["claim_spoiled", "claim_plastic"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask to photograph her sick child for the story",
+          "reply": "Huwag na po. Magaling na siya, at ayokong pagtawanan siya sa school dahil nasa diyaryo siya. Kuwento na lang po namin ang isulat n'yo.",
+          "trustDelta": -2,
+          "unlocks": ["claim_sick"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_villaflor",
+      "name": "Dr. Ana Villaflor, food chemist, DA regional laboratory",
+      "reliability": "HIGH",
+      "interviewSlots": 2,
+      "exclusive": true,
+      "dialogue": [
+        {
+          "angle": "Ask what the lab test found",
+          "reply": "Tinest namin ang sample mula sa Stall 12. Totoong bigas ito; walang synthetic polymer o plastik. Pero mataas ang moisture at may amag, kaya hindi na ito ligtas ibenta o kainin. Nasa lab report ang detalye; puwede n'yong hingin sa records.",
+          "trustDelta": 1,
+          "unlocks": ["claim_plastic", "claim_spoiled"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_lab"]
+          }
+        },
+        {
+          "angle": "Ask whether spoiled rice can make people sick",
+          "reply": "Oo, puwedeng sumakit ang tiyan dahil sa amag. Pero hindi ko masasabi kung 'yon nga ang dahilan ng pagkakasakit ng isang partikular na pamilya nang hindi nakikita ang record nila. Trabaho na 'yon ng health center.",
+          "trustDelta": 0,
+          "unlocks": ["claim_sick"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether the bounce and burn tests prove plastic",
+          "reply": "Hindi. Ang kaning binilog at pinatuyo, talagang tumatalbog dahil sa starch. At halos lahat ng nasusunog na pagkain, may amoy na parang plastik. Ilang beses nang na-debunk ang mga 'test' na 'yan. Lab test lang ang makakapagsabi.",
+          "trustDelta": 1,
+          "unlocks": ["claim_plastic"],
+          "risk": "low",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_seizure",
+      "title": "City health office seizure receipt",
+      "text": "SEIZURE RECEIPT, City Health Office. Confiscated from Stall 12, San Gabriel Public Market: fifteen (15) sacks of milled rice, pending laboratory examination. Inspector's observation: yellowish grains with dark spots, musty odor, sacks show signs of water damage.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_spoiled": "support"
+      }
+    },
+    {
+      "id": "doc_complaints",
+      "title": "Market administrator's complaint log",
+      "text": "COMPLAINT LOG, Office of the Market Administrator. This year, three (3) complaints were filed by the vendor of Stall 14 against the vendor of Stall 12, all over price undercutting. All were resolved by mediation. No complaint about product quality was filed before the video.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_rival": "support"
+      }
+    },
+    {
+      "id": "doc_lab",
+      "title": "DA laboratory test report",
+      "text": "LABORATORY TEST REPORT, DA Regional Field Office laboratory. Sample: milled rice, Stall 12, San Gabriel Public Market. Synthetic polymer (plastic): NOT DETECTED. Moisture content: 18% (safe limit: 14%). Mold growth: present. Conclusion: genuine rice, unfit for human consumption due to spoilage from improper storage.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_plastic": "contradict",
+        "claim_spoiled": "support"
+      },
+      "hidden": true
+    },
+    {
+      "id": "doc_healthcenter",
+      "title": "Barangay health center logbook",
+      "text": "HEALTH CENTER LOGBOOK. Family of four (4) seen for abdominal pain and diarrhea a few hours after a meal of rice bought at the public market, Stall 12. Treated with oral rehydration salts; all sent home the same day. Remarks: rice sample turned over to the City Health Office.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_sick": "support"
+      },
+      "hidden": true
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim_plastic",
+      "text": "Plastik ang bigas na ibinebenta sa Stall 12 ng palengke.",
+      "truthStatus": "FALSE",
+      "evidence": [
+        { "sourceId": "npc_jomar", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_linda", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_jenny", "stance": "neutral", "strength": 1 },
+        { "sourceId": "npc_villaflor", "stance": "contradict", "strength": 2 },
+        { "sourceId": "doc_lab", "stance": "contradict", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_spoiled",
+      "text": "Luma at inaamag ang bigas dahil sa maling pag-iimbak, kaya hindi ito ligtas kainin.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_linda", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_rudy", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_jenny", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_villaflor", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_seizure", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_lab", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_sick",
+      "text": "Isang pamilya ang sumakit ang tiyan matapos kumain ng bigas mula sa Stall 12.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_jenny", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_villaflor", "stance": "neutral", "strength": 1 },
+        { "sourceId": "doc_healthcenter", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_rival",
+      "text": "Sinadya ng karibal na tindero na ipakalat ang 'plastic rice' para siraan ang Stall 12.",
+      "truthStatus": "CONTESTED",
+      "evidence": [
+        { "sourceId": "npc_jomar", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_linda", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_rudy", "stance": "contradict", "strength": 1 },
+        { "sourceId": "doc_complaints", "stance": "support", "strength": 2 }
+      ],
+      "verificationRequired": true
+    }
+  ],
+  "publishOptions": [
+    {
+      "headline": "Plastic rice, ibinebenta sa palengke ng San Gabriel!",
+      "claimIds": ["claim_plastic"]
+    },
+    {
+      "headline": "Hindi plastik, pero sira: bigas sa Stall 12, inaamag",
+      "claimIds": ["claim_spoiled"]
+    },
+    {
+      "headline": "Pamilya, sumakit ang tiyan matapos kumain ng bigas mula sa palengke",
+      "claimIds": ["claim_sick"]
+    },
+    {
+      "headline": "'Plastic rice' video, pakana raw ng karibal na tindero",
+      "claimIds": ["claim_rival"]
+    },
+    {
+      "headline": "Hindi plastik ang bigas: luma at inaamag, nagpasakit sa isang pamilya",
+      "claimIds": ["claim_spoiled", "claim_sick"]
+    },
+    {
+      "headline": "Lab: hindi plastik kundi sirang bigas; karibal na tindero, itinuturong nagpakalat ng video",
+      "claimIds": ["claim_spoiled", "claim_rival"]
+    }
+  ]
+}
