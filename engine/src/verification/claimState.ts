@@ -2,9 +2,8 @@
  * VerificationEngine (docs/specs/architecture.md): derives a claim's evidence
  * state from what the player has gathered. The player never sets a state.
  *
- * Vocabulary: research/tables/tbl03_claim_state_vocabulary.md. Computed so far:
- * UNHEARD, HEARD_SINGLE_SOURCE, CORROBORATED, and DOCUMENTED. CONTESTED is
- * added by T-006. Precedence rules are recorded in docs/specs/decisions.md.
+ * Vocabulary: research/tables/tbl03_claim_state_vocabulary.md. Precedence
+ * rules are recorded in docs/specs/decisions.md.
  */
 import type { Reliability, Scenario, Stance } from '../scenario/types';
 
@@ -42,17 +41,22 @@ export interface ClaimEvidence {
 
 /**
  * Computes a claim's state from its gathered evidence, in precedence order:
- * 1. DOCUMENTED: a supporting document of strength >= 3. Documentary
+ * 1. CONTESTED: the gathered evidence includes at least one piece supporting
+ *    the claim and one contradicting it, from heard sources or requested
+ *    documents. Strength, reliability, and cross-referencing do not matter:
+ *    a conflict wins even over a strength-3 supporting document.
+ * 2. DOCUMENTED: a supporting document of strength >= 3. Documentary
  *    precedence: this wins even when the claim is also corroborated.
- * 2. CORROBORATED: at least two different cross-referenced sources support the
+ * 3. CORROBORATED: at least two different cross-referenced sources support the
  *    claim, and at least one of them is MEDIUM or HIGH reliability. The same
  *    NPC counts once; LOW + LOW does not corroborate.
- * 3. HEARD_SINGLE_SOURCE: any source, or any document that supports or
- *    contradicts the claim (contradictions become CONTESTED in T-006).
- * 4. UNHEARD otherwise. A neutral document is not evidence.
+ * 4. HEARD_SINGLE_SOURCE: any source, or any document that supports or
+ *    contradicts the claim.
+ * 5. UNHEARD otherwise. A neutral document is not evidence.
  */
 export function computeClaimState(evidence: ClaimEvidence): ClaimState {
   const takesStance = evidence.documents.filter((doc) => doc.stance !== 'neutral');
+  if (isConflicting(evidence)) return 'CONTESTED';
   if (
     takesStance.some((doc) => doc.stance === 'support' && doc.strength >= DOCUMENTED_MIN_STRENGTH)
   ) {
@@ -61,6 +65,14 @@ export function computeClaimState(evidence: ClaimEvidence): ClaimState {
   if (isCorroborated(evidence.sources)) return 'CORROBORATED';
   if (evidence.sources.length > 0 || takesStance.length > 0) return 'HEARD_SINGLE_SOURCE';
   return 'UNHEARD';
+}
+
+function isConflicting(evidence: ClaimEvidence): boolean {
+  const stances = new Set<Stance>([
+    ...evidence.sources.map((source) => source.stance),
+    ...evidence.documents.map((doc) => doc.stance),
+  ]);
+  return stances.has('support') && stances.has('contradict');
 }
 
 function isCorroborated(sources: readonly SourceEvidence[]): boolean {
@@ -85,7 +97,16 @@ export interface PlayerEvidence {
   readonly documents: readonly string[];
   /** Claim id → ids of the NPC sources the player has linked by cross-referencing. */
   readonly crossReferenced: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Claim id → the side the player chose when resolving a contradiction.
+   * Recorded for scoring; it never changes the evidence state.
+   */
+  readonly chosenSides: Readonly<Record<string, Side>>;
 }
+
+/** A side of a contested claim: the claim is true, or it is false. */
+export const SIDES = ['TRUE', 'FALSE'] as const;
+export type Side = (typeof SIDES)[number];
 
 /**
  * An NPC's stance on a claim it told the player: the claim's evidence entry for

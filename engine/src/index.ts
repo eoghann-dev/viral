@@ -19,10 +19,12 @@ export {
   CORROBORATION_MIN_SOURCES,
   DOCUMENTED_MIN_STRENGTH,
   hasHeardAnyClaim,
+  SIDES,
   sourceStance,
   type ClaimEvidence,
   type ClaimState,
   type PlayerEvidence,
+  type Side,
   type SourceEvidence,
 } from './verification/claimState';
 export {
@@ -37,8 +39,10 @@ export {
   type InterviewState,
 } from './interview/system';
 export {
+  checkSide,
   CLAIM_POINTS,
   claimPoints,
+  CONTESTED_POINTS,
   DOCUMENTED_CONFIDENCE,
   frontPageIssues,
   scoreFrontPage,
@@ -47,6 +51,7 @@ export {
   type FrontPageIssue,
   type ScoreBreakdown,
   type ScoreResult,
+  type SideCheck,
 } from './publish/scorer';
 export {
   ask,
@@ -57,6 +62,7 @@ export {
   evidenceOf,
   isPastDeadline,
   requestDocument,
+  resolveContradiction,
   ROUND_CONFIG,
   startRound,
   tick,
@@ -65,5 +71,7 @@ export {
   type CrossReferenceResult,
   type DocumentRejection,
   type DocumentResult,
+  type ResolveRejection,
+  type ResolveResult,
   type RoundState,
 } from './round/controller';

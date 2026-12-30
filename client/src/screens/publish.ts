@@ -86,13 +86,40 @@ export function renderPublish(view: PublishView): HTMLElement {
     input.type = 'checkbox';
     input.id = `claim-${claim.id}`;
     input.checked = draft.claimIds.includes(claim.id);
-    input.addEventListener('change', () => {
-      const others = draft.claimIds.filter((id) => id !== claim.id);
-      update({ ...draft, claimIds: input.checked ? [...others, claim.id] : others });
-    });
     const row = labelled(input, claim.text);
     row.append(renderBadge(state));
     claims.append(row);
+
+    // A CONTESTED claim can be published with both sides (5 points) or one-sided (0).
+    let bothSides: HTMLInputElement | undefined;
+    if (state === 'CONTESTED') {
+      bothSides = document.createElement('input');
+      bothSides.type = 'checkbox';
+      bothSides.id = `both-${claim.id}`;
+      bothSides.checked = draft.bothSides?.includes(claim.id) ?? false;
+      bothSides.disabled = !input.checked;
+      const box = bothSides;
+      box.addEventListener('change', () => {
+        const others = (draft.bothSides ?? []).filter((id) => id !== claim.id);
+        update({ ...draft, bothSides: box.checked ? [...others, claim.id] : others });
+      });
+      const sub = labelled(box, 'Publish both sides of this claim');
+      sub.classList.add('sub-option');
+      claims.append(sub);
+    }
+
+    input.addEventListener('change', () => {
+      const others = draft.claimIds.filter((id) => id !== claim.id);
+      let next: FrontPage = { ...draft, claimIds: input.checked ? [...others, claim.id] : others };
+      if (bothSides) {
+        bothSides.disabled = !input.checked;
+        if (!input.checked) {
+          bothSides.checked = false;
+          next = { ...next, bothSides: (draft.bothSides ?? []).filter((id) => id !== claim.id) };
+        }
+      }
+      update(next);
+    });
   }
 
   const canPublish = hasHeardAnyClaim(scenario, evidence);
@@ -158,5 +185,9 @@ function describeIssue(issue: FrontPageIssue, scenario: Scenario): string {
       return `Unknown claim: ${issue.claimId}`;
     case 'DUPLICATE_CLAIM':
       return `This claim is ticked twice: ${claimText(issue.claimId)}`;
+    case 'BOTH_SIDES_NOT_PUBLISHED':
+      return `Tick the claim before publishing both sides of it: ${claimText(issue.claimId)}`;
+    case 'BOTH_SIDES_NOT_CONTESTED':
+      return `Only a contested claim can be published with both sides: ${claimText(issue.claimId)}`;
   }
 }

@@ -3,12 +3,16 @@
  * research/tables/tbl04_scoring_rubric.md): a pure function of the front page,
  * the scenario, and the player's evidence that returns a score breakdown.
  *
- * So far only per-claim points for UNHEARD, HEARD_SINGLE_SOURCE, CORROBORATED,
- * and DOCUMENTED exist. CONTESTED (T-006), penalties
- * (T-007), and secondary scores (T-010) are added by later tickets.
+ * Per-claim points cover every claim state. Penalties (T-007) and secondary
+ * scores (T-010) are added by later tickets.
  */
-import type { Scenario } from '../scenario/types';
-import { claimStateOf, type ClaimState, type PlayerEvidence } from '../verification/claimState';
+import type { Scenario, TruthStatus } from '../scenario/types';
+import {
+  claimStateOf,
+  type ClaimState,
+  type PlayerEvidence,
+  type Side,
+} from '../verification/claimState';
 
 /** What the player submits (Data Model: front page). */
 export interface FrontPage {
@@ -17,6 +21,11 @@ export interface FrontPage {
   readonly story: string;
   /** Claims the player publishes, each once. */
   readonly claimIds: readonly string[];
+  /**
+   * Published CONTESTED claims presented with both sides; every other
+   * published claim is presented one-sided. Each id must also be in `claimIds`.
+   */
+  readonly bothSides?: readonly string[];
 }
 
 /** Base points per claim state, for the states scored so far (F9). */
@@ -27,14 +36,23 @@ export const CLAIM_POINTS = {
   DOCUMENTED: 40,
 } as const satisfies Partial<Record<ClaimState, number>>;
 
+/** Points for a CONTESTED claim, by how it is presented (F9). */
+export const CONTESTED_POINTS = { bothSides: 5, oneSided: 0 } as const;
+
 /**
  * Confidence multiplier for DOCUMENTED claims: fixed at 1.0 for a verified
  * primary document (docs/specs/decisions.md).
  */
 export const DOCUMENTED_CONFIDENCE = 1.0;
 
-/** Points a published claim earns in `state`. */
-export function claimPoints(state: ClaimState): number {
+/**
+ * Points a published claim earns in `state`. A CONTESTED claim earns 5 with
+ * both sides and 0 one-sided; `bothSides` is ignored for other states.
+ */
+export function claimPoints(state: ClaimState, bothSides = false): number {
+  if (state === 'CONTESTED') {
+    return bothSides ? CONTESTED_POINTS.bothSides : CONTESTED_POINTS.oneSided;
+  }
   const points = (CLAIM_POINTS as Partial<Record<ClaimState, number>>)[state];
   if (points === undefined) throw new Error(`No points are defined yet for claim state ${state}`);
   return state === 'DOCUMENTED' ? points * DOCUMENTED_CONFIDENCE : points;
@@ -45,12 +63,28 @@ export type FrontPageIssue =
   | { readonly code: 'NO_CLAIMS' }
   | { readonly code: 'UNKNOWN_CLAIM'; readonly claimId: string }
   | { readonly code: 'UNHEARD_CLAIM'; readonly claimId: string }
-  | { readonly code: 'DUPLICATE_CLAIM'; readonly claimId: string };
+  | { readonly code: 'DUPLICATE_CLAIM'; readonly claimId: string }
+  | { readonly code: 'BOTH_SIDES_NOT_PUBLISHED'; readonly claimId: string }
+  | { readonly code: 'BOTH_SIDES_NOT_CONTESTED'; readonly claimId: string };
+
+/** The player's chosen side of a contested claim, checked against ground truth. */
+export interface SideCheck {
+  readonly chosen: Side;
+  readonly truthStatus: TruthStatus;
+  /**
+   * Whether the chosen side matches the ground truth. When the ground truth is
+   * itself CONTESTED, neither side is correct.
+   */
+  readonly correct: boolean;
+}
 
 export interface ClaimScore {
   readonly claimId: string;
   readonly state: ClaimState;
+  readonly bothSides: boolean;
   readonly points: number;
+  /** Present when the player chose a side of this claim on the Fact-Check Board. */
+  readonly sideCheck?: SideCheck;
 }
 
 export interface ScoreBreakdown {
@@ -92,6 +126,14 @@ export function frontPageIssues(
       issues.push({ code: 'UNHEARD_CLAIM', claimId });
     }
   }
+
+  for (const claimId of new Set(page.bothSides ?? [])) {
+    if (!page.claimIds.includes(claimId)) {
+      issues.push({ code: 'BOTH_SIDES_NOT_PUBLISHED', claimId });
+    } else if (claimStateOf(scenario, evidence, claimId) !== 'CONTESTED') {
+      issues.push({ code: 'BOTH_SIDES_NOT_CONTESTED', claimId });
+    }
+  }
   return issues;
 }
 
@@ -106,7 +148,10 @@ export function scoreFrontPage(
 
   const claims = page.claimIds.map((claimId): ClaimScore => {
     const state = claimStateOf(scenario, evidence, claimId);
-    return { claimId, state, points: claimPoints(state) };
+    const bothSides = page.bothSides?.includes(claimId) ?? false;
+    const score = { claimId, state, bothSides, points: claimPoints(state, bothSides) };
+    const sideCheck = checkSide(scenario, evidence, claimId);
+    return sideCheck ? { ...score, sideCheck } : score;
   });
   return {
     ok: true,
@@ -116,4 +161,16 @@ export function scoreFrontPage(
       total: claims.reduce((sum, claim) => sum + claim.points, 0),
     },
   };
+}
+
+/** Compares the player's chosen side of a claim, if any, with the ground truth. */
+export function checkSide(
+  scenario: Scenario,
+  evidence: PlayerEvidence,
+  claimId: string,
+): SideCheck | undefined {
+  const chosen = evidence.chosenSides[claimId];
+  const claim = scenario.claims.find((c) => c.id === claimId);
+  if (!chosen || !claim) return undefined;
+  return { chosen, truthStatus: claim.truthStatus, correct: chosen === claim.truthStatus };
 }

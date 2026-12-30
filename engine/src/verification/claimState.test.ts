@@ -117,6 +117,57 @@ describe('VerificationEngine: CORROBORATED', () => {
   });
 });
 
+describe('VerificationEngine: CONTESTED', () => {
+  it('a supporting and a contradicting source make the claim CONTESTED', () => {
+    const sources = [source('npc_a', 'LOW'), source('npc_b', 'HIGH', { stance: 'contradict' })];
+    expect(computeClaimState({ sources, documents: [] })).toBe('CONTESTED');
+  });
+
+  it('is CONTESTED even when the claim is also corroborated', () => {
+    const sources = [
+      source('npc_a', 'MEDIUM'),
+      source('npc_b', 'HIGH'),
+      source('npc_c', 'LOW', { stance: 'contradict' }),
+    ];
+    expect(computeClaimState({ sources, documents: [] })).toBe('CONTESTED');
+  });
+
+  it('CONTESTED takes precedence over DOCUMENTED: a contradicting source beats a strength-3 supporting document', () => {
+    const sources = [source('npc_a', 'LOW', { stance: 'contradict', crossReferenced: false })];
+    expect(computeClaimState({ sources, documents: [strongDoc] })).toBe('CONTESTED');
+  });
+
+  it('a strength-3 contradicting document against a supporting source makes the claim CONTESTED', () => {
+    expect(
+      computeClaimState({
+        sources: [source('npc_a', 'HIGH', { crossReferenced: false })],
+        documents: [{ strength: 3, stance: 'contradict' }],
+      }),
+    ).toBe('CONTESTED');
+  });
+
+  it('two documents with opposing stances make the claim CONTESTED', () => {
+    expect(
+      computeClaimState({
+        sources: [],
+        documents: [strongDoc, { strength: 1, stance: 'contradict' }],
+      }),
+    ).toBe('CONTESTED');
+  });
+
+  it('only contradicting evidence is not a conflict: HEARD_SINGLE_SOURCE', () => {
+    const sources = [source('npc_a', 'HIGH', { stance: 'contradict' })];
+    expect(computeClaimState({ sources, documents: [{ strength: 3, stance: 'contradict' }] })).toBe(
+      'HEARD_SINGLE_SOURCE',
+    );
+  });
+
+  it('a neutral piece of evidence does not create a conflict', () => {
+    const sources = [source('npc_a', 'HIGH', { stance: 'neutral' })];
+    expect(computeClaimState({ sources, documents: [strongDoc] })).toBe('DOCUMENTED');
+  });
+});
+
 const scenario = loadScenario({
   id: 'fixture',
   title: 'Fixture',
@@ -158,7 +209,7 @@ const scenario = loadScenario({
 });
 
 function gathered(overrides: Partial<PlayerEvidence>): PlayerEvidence {
-  return { heardFrom: {}, documents: [], crossReferenced: {}, ...overrides };
+  return { heardFrom: {}, documents: [], crossReferenced: {}, chosenSides: {}, ...overrides };
 }
 
 describe('VerificationEngine: claimEvidence and claimStateOf', () => {

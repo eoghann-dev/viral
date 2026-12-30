@@ -3,6 +3,7 @@ import {
   crossReference,
   evidenceOf,
   requestDocument,
+  resolveContradiction,
   scoreFrontPage,
   startRound,
   tick,
@@ -124,6 +125,12 @@ export class Game {
           this.round = result.state;
           this.showBoard({ claimId, claimState: result.claimState });
         },
+        onResolve: (claimId, side) => {
+          const result = resolveContradiction(this.scenario, this.round, claimId, side);
+          if (!result.ok) return;
+          this.round = result.state;
+          this.showBoard();
+        },
         onBack: () => this.showInterview(),
       }),
     );
@@ -205,6 +212,11 @@ export class Game {
   }
 
   private emptyDraft(): FrontPage {
-    return { headline: this.scenario.publishOptions[0]?.headline ?? '', story: '', claimIds: [] };
+    return {
+      headline: this.scenario.publishOptions[0]?.headline ?? '',
+      story: '',
+      claimIds: [],
+      bothSides: [],
+    };
   }
 }

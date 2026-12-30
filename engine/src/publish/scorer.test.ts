@@ -62,6 +62,7 @@ const evidence: PlayerEvidence = {
   heardFrom: { claim_a: ['npc_a'], claim_b: ['npc_a'] },
   documents: [],
   crossReferenced: {},
+  chosenSides: {},
 };
 
 function page(claimIds: string[], headline = 'A and B happened'): FrontPage {
@@ -94,8 +95,8 @@ describe('PublishScorer: scoreFrontPage', () => {
       breakdown: {
         headline: 'A and B happened',
         claims: [
-          { claimId: 'claim_a', state: 'HEARD_SINGLE_SOURCE', points: 10 },
-          { claimId: 'claim_b', state: 'HEARD_SINGLE_SOURCE', points: 10 },
+          { claimId: 'claim_a', state: 'HEARD_SINGLE_SOURCE', bothSides: false, points: 10 },
+          { claimId: 'claim_b', state: 'HEARD_SINGLE_SOURCE', bothSides: false, points: 10 },
         ],
         total: 20,
       },
@@ -161,7 +162,7 @@ describe('PublishScorer on scenarios/mvp.json', () => {
     round = crossReference(mvpScenario, round, 'claim_lifted_early').state;
     const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
     expect(result.ok && result.breakdown.claims).toEqual([
-      { claimId: 'claim_lifted_early', state: 'CORROBORATED', points: 30 },
+      { claimId: 'claim_lifted_early', state: 'CORROBORATED', bothSides: false, points: 30 },
     ]);
   });
 
@@ -179,7 +180,7 @@ describe('PublishScorer on scenarios/mvp.json', () => {
     round = requestDocument(mvpScenario, round, 'doc_lab_log').state;
     const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
     expect(result.ok && result.breakdown.claims).toEqual([
-      { claimId: 'claim_lifted_early', state: 'DOCUMENTED', points: 40 },
+      { claimId: 'claim_lifted_early', state: 'DOCUMENTED', bothSides: false, points: 40 },
     ]);
   });
 });
