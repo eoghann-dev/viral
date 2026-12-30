@@ -63,7 +63,7 @@ Root scripts: `dev` / `dev:client`, `dev:editor`, `build` (client and editor), `
 - **Risk:** Networking and exclusive-source races can expand scope; defer multiplayer until the single-player loop is stable.
 - **Assumption:** The concrete time cost for document requests, round deadline, accuracy threshold, confidence handling beyond the fixed documented multiplier, and exact secondary-score formulas will be tuned during prototyping; the supplied example values are starting points.
 - **Risk:** Scenario JSON delivered to the browser exposes ground truth to anyone using developer tools. Acceptable for single-player practice; in 1v1, send clients only unlocked content and score on the server.
-- **Risk:** Lab internet may be unreliable. Single-player must work offline through the PWA cache; 1v1 needs a connection to the match server (or a server run on one lab PC).
+- **Risk:** Lab internet may be unreliable. Single-player works offline through the PWA cache (T-016: after one online load the service worker serves every built file; see decisions.md, Offline play); 1v1 needs a connection to the match server (or a server run on one lab PC).
 - **Deployment (T-014):** the client is deployed to GitHub Pages (https://eoghann-dev.github.io/viral/) by `.github/workflows/deploy.yml` on every push to `main`, after the checks pass; see decisions.md (Static hosting).
 - **Risk:** Free hosting tiers may sleep or impose quotas. Wake the server before sessions and keep a local fallback.
 - **Assumption:** WebGL performance for a low-poly flat-shaded room is acceptable on integrated graphics; verify early on the weakest lab PC and provide a low-graphics setting.

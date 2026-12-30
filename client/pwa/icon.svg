@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- VIRAL app icon (T-016): an ink "V" on aged paper, circled in red pen.
+       Rendered to client/public/icons/*.png by client/pwa/icons.cjs. -->
+  <rect width="512" height="512" fill="#ecdcb4"/>
+  <g opacity="0.16" stroke="#1d140c" stroke-width="2">
+    <path d="M0 96h512M0 136h512M0 376h512M0 416h512"/>
+  </g>
+  <rect x="104" y="104" width="304" height="304" fill="#1d140c"/>
+  <path d="M176 168h52l28 116 28-116h52l-56 176h-48z" fill="#ecdcb4"/>
+  <path d="M120 70 C300 30 470 110 452 270 C436 420 270 470 150 420 C40 372 40 200 128 112 C170 72 230 58 300 66"
+        fill="none" stroke="#9e2b1c" stroke-width="18" stroke-linecap="round" opacity="0.9"/>
+</svg>

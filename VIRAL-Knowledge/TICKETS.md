@@ -8,34 +8,34 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 ## Status
 
-| ID    | Title                                                     | Status | Blocked by        | Done |
-|-------|-----------------------------------------------------------|--------|-------------------|------|
-| T-000 | Scaffolding: monorepo, tooling, test runner                | Done   | —                 | 2026-12-30 |
-| T-001 | Load the MVP scenario and show the Scenario Brief          | Done   | T-000             | 2026-12-30 |
-| T-002 | Interview one NPC and hear a claim                         | Done   | T-001             | 2026-12-30 |
-| T-003 | Publish a front page and see a basic score                 | Done   | T-002             | 2026-12-30 |
-| T-004 | Request a document and reach DOCUMENTED                    | Done   | T-003             | 2026-12-30 |
-| T-005 | Corroborate a claim with two independent sources           | Done   | T-003             | 2026-12-30 |
-| T-006 | Conflicting evidence becomes CONTESTED; resolve it         | Done   | T-004, T-005      | 2026-12-30 |
-| T-007 | Retraction penalties                                       | Done   | T-006             | 2026-12-30 |
-| T-008 | Ethics warning before publishing                           | Done   | T-007             | 2026-12-30 |
-| T-009 | Newsroom HUD, Main Menu, and Pause/Settings                | Done   | T-004, T-005      | 2026-12-30 |
-| T-010 | Secondary scores and per-claim debrief                     | Done   | T-007             | 2026-12-30 |
-| T-011 | Editor: author a scenario and export JSON                  | Done   | T-006             | 2026-12-30 |
-| T-012 | Editor: live claim-state preview                           | Done   | T-011             | 2026-12-30 |
-| T-013 | Second scenario built in the editor and playable           | Done   | T-010, T-012      | 2026-12-30 |
-| T-014 | Deploy the client to free static hosting                   | In Progress | T-009        |      |
-| T-015 | Top-down placeholder newsroom in Three.js                  | In Progress | T-009             |      |
-| T-016 | Offline single-player (PWA)                                | Todo   | T-014             |      |
-| T-017 | 1v1: host and join a room by code                          | Todo   | T-013, OQ-14      |      |
-| T-018 | 1v1: shared tip and opponent status                        | Todo   | T-017             |      |
-| T-019 | 1v1: exclusive sources, first claim wins                   | Todo   | T-018             |      |
-| T-020 | 1v1: server scoring and head-to-head reveal                | Todo   | T-019             |      |
-| T-021 | Choices that unlock dialogue, NPCs, and documents          | Done   | T-013             | 2026-12-30 |
-| T-022 | Neutral sources: heard, but not backing                    | Done   | T-008             | 2026-12-30 |
-| T-023 | Newspaper UI: front-page Publish and Results               | Done   | T-015             | 2026-12-30 |
-| T-024 | Newspaper look for the other screens                       | Done   | T-023             | 2026-12-30 |
-| T-025 | Main menu, Singleplayer, tutorial, sepia palette           | Done   | T-024             | 2026-12-30 |
+| ID    | Title                                              | Status      | Blocked by   | Done       |
+| ----- | -------------------------------------------------- | ----------- | ------------ | ---------- |
+| T-000 | Scaffolding: monorepo, tooling, test runner        | Done        | —            | 2026-12-30 |
+| T-001 | Load the MVP scenario and show the Scenario Brief  | Done        | T-000        | 2026-12-30 |
+| T-002 | Interview one NPC and hear a claim                 | Done        | T-001        | 2026-12-30 |
+| T-003 | Publish a front page and see a basic score         | Done        | T-002        | 2026-12-30 |
+| T-004 | Request a document and reach DOCUMENTED            | Done        | T-003        | 2026-12-30 |
+| T-005 | Corroborate a claim with two independent sources   | Done        | T-003        | 2026-12-30 |
+| T-006 | Conflicting evidence becomes CONTESTED; resolve it | Done        | T-004, T-005 | 2026-12-30 |
+| T-007 | Retraction penalties                               | Done        | T-006        | 2026-12-30 |
+| T-008 | Ethics warning before publishing                   | Done        | T-007        | 2026-12-30 |
+| T-009 | Newsroom HUD, Main Menu, and Pause/Settings        | Done        | T-004, T-005 | 2026-12-30 |
+| T-010 | Secondary scores and per-claim debrief             | Done        | T-007        | 2026-12-30 |
+| T-011 | Editor: author a scenario and export JSON          | Done        | T-006        | 2026-12-30 |
+| T-012 | Editor: live claim-state preview                   | Done        | T-011        | 2026-12-30 |
+| T-013 | Second scenario built in the editor and playable   | Done        | T-010, T-012 | 2026-12-30 |
+| T-014 | Deploy the client to free static hosting           | In Progress | T-009        |            |
+| T-015 | Top-down placeholder newsroom in Three.js          | In Progress | T-009        |            |
+| T-016 | Offline single-player (PWA)                        | Done        | T-014        | 2026-12-30 |
+| T-017 | 1v1: host and join a room by code                  | Todo        | T-013, OQ-14 |            |
+| T-018 | 1v1: shared tip and opponent status                | Todo        | T-017        |            |
+| T-019 | 1v1: exclusive sources, first claim wins           | Todo        | T-018        |            |
+| T-020 | 1v1: server scoring and head-to-head reveal        | Todo        | T-019        |            |
+| T-021 | Choices that unlock dialogue, NPCs, and documents  | Done        | T-013        | 2026-12-30 |
+| T-022 | Neutral sources: heard, but not backing            | Done        | T-008        | 2026-12-30 |
+| T-023 | Newspaper UI: front-page Publish and Results       | Done        | T-015        | 2026-12-30 |
+| T-024 | Newspaper look for the other screens               | Done        | T-023        | 2026-12-30 |
+| T-025 | Main menu, Singleplayer, tutorial, sepia palette   | Done        | T-024        | 2026-12-30 |
 
 ---
 
@@ -287,10 +287,12 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 **Blocked by:** T-014
 **Read first:** docs/specs/requirements.md (NFR 6); docs/specs/architecture.md (Risks: lab internet)
 
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). The newsroom has no model files (the room is built from primitives in code) and the scenario JSON is bundled into the JavaScript, so "models and scenario JSON" are covered by precaching every built file. Verified on the production build served under `/viral/`: Chrome reports no installability errors, and the scenarios played with the network off.
+
 **Acceptance criteria**
-- [ ] The app has a web manifest and a service worker and can be installed from Chrome/Edge.
-- [ ] After one online load, a full scenario plays with the network off (DevTools Offline), including models and scenario JSON.
-- [ ] A new deploy is picked up on the next online load (the update strategy is documented).
+- [x] The app has a web manifest and a service worker and can be installed from Chrome/Edge.
+- [x] After one online load, a full scenario plays with the network off (DevTools Offline), including models and scenario JSON.
+- [x] A new deploy is picked up on the next online load (the update strategy is documented).
 
 ---
 

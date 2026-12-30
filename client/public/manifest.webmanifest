@@ -1,0 +1,20 @@
+{
+  "name": "VIRAL: a newsroom game",
+  "short_name": "VIRAL",
+  "description": "Get the tip. Check the facts. Publish before the deadline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#d6c095",
+  "theme_color": "#1d140c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

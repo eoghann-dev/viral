@@ -3,6 +3,7 @@ import { loadScenario } from '@viral/engine';
 import { Game } from './game';
 import { SCENARIO_FILES, TUTORIAL_FILE } from './scenarios';
 import { renderLoadError } from './screens/brief';
+import { registerServiceWorker } from './pwa';
 
 const appTitle = import.meta.env.VITE_APP_TITLE ?? 'VIRAL';
 const app = document.querySelector<HTMLElement>('#app');
@@ -16,3 +17,5 @@ if (app) {
     app.replaceChildren(renderLoadError(error));
   }
 }
+
+registerServiceWorker();

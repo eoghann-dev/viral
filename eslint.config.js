@@ -20,8 +20,18 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['*.js', 'scripts/**/*.js', '**/*.config.{js,ts}'],
+    files: ['*.js', 'scripts/**/*.js', 'client/pwa/plugin.js', '**/*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['client/pwa/*.cjs'],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
+    // The service worker template; __PRECACHE__ is filled in at build time.
+    files: ['client/pwa/sw.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __PRECACHE__: 'readonly' } },
   },
   {
     // NFR 1: the rules engine stays free of rendering, DOM, and network code.
