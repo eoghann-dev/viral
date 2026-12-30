@@ -54,6 +54,15 @@ export {
   type SideCheck,
 } from './publish/scorer';
 export {
+  presentedSide,
+  RETRACTION_CODES,
+  RETRACTION_PENALTY,
+  retractionCodes,
+  retractionFor,
+  type Retraction,
+  type RetractionCode,
+} from './publish/retractions';
+export {
   ask,
   canCrossReference,
   canRequestDocument,

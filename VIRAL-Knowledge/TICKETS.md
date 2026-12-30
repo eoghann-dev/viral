@@ -17,7 +17,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-004 | Request a document and reach DOCUMENTED                    | Done   | T-003             | 2026-12-30 |
 | T-005 | Corroborate a claim with two independent sources           | Done   | T-003             | 2026-12-30 |
 | T-006 | Conflicting evidence becomes CONTESTED; resolve it         | Done   | T-004, T-005      | 2026-12-30 |
-| T-007 | Retraction penalties                                       | Todo   | T-006             |      |
+| T-007 | Retraction penalties                                       | Done   | T-006             | 2026-12-30 |
 | T-008 | Ethics warning before publishing                           | Todo   | T-007             |      |
 | T-009 | Newsroom HUD, Main Menu, and Pause/Settings                | Todo   | T-004, T-005      |      |
 | T-010 | Secondary scores and per-claim debrief                     | Todo   | T-007             |      |
@@ -152,13 +152,14 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-006
 **Read first:** docs/specs/requirements.md (F7, F9); research/tables/tbl04_scoring_rubric.md
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. A wrong contradiction choice is the `WRONG_SIDE` retraction: a contested claim published one-sided on a side that is not the ground truth. Penalties do not stack on one claim. Rules in decisions.md. In `mvp.json`, publishing Ana's claim alone now totals −15 (10 − 25).
 
 **Acceptance criteria**
-- [ ] -25 when a claim whose ground truth is `FALSE` is published as true (test).
-- [ ] -25 when a claim backed only by a single LOW-reliability source is published as fact (test).
-- [ ] A wrong contradiction choice triggers the retraction rule as specified; the case is tested.
-- [ ] Whether penalties stack on one claim is decided, recorded in decisions.md, and tested.
-- [ ] Results screen shows each penalty as its own line with the reason.
+- [x] -25 when a claim whose ground truth is `FALSE` is published as true (test).
+- [x] -25 when a claim backed only by a single LOW-reliability source is published as fact (test).
+- [x] A wrong contradiction choice triggers the retraction rule as specified; the case is tested.
+- [x] Whether penalties stack on one claim is decided, recorded in decisions.md, and tested.
+- [x] Results screen shows each penalty as its own line with the reason.
 
 ---
 
