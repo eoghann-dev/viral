@@ -21,15 +21,20 @@ Optional: `cp .env.example .env` to override defaults. Dev and build work withou
 
 All commands run from the repository root.
 
-| Task                     | Command                                                                |
-| ------------------------ | ---------------------------------------------------------------------- |
-| Game client (dev server) | `npm run dev` (http://localhost:5173)                                  |
-| Scenario editor (dev)    | `npm run dev:editor` (http://localhost:5174)                           |
-| Tests (Vitest)           | `npm test` (engine and editor; watch the engine: `npm run test:watch`) |
-| Type check               | `npm run typecheck`                                                    |
-| Lint                     | `npm run lint`                                                         |
-| Format check / fix       | `npm run format:check` / `npm run format`                              |
-| Production build         | `npm run build` (output in `client/dist`, `editor/dist`)               |
+| Task                     | Command                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| Game client (dev server) | `npm run dev` (http://localhost:5173)                                                                     |
+| Scenario editor (dev)    | `npm run dev:editor` (http://localhost:5174)                                                              |
+| Tests (Vitest)           | `npm test` (engine and editor; watch the engine: `npm run test:watch`)                                    |
+| Type check               | `npm run typecheck`                                                                                       |
+| Lint                     | `npm run lint`                                                                                            |
+| Format check / fix       | `npm run format:check` / `npm run format`                                                                 |
+| Production build         | `npm run build` (output in `client/dist`, `editor/dist`)                                                  |
+| Site build / preview     | `npm run build:site` (game and editor in `site/`) / `npm run preview:site` (http://localhost:4173/viral/) |
+
+## Play online
+
+The game is deployed to GitHub Pages at https://eoghann-dev.github.io/viral/, and the scenario editor at https://eoghann-dev.github.io/viral/editor/ (T-014). Every push to `main` runs the checks and redeploys (`.github/workflows/deploy.yml`); pull requests run the checks only. Add `?fps` to the game's URL to show the frame rate.
 
 ## Layout
 
