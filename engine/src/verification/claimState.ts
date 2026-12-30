@@ -23,3 +23,22 @@ export type ClaimState = (typeof CLAIM_STATES)[number];
 export function computeClaimState(heardFrom: readonly string[]): ClaimState {
   return heardFrom.length === 0 ? 'UNHEARD' : 'HEARD_SINGLE_SOURCE';
 }
+
+/**
+ * What a player has gathered, as the VerificationEngine and PublishScorer read
+ * it. Later tickets add requested documents and chosen sides.
+ */
+export interface PlayerEvidence {
+  /** Claim id → ids of the sources that told the player the claim, each once. */
+  readonly heardFrom: Readonly<Record<string, readonly string[]>>;
+}
+
+/** The evidence state of a claim, from what the player has gathered. */
+export function claimStateOf(evidence: PlayerEvidence, claimId: string): ClaimState {
+  return computeClaimState(evidence.heardFrom[claimId] ?? []);
+}
+
+/** Whether the player has heard at least one claim (F8: publishing is enabled). */
+export function hasHeardAnyClaim(evidence: PlayerEvidence): boolean {
+  return Object.values(evidence.heardFrom).some((sources) => sources.length > 0);
+}

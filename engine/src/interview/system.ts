@@ -5,7 +5,7 @@
  * never mutate the scenario or the state passed in. Interviews award no points.
  */
 import type { NPC, Scenario } from '../scenario/types';
-import { computeClaimState, type ClaimState } from '../verification/claimState';
+import type { PlayerEvidence } from '../verification/claimState';
 
 export interface AskedQuestion {
   readonly npcId: string;
@@ -14,15 +14,13 @@ export interface AskedQuestion {
 }
 
 /** One player's interview progress. Holds no score: interviews award no points (F3). */
-export interface InterviewState {
+export interface InterviewState extends PlayerEvidence {
   /** Interview questions the player may still ask, across all NPCs. */
   readonly budget: number;
   /** NPC id → current trust (starts at 0). */
   readonly trust: Readonly<Record<string, number>>;
   /** Questions asked so far, in order. */
   readonly asked: readonly AskedQuestion[];
-  /** Claim id → ids of the sources that told the player the claim, each once. */
-  readonly heardFrom: Readonly<Record<string, readonly string[]>>;
 }
 
 export type InterviewRejection =
@@ -111,11 +109,6 @@ export function canAsk(
   choiceIndex: number,
 ): boolean {
   return askQuestion(scenario, state, npcId, choiceIndex).ok;
-}
-
-/** The evidence state of a claim, from the sources the player has heard it from. */
-export function claimStateOf(state: InterviewState, claimId: string): ClaimState {
-  return computeClaimState(state.heardFrom[claimId] ?? []);
 }
 
 function findNpc(scenario: Scenario, npcId: string): NPC | undefined {

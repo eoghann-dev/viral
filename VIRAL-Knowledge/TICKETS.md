@@ -13,7 +13,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-000 | Scaffolding: monorepo, tooling, test runner                | Done   | —                 | 2026-12-30 |
 | T-001 | Load the MVP scenario and show the Scenario Brief          | Done   | T-000             | 2026-12-30 |
 | T-002 | Interview one NPC and hear a claim                         | Done   | T-001             | 2026-12-30 |
-| T-003 | Publish a front page and see a basic score                 | Todo   | T-002             |      |
+| T-003 | Publish a front page and see a basic score                 | Done   | T-002             | 2026-12-30 |
 | T-004 | Request a document and reach DOCUMENTED                    | Todo   | T-003             |      |
 | T-005 | Corroborate a claim with two independent sources           | Todo   | T-003             |      |
 | T-006 | Conflicting evidence becomes CONTESTED; resolve it         | Todo   | T-004, T-005      |      |
@@ -88,14 +88,15 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-002
 **Read first:** docs/specs/architecture.md (PublishScorer, Key Flow 5); docs/specs/requirements.md (F8, F9); research/tables/tbl04_scoring_rubric.md; research/figures/fig06_scoring_breakdown.md
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. The engine also rejects a headline that is not a publish option, an empty claim selection, and an undefined or repeated claim. The story text is optional.
 
 **Acceptance criteria**
-- [ ] `PublishScorer` is a pure function of (front page, scenario, player evidence state) that returns a breakdown with points per claim and a total.
-- [ ] Points so far: `HEARD_SINGLE_SOURCE` = 10, `UNHEARD` = 0 (tests for each).
-- [ ] An unheard claim cannot be selected on the front page (rejected in the engine, test).
-- [ ] Publish Screen: choose a headline from the publish options, type a story, tick heard claims. The publish button is disabled until at least one claim is heard (F8).
-- [ ] Results screen shows the per-claim points and the total from the scorer.
-- [ ] Playing `mvp.json` from Brief → Interview → Publish → Results works in the browser with no console errors.
+- [x] `PublishScorer` is a pure function of (front page, scenario, player evidence state) that returns a breakdown with points per claim and a total.
+- [x] Points so far: `HEARD_SINGLE_SOURCE` = 10, `UNHEARD` = 0 (tests for each).
+- [x] An unheard claim cannot be selected on the front page (rejected in the engine, test).
+- [x] Publish Screen: choose a headline from the publish options, type a story, tick heard claims. The publish button is disabled until at least one claim is heard (F8).
+- [x] Results screen shows the per-claim points and the total from the scorer.
+- [x] Playing `mvp.json` from Brief → Interview → Publish → Results works in the browser with no console errors.
 
 ---
 

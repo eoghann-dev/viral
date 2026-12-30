@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import mvp from '@viral/scenarios/mvp.json';
+import { askQuestion, startInterviews } from '../interview/system';
+import { loadScenario } from '../scenario/loader';
+import type { Scenario } from '../scenario/types';
+import type { PlayerEvidence } from '../verification/claimState';
+import { claimPoints, frontPageIssues, scoreFrontPage, type FrontPage } from './scorer';
+
+const scenario: Scenario = loadScenario({
+  id: 'fixture',
+  title: 'Fixture',
+  brief: 'A test scenario.',
+  tip: 'Something happened.',
+  deadlineSeconds: 300,
+  interviewBudget: 6,
+  npcs: [
+    {
+      id: 'npc_a',
+      name: 'A',
+      reliability: 'MEDIUM',
+      interviewSlots: 2,
+      dialogue: [
+        {
+          angle: 'Ask',
+          reply: 'Yes.',
+          trustDelta: 0,
+          unlocks: ['claim_a', 'claim_b'],
+          risk: 'low',
+        },
+      ],
+    },
+    {
+      id: 'npc_b',
+      name: 'B',
+      reliability: 'HIGH',
+      interviewSlots: 1,
+      dialogue: [{ angle: 'Ask', reply: 'Hm.', trustDelta: 0, unlocks: ['claim_c'], risk: 'low' }],
+    },
+  ],
+  documents: [],
+  claims: ['claim_a', 'claim_b', 'claim_c'].map((id) => ({
+    id,
+    text: `${id} is true.`,
+    truthStatus: 'TRUE',
+    evidence: [],
+    verificationRequired: false,
+  })),
+  publishOptions: [
+    { headline: 'A and B happened', claimIds: ['claim_a', 'claim_b'] },
+    { headline: 'C happened', claimIds: ['claim_c'] },
+  ],
+});
+
+/** Heard claim_a and claim_b from npc_a; claim_c is unheard. */
+const evidence: PlayerEvidence = { heardFrom: { claim_a: ['npc_a'], claim_b: ['npc_a'] } };
+
+function page(claimIds: string[], headline = 'A and B happened'): FrontPage {
+  return { headline, story: 'Our story.', claimIds };
+}
+
+describe('PublishScorer: claim points', () => {
+  it('scores HEARD_SINGLE_SOURCE at 10', () => {
+    expect(claimPoints('HEARD_SINGLE_SOURCE')).toBe(10);
+  });
+
+  it('scores UNHEARD at 0', () => {
+    expect(claimPoints('UNHEARD')).toBe(0);
+  });
+});
+
+describe('PublishScorer: scoreFrontPage', () => {
+  it('returns points per claim and the total', () => {
+    expect(scoreFrontPage(scenario, evidence, page(['claim_a', 'claim_b']))).toEqual({
+      ok: true,
+      breakdown: {
+        headline: 'A and B happened',
+        claims: [
+          { claimId: 'claim_a', state: 'HEARD_SINGLE_SOURCE', points: 10 },
+          { claimId: 'claim_b', state: 'HEARD_SINGLE_SOURCE', points: 10 },
+        ],
+        total: 20,
+      },
+    });
+  });
+
+  it('is pure: the same input gives the same result and nothing is mutated', () => {
+    const input = page(['claim_a']);
+    const before = JSON.stringify([scenario, evidence, input]);
+    const first = scoreFrontPage(scenario, evidence, input);
+    expect(scoreFrontPage(scenario, evidence, input)).toEqual(first);
+    expect(JSON.stringify([scenario, evidence, input])).toBe(before);
+  });
+});
+
+describe('PublishScorer: front-page rules', () => {
+  it('rejects an unheard claim', () => {
+    expect(scoreFrontPage(scenario, evidence, page(['claim_a', 'claim_c']))).toEqual({
+      ok: false,
+      issues: [{ code: 'UNHEARD_CLAIM', claimId: 'claim_c' }],
+    });
+  });
+
+  it('rejects a front page with no claims', () => {
+    expect(frontPageIssues(scenario, evidence, page([]))).toEqual([{ code: 'NO_CLAIMS' }]);
+  });
+
+  it('rejects a headline that is not a publish option', () => {
+    expect(frontPageIssues(scenario, evidence, page(['claim_a'], 'Made up'))).toEqual([
+      { code: 'UNKNOWN_HEADLINE', headline: 'Made up' },
+    ]);
+  });
+
+  it('rejects an undefined or repeated claim', () => {
+    expect(frontPageIssues(scenario, evidence, page(['claim_x', 'claim_a', 'claim_a']))).toEqual([
+      { code: 'UNKNOWN_CLAIM', claimId: 'claim_x' },
+      { code: 'DUPLICATE_CLAIM', claimId: 'claim_a' },
+    ]);
+  });
+
+  it('accepts any publish-option headline with any heard claims', () => {
+    expect(frontPageIssues(scenario, evidence, page(['claim_a'], 'C happened'))).toEqual([]);
+  });
+});
+
+describe('PublishScorer on scenarios/mvp.json', () => {
+  it('scores 10 for the claim heard from Ana', () => {
+    const mvpScenario = loadScenario(mvp);
+    const interviewed = askQuestion(mvpScenario, startInterviews(mvpScenario), 'npc_ana', 0);
+    const result = scoreFrontPage(mvpScenario, interviewed.state, {
+      headline: mvpScenario.publishOptions[0]!.headline,
+      story: 'The advisory was lifted early, a resident says.',
+      claimIds: ['claim_lifted_early'],
+    });
+    expect(result.ok && result.breakdown.total).toBe(10);
+  });
+});
