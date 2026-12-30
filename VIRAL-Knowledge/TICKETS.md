@@ -25,7 +25,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-012 | Editor: live claim-state preview                   | Done        | T-011        | 2026-12-30 |
 | T-013 | Second scenario built in the editor and playable   | Done        | T-010, T-012 | 2026-12-30 |
 | T-014 | Deploy the client to free static hosting           | Done        | T-009        | 2026-12-30 |
-| T-015 | Top-down placeholder newsroom in Three.js          | In Progress | T-009        |            |
+| T-015 | Top-down placeholder newsroom in Three.js          | Done        | T-009        | 2026-12-30 |
 | T-016 | Offline single-player (PWA)                        | Done        | T-014        | 2026-12-30 |
 | T-017 | 1v1: host and join a room by code                  | Done        | T-013        | 2026-12-30 |
 | T-018 | 1v1: shared tip and opponent status                | Done        | T-017        | 2026-12-30 |
@@ -272,13 +272,14 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 **Read first:** PROJECT.md (Constraints: art style); docs/specs/requirements.md (NFR 3, NFR 5); docs/specs/architecture.md (Browser client, Assumption: WebGL performance)
 **Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30 except the last criterion. The frame rate must be measured by the user on the weakest lab PC (open the game with `?fps`, enter the newsroom, read the counter with each graphics setting) and recorded in architecture.md; until then the ticket stays In Progress. A development-machine baseline (software WebGL) is recorded there for comparison. Rules in decisions.md.
 **Follow-up (2026-12-30):** at the user's request (moodboard in `assets/moodboard.png`), the figures became low-poly people and interviews got illustrated portraits in a visual-novel layout; see decisions.md (Character art). The frame rate must be re-measured on the lab PC with the new art.
+**Measured (2026-12-30):** the user measured the weakest lab PC on the live site with the new art: a steady 60 fps with Standard and with Low graphics (specs not recorded). Recorded in architecture.md; the ticket is Done.
 
 **Acceptance criteria**
 - [x] A top-down, flat-shaded room with one placeholder object per NPC and a documents desk, using a 5–8 colour palette and one accent colour for interactables.
 - [x] Clicking an NPC opens their Interview Screen; clicking the desk opens documents. The HTML HUD is shown over the canvas.
 - [x] The Three.js code is only in `client/`; `engine/` is unchanged.
 - [x] A low-graphics setting (lower pixel ratio, no shadows/antialias) exists in Settings.
-- [ ] Frame rate on the weakest available lab PC is recorded in architecture.md, with low-graphics on and off.
+- [x] Frame rate on the weakest available lab PC is recorded in architecture.md, with low-graphics on and off.
 
 ---
 

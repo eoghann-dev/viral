@@ -76,5 +76,7 @@ Measured with `?fps` in the URL (the room then renders every frame; normally it 
 |---|---|---|---|
 | Development machine, software WebGL (SwiftShader in headless Chrome; no GPU), 2026-12-30, primitive figures | Chrome 158 (headless) | 37–46 fps | 60 fps (display cap) |
 | Same machine, after the character-art pass (people, warm room), 2026-12-30 | Chrome 158 (headless) | 24 fps | 60 fps (display cap) |
-| Weakest lab PC: `[TO BE MEASURED: model, CPU, GPU]` | `[TO BE MEASURED]` | `[TO BE MEASURED]` | `[TO BE MEASURED]` |
+| Weakest lab PC (specs not recorded), measured by the user on the live site, 2026-12-30, character-art version | Not recorded | 60 fps, steady | 60 fps, steady |
+
+On the lab PC both settings held a steady 60 fps, most likely the display's refresh cap, so the room is not frame-limited there; Low graphics stays available for weaker machines.
 - **Assumption:** The scenario editor is a lightweight authoring tool built with the same Vite/TypeScript tooling; it is deployed with the game, at /viral/editor/ on GitHub Pages (T-014).
