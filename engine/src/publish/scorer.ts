@@ -3,10 +3,11 @@
  * research/tables/tbl04_scoring_rubric.md): a pure function of the front page,
  * the scenario, and the player's evidence that returns a score breakdown.
  *
- * Per-claim points cover every claim state. Penalties (T-007) and secondary
- * scores (T-010) are added by later tickets.
+ * Per-claim points cover every claim state; retraction penalties are in
+ * ./retractions.ts. Secondary scores (T-010) are added by a later ticket.
  */
 import type { Scenario, TruthStatus } from '../scenario/types';
+import { retractionFor, type Retraction } from './retractions';
 import {
   claimStateOf,
   type ClaimState,
@@ -91,6 +92,11 @@ export interface ScoreBreakdown {
   readonly headline: string;
   /** One entry per published claim, in front-page order. */
   readonly claims: readonly ClaimScore[];
+  /** Sum of the claims' points. */
+  readonly claimPoints: number;
+  /** At most one per claim, in front-page order. */
+  readonly retractions: readonly Retraction[];
+  /** Claim points plus retraction penalties. */
   readonly total: number;
 }
 
@@ -153,12 +159,19 @@ export function scoreFrontPage(
     const sideCheck = checkSide(scenario, evidence, claimId);
     return sideCheck ? { ...score, sideCheck } : score;
   });
+  const retractions = claims.flatMap((claim) => {
+    const retraction = retractionFor(scenario, evidence, claim.claimId, claim.bothSides);
+    return retraction ? [retraction] : [];
+  });
+  const claimTotal = claims.reduce((sum, claim) => sum + claim.points, 0);
   return {
     ok: true,
     breakdown: {
       headline: page.headline,
       claims,
-      total: claims.reduce((sum, claim) => sum + claim.points, 0),
+      claimPoints: claimTotal,
+      retractions,
+      total: claimTotal + retractions.reduce((sum, retraction) => sum + retraction.points, 0),
     },
   };
 }

@@ -1,4 +1,4 @@
-import type { ClaimScore, FrontPage, Scenario, ScoreBreakdown } from '@viral/engine';
+import type { ClaimScore, FrontPage, Retraction, Scenario, ScoreBreakdown } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
 
 export interface ResultsView {
@@ -8,7 +8,10 @@ export interface ResultsView {
   readonly onPlayAgain: () => void;
 }
 
-/** Results screen: the published front page and the scorer's per-claim points and total. */
+/**
+ * Results screen: the published front page, the scorer's per-claim points,
+ * each retraction penalty on its own line with the reason, and the total.
+ */
 export function renderResults(view: ResultsView): HTMLElement {
   const { scenario, page, breakdown } = view;
 
@@ -47,6 +50,25 @@ export function renderResults(view: ResultsView): HTMLElement {
     points.className = 'points';
     points.textContent = String(claim.points);
   }
+  const claimText = (id: string) => scenario.claims.find((c) => c.id === id)?.text ?? id;
+  if (breakdown.retractions.length > 0) {
+    const penalties = table.createTBody();
+    penalties.className = 'retractions';
+    for (const retraction of breakdown.retractions) {
+      const row = penalties.insertRow();
+      const what = document.createElement('th');
+      what.scope = 'row';
+      what.colSpan = 3;
+      const title = document.createElement('strong');
+      title.textContent = 'Retraction: ';
+      what.append(title, `${retractionReason(retraction)} (${claimText(retraction.claimId)})`);
+      row.append(what);
+      const points = row.insertCell();
+      points.className = 'points';
+      points.textContent = String(retraction.points);
+    }
+  }
+
   const foot = table.createTFoot().insertRow();
   const totalLabel = document.createElement('th');
   totalLabel.scope = 'row';
@@ -81,4 +103,18 @@ function notes(claim: ClaimScore): string {
     );
   }
   return parts.join('. ');
+}
+
+/** The reason for a retraction, in the words shown to the player. */
+function retractionReason(retraction: Retraction): string {
+  switch (retraction.code) {
+    case 'FALSE_PUBLISHED_AS_TRUE':
+      return 'you published a false claim as true';
+    case 'WRONG_SIDE':
+      return retraction.truthStatus === 'CONTESTED'
+        ? `you published one side (${SIDE_LABEL[retraction.presented]}) of a claim that is still contested; publish both sides instead`
+        : `you published the wrong side of a contested claim: it is ${TRUTH_LABEL[retraction.truthStatus]}`;
+    case 'SINGLE_LOW_SOURCE':
+      return 'you published as fact a claim backed only by one low-reliability source';
+  }
 }

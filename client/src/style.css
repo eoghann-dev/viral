@@ -459,3 +459,10 @@ button:disabled {
   background: #f0a04b;
   font-weight: 600;
 }
+
+.results .retractions th,
+.results .retractions td {
+  color: #a1260d;
+  font-weight: 400;
+  background: #fbeee9;
+}

@@ -98,6 +98,8 @@ describe('PublishScorer: scoreFrontPage', () => {
           { claimId: 'claim_a', state: 'HEARD_SINGLE_SOURCE', bothSides: false, points: 10 },
           { claimId: 'claim_b', state: 'HEARD_SINGLE_SOURCE', bothSides: false, points: 10 },
         ],
+        claimPoints: 20,
+        retractions: [],
         total: 20,
       },
     });
@@ -150,10 +152,20 @@ describe('PublishScorer on scenarios/mvp.json', () => {
     claimIds: ['claim_lifted_early'],
   };
 
-  it('scores 10 for the claim heard from Ana', () => {
+  it('scores 10 for the claim heard from Ana alone, minus 25 for resting on one LOW source', () => {
     const round = ask(mvpScenario, startRound(mvpScenario), 'npc_ana', 0).state;
     const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
-    expect(result.ok && result.breakdown.total).toBe(10);
+    expect(result.ok && result.breakdown).toMatchObject({
+      claimPoints: 10,
+      retractions: [{ claimId: 'claim_lifted_early', code: 'SINGLE_LOW_SOURCE', points: -25 }],
+      total: -15,
+    });
+  });
+
+  it('scores 10 with no retraction when Ramon (MEDIUM) is the only source', () => {
+    const round = ask(mvpScenario, startRound(mvpScenario), 'npc_ramon', 0).state;
+    const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
+    expect(result.ok && result.breakdown).toMatchObject({ retractions: [], total: 10 });
   });
 
   it('scores 30 once Ana and Ramon are cross-referenced', () => {
