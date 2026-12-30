@@ -59,6 +59,40 @@ const base: Appearance = {
 
 /** The characters of the shipped scenarios, by NPC id. */
 export const CAST: Readonly<Record<string, Appearance>> = {
+  // The desk editor, pictured in the Main Menu's ad (not an NPC).
+  editor: {
+    ...base,
+    hair: HAIR.gray,
+    hairStyle: 'side',
+    outfit: 'blazer',
+    clothes: COLORS.ink,
+    glasses: true,
+    facialHair: 'mustache',
+  },
+  // tutorial.json
+  npc_mika: {
+    ...base,
+    skin: SKIN.light,
+    hairStyle: 'long',
+    hair: HAIR.brown,
+    clothes: COLORS.teal,
+  },
+  npc_dante: {
+    ...base,
+    skin: SKIN.deep,
+    outfit: 'polo',
+    clothes: COLORS.brick,
+    headwear: 'cap',
+    headwearColor: COLORS.navy,
+  },
+  npc_reyes: {
+    ...base,
+    hairStyle: 'bun',
+    outfit: 'blazer',
+    clothes: COLORS.navy,
+    glasses: true,
+    accessory: 'earrings',
+  },
   // mvp.json
   npc_ana: { ...base, hairStyle: 'long', clothes: COLORS.brick, accessory: 'necklace' },
   npc_ramon: {

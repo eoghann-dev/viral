@@ -1,5 +1,9 @@
 import fire from '@viral/scenarios/fire_talahiban.json';
 import mvp from '@viral/scenarios/mvp.json';
+import tutorial from '@viral/scenarios/tutorial.json';
 
-/** Scenario files offered on the Main Menu, in menu order; the first is selected at start. */
+/** Scenario files offered in Singleplayer, in menu order (and the pool for a random assignment). */
 export const SCENARIO_FILES: readonly unknown[] = [mvp, fire];
+
+/** The guided tutorial scenario (T-025); not in the random pool. */
+export const TUTORIAL_FILE: unknown = tutorial;

@@ -28,6 +28,8 @@ export function renderRoundLayout(
   actions: HudActions,
   content: HTMLElement,
   current?: { readonly npcId?: string },
+  /** Shown above the screen, e.g. the tutorial's editor's note. */
+  note?: HTMLElement,
 ): HTMLElement {
   const layout = document.createElement('div');
   layout.className = 'round';
@@ -120,6 +122,7 @@ export function renderRoundLayout(
 
   const main = document.createElement('div');
   main.className = 'round-main';
+  if (note) main.append(note);
   main.append(content);
 
   layout.append(bar, main, side);

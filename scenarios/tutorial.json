@@ -1,0 +1,104 @@
+{
+  "id": "tutorial",
+  "title": "Tutorial: The Fun Run",
+  "brief": "Your first assignment. A rumour says the school fun run is cancelled. Interview the sources, check what they tell you, get the record, and publish what you can stand behind. The editor's notes will guide you step by step.",
+  "tip": "Tip: \"The fun run is cancelled!\" says the student group chat. Is it?",
+  "deadlineSeconds": 600,
+  "interviewBudget": 6,
+  "documentRequestSeconds": 30,
+  "npcs": [
+    {
+      "id": "npc_mika",
+      "name": "Mika, Grade 10 student",
+      "reliability": "LOW",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask what she heard about the fun run",
+          "reply": "It's cancelled! Everyone in the group chat is saying so. Someone posted that the field is flooded.",
+          "trustDelta": 1,
+          "unlocks": ["claim_cancelled"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask where the news came from",
+          "reply": "Honestly? A screenshot of a screenshot. Coach Dante was talking about moving it to Saturday, I think. Ask him.",
+          "trustDelta": 0,
+          "unlocks": ["claim_moved"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_dante",
+      "name": "Coach Dante, PE teacher",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask whether the fun run is still on",
+          "reply": "It's not cancelled. The field is too wet this week, so we moved it to Saturday, seven in the morning.",
+          "trustDelta": 1,
+          "unlocks": ["claim_moved"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask who made the decision",
+          "reply": "The principal signed off on it. There's a memo; the records desk should have a copy.",
+          "trustDelta": 0,
+          "unlocks": [],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_reyes",
+      "name": "Principal Reyes",
+      "reliability": "HIGH",
+      "interviewSlots": 1,
+      "dialogue": [
+        {
+          "angle": "Ask for the official schedule",
+          "reply": "The fun run moves to Saturday at 7 a.m. because of the rain. Nothing is cancelled. The memo went out this morning.",
+          "trustDelta": 1,
+          "unlocks": ["claim_moved"],
+          "risk": "low"
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_school_memo",
+      "title": "School memo: fun run schedule",
+      "text": "MEMO to all students and parents: Due to the wet field, the annual fun run is moved to Saturday, 7:00 a.m. Registration stays open. Signed, Principal Reyes.",
+      "strength": 3,
+      "stanceMap": { "claim_moved": "support" }
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim_moved",
+      "text": "The school fun run is moved to Saturday because of the wet field.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_mika", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_dante", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_reyes", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_school_memo", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_cancelled",
+      "text": "The school fun run is cancelled.",
+      "truthStatus": "FALSE",
+      "evidence": [{ "sourceId": "npc_mika", "stance": "support", "strength": 1 }],
+      "verificationRequired": true
+    }
+  ],
+  "publishOptions": [
+    { "headline": "Fun run moved to Saturday after rain", "claimIds": ["claim_moved"] },
+    { "headline": "School fun run cancelled", "claimIds": ["claim_cancelled"] }
+  ]
+}
