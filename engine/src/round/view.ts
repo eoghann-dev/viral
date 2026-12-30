@@ -135,8 +135,12 @@ export function playerView(scenario: Scenario, round: RoundState): PlayerView {
       npcs,
       documents,
       claims,
-      // Publishing in a duel is scored on the server (T-020).
-      publishOptions: [],
+      // Every headline, as in single-player, with only the claims heard (T-020);
+      // the front page is scored on the server against the full scenario.
+      publishOptions: scenario.publishOptions.map((option) => ({
+        headline: option.headline,
+        claimIds: option.claimIds.filter((id) => heard.has(id)),
+      })),
     },
     round: {
       ...round,

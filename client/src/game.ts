@@ -6,6 +6,7 @@ import {
   hudSummary,
   requestDocument,
   resolveContradiction,
+  frontPageIssues,
   scoreFrontPage,
   startRound,
   tick,
@@ -36,8 +37,10 @@ import type { NewsroomScene } from './scene/newsroomScene';
 import { renderTutorialNote, TUTORIAL_ID, tutorialNote } from './tutorial';
 import { MultiplayerFlow, type DuelLink, type DuelStart } from './multiplayer';
 import {
+  markOpponentFiled,
   renderDuelOver,
-  renderDuelPublishNotice,
+  renderDuelReveal,
+  renderDuelWaiting,
   renderOpponentStrip,
   updateOpponentStrip,
 } from './screens/duel';
@@ -95,6 +98,9 @@ export class Game {
         status: OpponentStatus;
         /** Exclusive sources the opponent has secured (T-019), as the server says. */
         taken: ReadonlySet<string>;
+        /** This player is done (T-020): filed, or out of time. */
+        done?: 'filed' | 'time-up';
+        opponentFiled: boolean;
         readonly stopListening: () => void;
         over: boolean;
       }
@@ -424,13 +430,9 @@ export class Game {
     issues: readonly FrontPageIssue[] = [],
     warnings: readonly EthicsWarning[] = [],
   ): void {
-    if (this.duel) {
-      this.showInRound('publish', () => renderDuelPublishNotice(() => this.showNewsroom()));
-      return;
-    }
     this.showInRound('publish', () =>
       renderPublish({
-        scenario: this.full,
+        scenario: this.scenario,
         evidence: evidenceOf(this.round),
         draft: this.draft,
         issues,
@@ -439,12 +441,13 @@ export class Game {
         onBack: () => this.showNewsroom(),
         onPublish: (draft) => {
           this.draft = draft;
-          const result = scoreFrontPage(this.full, evidenceOf(this.round), draft);
-          if (!result.ok) {
-            this.showPublish(result.issues);
+          // The same checks on a duel view as on the full scenario (T-020).
+          const issues = frontPageIssues(this.scenario, evidenceOf(this.round), draft);
+          if (issues.length > 0) {
+            this.showPublish(issues);
             return;
           }
-          const found = ethicsWarnings(this.full, this.round, draft);
+          const found = ethicsWarnings(this.scenario, this.round, draft);
           if (found.length > 0) {
             this.showPublish([], found); // F11: confirm step
             return;
@@ -457,9 +460,13 @@ export class Game {
     );
   }
 
-  /** Scores the front page and shows Results; the round ends. */
+  /** Scores the front page and shows Results; the round ends. In a duel the server scores it. */
   private publish(draft: FrontPage): void {
     this.draft = draft;
+    if (this.duel) {
+      this.duel.link.send({ type: 'publish', page: draft });
+      return;
+    }
     const result = scoreFrontPage(this.full, evidenceOf(this.round), draft, {
       timeRemaining: this.round.timeRemaining,
     });
@@ -504,7 +511,7 @@ export class Game {
           render(),
           current,
           this.duel
-            ? renderOpponentStrip(this.duel.opponent, this.duel.status)
+            ? renderOpponentStrip(this.duel.opponent, this.duel.status, this.duel.opponentFiled)
             : this.scenario.id === TUTORIAL_ID
               ? renderTutorialNote(tutorialNote(this.scenario, this.round, place))
               : undefined,
@@ -543,7 +550,7 @@ export class Game {
       else updateClocks(this.root, this.round.timeRemaining);
       if (this.round.timeRemaining === 0) {
         this.stopClock();
-        if (this.duel) this.endDuel('time-up');
+        if (this.duel) this.duelDone('time-up');
       }
     }, 1000);
   }
@@ -636,6 +643,7 @@ export class Game {
       opponent: start.opponent,
       status: { sources: 0, claims: 0, documents: 0 },
       taken: new Set(start.taken),
+      opponentFiled: false,
       stopListening: link.listen((message) => this.onDuelMessage(message)),
       over: false,
     };
@@ -708,6 +716,9 @@ export class Game {
         if (message.action === 'request-document' && message.reason !== 'TIME_UP') {
           this.showDesk(message.reason as DocumentRejection);
         }
+        if (message.action === 'publish' && message.reason === 'BAD_PAGE') {
+          this.showPublish(message.issues ?? []);
+        }
         // The opponent got there first (T-019); the 'taken' message has already arrived.
         if (message.reason === 'SOURCE_TAKEN') this.redraw?.();
         return;
@@ -720,7 +731,27 @@ export class Game {
         updateOpponentStrip(this.root, message.status);
         return;
       case 'time-up':
-        return this.endDuel('time-up');
+        return this.duelDone('time-up');
+      case 'filed':
+        return this.duelDone('filed');
+      case 'opponent-filed':
+        duel.opponentFiled = true;
+        if (duel.done) this.showDuelWaiting();
+        else markOpponentFiled(this.root);
+        return;
+      case 'reveal':
+        duel.over = true;
+        this.endRound();
+        this.show(
+          renderDuelReveal({
+            scenario: message.scenario,
+            you: message.you,
+            opponent: message.opponent,
+            ...(message.decisive ? { decisive: message.decisive } : {}),
+            onLobby: () => this.leaveDuel(),
+          }),
+        );
+        return;
       case 'opponent-left':
         return this.endDuel('opponent-left');
       default:
@@ -728,7 +759,30 @@ export class Game {
     }
   }
 
-  /** The duel is over for this player: show how far each reporter got. */
+  /** This player is done (filed, or out of time): wait for the reveal (T-020). */
+  private duelDone(reason: 'filed' | 'time-up'): void {
+    const duel = this.duel;
+    if (!duel || duel.over || duel.done === 'filed') return;
+    // A page filed just as the local clock ran out still counts as filed.
+    duel.done = reason === 'filed' ? 'filed' : (duel.done ?? reason);
+    this.endRound();
+    this.showDuelWaiting();
+  }
+
+  private showDuelWaiting(): void {
+    const duel = this.duel;
+    if (!duel?.done || duel.over) return;
+    this.show(
+      renderDuelWaiting({
+        reason: duel.done,
+        opponent: duel.opponent,
+        opponentFiled: duel.opponentFiled,
+        onLeave: () => this.leaveDuel(),
+      }),
+    );
+  }
+
+  /** The opponent left: show how far each reporter got. */
   private endDuel(reason: 'time-up' | 'opponent-left'): void {
     const duel = this.duel;
     if (!duel || duel.over) return;

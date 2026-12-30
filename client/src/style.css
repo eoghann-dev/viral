@@ -2388,7 +2388,7 @@ body {
   font-weight: 700;
 }
 
-.duel-notice,
+.duel-waiting,
 .duel-over {
   max-width: 40rem;
 }
@@ -2450,4 +2450,124 @@ body {
   padding: 0.6rem 0.8rem;
   border-left: 4px solid var(--pen);
   background: var(--typed-paper);
+}
+
+/* Head-to-head reveal (T-020) */
+
+.opponent-filed {
+  padding: 0.05rem 0.4rem;
+  border: 2px solid #3f7d3a;
+  color: #3f7d3a;
+  font-family: var(--font-headline);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.duel-waiting-status {
+  margin: 1rem 0;
+  font-family: var(--font-typewriter);
+  font-weight: 700;
+}
+
+.duel-reveal {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 76rem;
+  margin: 0 auto;
+}
+
+.duel-reveal-head {
+  text-align: center;
+}
+
+.duel-decisive {
+  max-width: 52rem;
+  margin: 0.75rem auto 0;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--ink);
+  background: var(--typed-paper);
+  text-align: left;
+}
+
+.duel-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.duel-page-who {
+  margin: 0;
+  font-family: var(--font-headline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.duel-page .score-total {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.duel-page-headline {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+}
+
+.duel-score {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+}
+
+.duel-score caption {
+  font-family: var(--font-headline);
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.duel-truth-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.duel-truth-table th,
+.duel-truth-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--rule-light);
+  text-align: left;
+  vertical-align: top;
+}
+
+.duel-reveal-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.duel-score th,
+.duel-score td {
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--rule-light);
+  text-align: left;
+}
+
+.duel-score td:nth-child(2) {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.duel-score .points {
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.duel-score tfoot th,
+.duel-score tfoot .points {
+  border-bottom: 0;
+  border-top: 2px solid var(--ink);
+  font-size: 1.1rem;
+}
+
+.duel-score .retraction .points {
+  color: var(--pen);
 }

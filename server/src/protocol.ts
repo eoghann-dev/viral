@@ -6,8 +6,23 @@
  * T-018: in a duel the server runs each player's round on the full scenario
  * and sends that player only their view of it (`playerView` in the engine):
  * never ground truth, and never what they have not unlocked.
+ *
+ * T-020: each player files a front page; the server scores it with the
+ * engine's PublishScorer and, once both have filed or run out of time,
+ * reveals both pages, both scores, and the full scenario together.
  */
-import type { ClaimState, Revealed, RoundState, ScenarioView, Side } from '@viral/engine';
+import type {
+  ClaimState,
+  Decision,
+  FrontPage,
+  FrontPageIssue,
+  Revealed,
+  RoundState,
+  Scenario,
+  ScenarioView,
+  ScoreBreakdown,
+  Side,
+} from '@viral/engine';
 
 /** Reporter names: trimmed, 1 to 20 characters. */
 export const NAME_MAX = 20;
@@ -19,6 +34,9 @@ export const ROOM_SIZE = 2;
 
 /** The host's choice in the duel room: a scenario id, or RANDOM_SCENARIO. */
 export const RANDOM_SCENARIO = 'random';
+
+/** Longest front-page story the server accepts, in characters. */
+export const STORY_MAX = 5000;
 
 /** The investigation actions a duel player can take (events only, never per-frame data). */
 export type DuelAction =
@@ -33,7 +51,17 @@ export type ClientMessage =
   | { readonly type: 'leave' }
   /** Host only, with two players in the room. */
   | { readonly type: 'start'; readonly scenarioId: string }
-  | DuelAction;
+  | DuelAction
+  /** File this player's front page (T-020); it cannot be changed afterwards. */
+  | { readonly type: 'publish'; readonly page: FrontPage };
+
+/** One reporter's side of the reveal (T-020). */
+export interface RevealedPage {
+  readonly name: string;
+  /** Absent when the reporter did not file before their deadline. */
+  readonly page?: FrontPage;
+  readonly breakdown?: ScoreBreakdown;
+}
 
 /** A scenario the host can pick, by title only. */
 export interface ScenarioChoice {
@@ -114,7 +142,29 @@ export type ServerMessage =
    * TIME_UP, NO_DUEL, or SOURCE_TAKEN (the opponent got that exclusive source
    * first, T-019; nothing was spent).
    */
-  | { readonly type: 'rejected'; readonly action: DuelAction['type']; readonly reason: string }
+  | {
+      readonly type: 'rejected';
+      readonly action: DuelAction['type'] | 'publish';
+      readonly reason: string;
+      /** For a refused front page (reason BAD_PAGE): what is wrong with it. */
+      readonly issues?: readonly FrontPageIssue[];
+    }
+  /** This player's front page was filed; the scores come with the reveal. */
+  | { readonly type: 'filed' }
+  /** The opponent filed their front page. */
+  | { readonly type: 'opponent-filed' }
+  /**
+   * Both reporters have filed or run out of time (T-020): both pages and
+   * scores, the full scenario for the debrief, and the decision that made the
+   * biggest point difference, with points as [you, opponent].
+   */
+  | {
+      readonly type: 'reveal';
+      readonly scenario: Scenario;
+      readonly you: RevealedPage;
+      readonly opponent: RevealedPage;
+      readonly decisive?: Decision;
+    }
   | { readonly type: 'opponent'; readonly status: OpponentStatus }
   /** The opponent secured an exclusive source this player can see (T-019). */
   | { readonly type: 'taken'; readonly sources: readonly string[] }

@@ -2,7 +2,15 @@
  * Duels end to end (T-018): real sockets, a fake clock, and the shipped fire
  * scenario. Every message a player receives is recorded and inspected.
  */
-import { claimStateOf, evidenceOf, type Scenario } from '@viral/engine';
+import {
+  ask,
+  claimStateOf,
+  decisiveDecision,
+  evidenceOf,
+  scoreFrontPage,
+  startRound,
+  type Scenario,
+} from '@viral/engine';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import type { ServerMessage } from './protocol';
@@ -362,5 +370,168 @@ describe('exclusive sources (T-019)', () => {
       ok: false,
       reason: 'SOURCE_TAKEN',
     });
+  });
+});
+
+describe('filing and the reveal (T-020)', () => {
+  const children = 'claim_children';
+  const dwende = 'claim_dwende';
+  const headline = (claimId: string) =>
+    fire.publishOptions.find((o) => o.claimIds.length === 1 && o.claimIds[0] === claimId)
+      ?.headline ?? '';
+  const hostPage = {
+    headline: headline(children),
+    story: 'Mga bata.',
+    claimIds: [children],
+    bothSides: [],
+  };
+  const guestPage = {
+    headline: headline(dwende),
+    story: 'Dwende!',
+    claimIds: [dwende],
+    bothSides: [],
+  };
+
+  /** The host hears the children claim from Mang Berto; the guest hears the dwende claim from Mang Oscar. */
+  async function investigated() {
+    const { host, guest } = await room();
+    host.send({ type: 'start', scenarioId: fire.id });
+    await host.next('duel-start');
+    await guest.next('duel-start');
+    host.send({ type: 'ask', npcId: 'npc_berto', choiceIndex: 0 });
+    guest.send({ type: 'ask', npcId: 'npc_oscar', choiceIndex: 0 });
+    await host.next('update');
+    await guest.next('update');
+    return { host, guest };
+  }
+
+  /** What the shared PublishScorer gives for one question and a page, at full time. */
+  function expected(npcId: string, page: typeof hostPage) {
+    const round = ask(fire, startRound(fire), npcId, 0).state;
+    const result = scoreFrontPage(fire, evidenceOf(round), page, {
+      timeRemaining: fire.deadlineSeconds,
+    });
+    if (!result.ok) throw new Error('test page should be valid');
+    return result.breakdown;
+  }
+
+  it('scores each page with the shared PublishScorer and reveals both together once both have filed', async () => {
+    const { host, guest } = await investigated();
+    host.send({ type: 'publish', page: hostPage });
+    expect(await host.next('filed')).toEqual({ type: 'filed' });
+    expect(await guest.next('opponent-filed')).toEqual({ type: 'opponent-filed' });
+    // Nothing is revealed while the guest is still working.
+    guest.send({ type: 'ask', npcId: 'npc_kapitana', choiceIndex: 0 });
+    await guest.next('update');
+    expect([...host.all, ...guest.all].some((m) => m.type === 'reveal')).toBe(false);
+
+    guest.send({ type: 'publish', page: guestPage });
+    const [a, b] = await Promise.all([host.next('reveal'), guest.next('reveal')]);
+    const hostScore = expected('npc_berto', hostPage);
+    // The guest asked a second question; score their page from their real round.
+    let guestRound = ask(fire, startRound(fire), 'npc_oscar', 0).state;
+    guestRound = ask(fire, guestRound, 'npc_kapitana', 0).state;
+    const guestResult = scoreFrontPage(fire, evidenceOf(guestRound), guestPage, {
+      timeRemaining: fire.deadlineSeconds,
+    });
+    expect(guestResult.ok).toBe(true);
+    if (!guestResult.ok) return;
+
+    expect(a.you).toEqual({ name: 'Mika', page: hostPage, breakdown: hostScore });
+    expect(a.opponent).toEqual({
+      name: 'Dante',
+      page: guestPage,
+      breakdown: guestResult.breakdown,
+    });
+    expect(b.you).toEqual(a.opponent);
+    expect(b.opponent).toEqual(a.you);
+    expect(a.decisive).toEqual(decisiveDecision(fire, hostScore, guestResult.breakdown));
+    // The same decision, seen from the other side.
+    expect(b.decisive?.points).toEqual([...(a.decisive?.points ?? [])].reverse());
+    // The debrief gets the full scenario, ground truth included, only now.
+    expect(a.scenario.claims.find((c) => c.id === dwende)?.truthStatus).toBe('FALSE');
+  });
+
+  it('refuses a page with issues (it can be fixed), a second filing, and actions after filing', async () => {
+    const { host, guest } = await investigated();
+    host.send({ type: 'publish', page: { ...hostPage, claimIds: [dwende] } });
+    expect(await host.next('rejected')).toEqual({
+      type: 'rejected',
+      action: 'publish',
+      reason: 'BAD_PAGE',
+      issues: [{ code: 'UNHEARD_CLAIM', claimId: dwende }],
+    });
+    host.send({ type: 'publish', page: hostPage });
+    await host.next('filed');
+    host.send({ type: 'publish', page: hostPage });
+    expect(await host.next('rejected')).toMatchObject({ reason: 'ALREADY_FILED' });
+    host.send({ type: 'ask', npcId: 'npc_kapitana', choiceIndex: 0 });
+    expect(await host.next('rejected')).toMatchObject({ action: 'ask', reason: 'ALREADY_FILED' });
+    host.send({ type: 'publish', page: { headline: 3, story: '', claimIds: [] } });
+    expect(await host.next('error')).toMatchObject({ reason: 'BAD_MESSAGE' });
+    expect(guest.all.some((m) => m.type === 'reveal')).toBe(false);
+  });
+
+  it('when the other reporter runs out of time, both pages are revealed, theirs as not filed', async () => {
+    const { host, guest } = await investigated();
+    host.send({ type: 'publish', page: hostPage });
+    await host.next('filed');
+    clock += (fire.deadlineSeconds + 1) * 1000;
+    guest.send({ type: 'publish', page: guestPage });
+    expect(await guest.next('rejected')).toMatchObject({ action: 'publish', reason: 'TIME_UP' });
+    const [a, b] = await Promise.all([host.next('reveal'), guest.next('reveal')]);
+    expect(a.opponent).toEqual({ name: 'Dante' });
+    expect(b.you).toEqual({ name: 'Dante' });
+    expect(b.opponent.breakdown).toEqual(expected('npc_berto', hostPage));
+    expect(b.decisive).toMatchObject({ kind: 'claim', claimId: children });
+  });
+
+  it('a disconnect before publishing ends the match cleanly for the other player', async () => {
+    const { host, guest } = await investigated();
+    host.send({ type: 'publish', page: hostPage });
+    await host.next('filed');
+    guest.socket.close();
+    expect(await host.next('opponent-left')).toEqual({ type: 'opponent-left' });
+    expect(host.all.some((m) => m.type === 'reveal')).toBe(false);
+    // The duel is over on the server.
+    host.send({ type: 'publish', page: hostPage });
+    expect(await host.next('rejected')).toMatchObject({ reason: 'NO_DUEL' });
+  });
+});
+
+describe('the deadline timer (T-020)', () => {
+  it('reveals when the deadline passes with no page filed', async () => {
+    const quick: Scenario = { ...fire, deadlineSeconds: 1 };
+    const own = await startMatchServer({ port: 0, scenarios: [quick] });
+    const connect = async () => {
+      const socket = new WebSocket(`ws://localhost:${own.port}/ws`);
+      const messages: ServerMessage[] = [];
+      socket.on('message', (d) => messages.push(JSON.parse(d.toString()) as ServerMessage));
+      await new Promise((r) => socket.once('open', r));
+      const until = async (type: string) => {
+        for (let i = 0; i < 100 && !messages.some((m) => m.type === type); i++)
+          await new Promise((r) => setTimeout(r, 30));
+        return messages.find((m) => m.type === type);
+      };
+      return { socket, messages, until, send: (m: unknown) => socket.send(JSON.stringify(m)) };
+    };
+    try {
+      const host = await connect();
+      host.send({ type: 'create', name: 'Mika' });
+      const created = (await host.until('room')) as Of<'room'>;
+      const guest = await connect();
+      guest.send({ type: 'join', code: created.code, name: 'Dante' });
+      await guest.until('room');
+      host.send({ type: 'start', scenarioId: quick.id });
+      const reveal = (await host.until('reveal')) as Of<'reveal'> | undefined;
+      expect(host.messages.some((m) => m.type === 'time-up')).toBe(true);
+      expect(reveal).toMatchObject({ you: { name: 'Mika' }, opponent: { name: 'Dante' } });
+      expect(reveal?.decisive).toBeUndefined();
+      expect(await guest.until('reveal')).toBeDefined();
+      host.socket.terminate();
+      guest.socket.terminate();
+    } finally {
+      await own.close();
+    }
   });
 });

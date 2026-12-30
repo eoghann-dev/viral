@@ -22,7 +22,7 @@ export interface ResultsView {
 }
 
 const SIDE_LABEL = { TRUE: 'true', FALSE: 'false' } as const;
-const TRUTH_LABEL = { TRUE: 'True', FALSE: 'False', CONTESTED: 'Still contested' } as const;
+export const TRUTH_LABEL = { TRUE: 'True', FALSE: 'False', CONTESTED: 'Still contested' } as const;
 
 /**
  * Results/Debrief (F10, F12), as two pages side by side: on the left, the
@@ -180,7 +180,7 @@ export function renderResults(view: ResultsView): HTMLElement {
 }
 
 /** The story as paragraphs (blank lines split them); a placeholder when empty. */
-function storyParagraphs(story: string): string[] {
+export function storyParagraphs(story: string): string[] {
   const paragraphs = story
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -189,7 +189,7 @@ function storyParagraphs(story: string): string[] {
 }
 
 /** The editor's stamp on a published claim: what it printed as, or Retracted. */
-function renderStamp(claim: ClaimScore, retracted: boolean): HTMLElement {
+export function renderStamp(claim: ClaimScore, retracted: boolean): HTMLElement {
   const stamp = document.createElement('span');
   const [text, kind] = retracted
     ? ['Retracted', 'bad']
@@ -289,7 +289,7 @@ function secondaryRows(s: SecondaryScores): [string, string, number, number][] {
 }
 
 /** The reason for a retraction, in the words shown to the player. */
-function retractionReason(retraction: Retraction, scenario: Scenario): string {
+export function retractionReason(retraction: Retraction, scenario: Scenario): string {
   switch (retraction.code) {
     case 'FALSE_PUBLISHED_AS_TRUE':
       return 'you published a false claim as true';

@@ -100,6 +100,14 @@ export {
 } from './round/hud';
 export { ethicsWarnings, SAFE_RISKS, type EthicsWarning } from './publish/ethics';
 export {
+  claimDecisionPoints,
+  decisions,
+  decisiveDecision,
+  SECONDARY_DECISIONS,
+  type Decision,
+  type SecondaryDecision,
+} from './publish/compare';
+export {
   clampScore,
   SECONDARY_SCORING,
   secondaryScores,
