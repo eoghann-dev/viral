@@ -994,3 +994,9 @@ button:disabled {
   font-weight: 700;
   vertical-align: 0.1em;
 }
+
+/* Neutral sources: mention a claim, do not back it (T-022) */
+.sources .mention-only {
+  color: #6b6256;
+  font-style: italic;
+}

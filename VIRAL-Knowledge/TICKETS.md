@@ -32,6 +32,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-019 | 1v1: exclusive sources, first claim wins                   | Todo   | T-018             |      |
 | T-020 | 1v1: server scoring and head-to-head reveal                | Todo   | T-019             |      |
 | T-021 | Choices that unlock dialogue, NPCs, and documents          | Done   | T-013             | 2026-12-30 |
+| T-022 | Neutral sources: heard, but not backing                    | Done   | T-008             | 2026-12-30 |
 
 ---
 
@@ -353,5 +354,22 @@ Requested by the user (2026-12-30): picking a dialogue choice can unlock new cho
 - [x] The client shows what was just unlocked after a reply, and hidden NPCs and documents stay out of the newsroom, HUD, and records desk until revealed.
 - [x] The editor can set what each choice reveals and what starts hidden; the claim-state preview respects it.
 - [x] `fire_talahiban.json` uses all three kinds of unlock, and its tests still show every claim state can be reached.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above).
+
+---
+
+## T-022 · Neutral sources: heard, but not backing
+
+**Blocked by:** T-008
+**Read first:** docs/specs/requirements.md (F11); docs/specs/decisions.md (Neutral sources)
+
+Chosen by the user (2026-12-30, option B of four): a source that stays neutral on a claim makes it heard but does not count as backing.
+
+**Acceptance criteria**
+- [x] A neutral source alone still makes a claim heard (Unverified), and still cannot corroborate it.
+- [x] The `SINGLE_ANONYMOUS_SOURCE` and `SINGLE_LOW_SOURCE` warnings and the `SINGLE_LOW_SOURCE` retraction ignore neutral sources, and name them in `mentionedBy` (tests for each, and for a second source that takes a side still clearing them).
+- [x] In `fire_talahiban`, the paranormal expert plus the captain's neutral answer now raises the single-low-source warning on the dwende rumour.
+- [x] The Fact-Check Board marks neutral sources "mentions, doesn't confirm", and the publish warning and debrief explain why they do not count.
 
 **Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above).

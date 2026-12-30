@@ -242,3 +242,25 @@ describe('fire_talahiban unlocks (T-021)', () => {
     expect(stateOf(round, 'claim_children')).toBe('HEARD_SINGLE_SOURCE');
   });
 });
+
+describe('fire_talahiban neutral sources (T-022)', () => {
+  it("the captain's neutral answer no longer hides the warning on the dwende rumour", () => {
+    const round = play([
+      ['ask', 'npc_oscar', 0],
+      ['ask', 'npc_kapitana', 2],
+    ]);
+    const page: FrontPage = {
+      headline: 'Dwende, itinuturong salarin sa sunog sa talahiban',
+      story: 'S.',
+      claimIds: ['claim_dwende'],
+    };
+    expect(ethicsWarnings(scenario, round, page)).toEqual([
+      {
+        code: 'SINGLE_LOW_SOURCE',
+        claimId: 'claim_dwende',
+        npcId: 'npc_oscar',
+        mentionedBy: ['npc_kapitana'],
+      },
+    ]);
+  });
+});

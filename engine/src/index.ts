@@ -60,6 +60,8 @@ export {
 } from './publish/scorer';
 export {
   presentedSide,
+  backingSources,
+  mentionOnlySources,
   RETRACTION_CODES,
   RETRACTION_PENALTY,
   retractionCodes,

@@ -85,7 +85,7 @@ export function renderResults(view: ResultsView): HTMLElement {
     const row = scoreRow(
       score.body,
       'Retraction',
-      `${retractionReason(retraction)} (${claimText(retraction.claimId)})`,
+      `${retractionReason(retraction, view.scenario)} (${claimText(retraction.claimId)})`,
       retraction.points,
     );
     row.className = 'retraction';
@@ -212,7 +212,7 @@ function secondaryRows(s: SecondaryScores): [string, string, number, number][] {
 }
 
 /** The reason for a retraction, in the words shown to the player. */
-function retractionReason(retraction: Retraction): string {
+function retractionReason(retraction: Retraction, scenario: Scenario): string {
   switch (retraction.code) {
     case 'FALSE_PUBLISHED_AS_TRUE':
       return 'you published a false claim as true';
@@ -221,6 +221,10 @@ function retractionReason(retraction: Retraction): string {
         ? `you published one side (${SIDE_LABEL[retraction.presented]}) of a claim that is still contested; publish both sides instead`
         : `you published the wrong side of a contested claim: it is ${TRUTH_LABEL[retraction.truthStatus].toLowerCase()}`;
     case 'SINGLE_LOW_SOURCE':
-      return 'you published as fact a claim backed only by one low-reliability source';
+      return retraction.mentionedBy
+        ? `you published as fact a claim backed only by one low-reliability source; ${retraction.mentionedBy
+            .map((id) => scenario.npcs.find((n) => n.id === id)?.name.split(',')[0] ?? id)
+            .join(', ')} only mentioned it without confirming, which is not backing`
+        : 'you published as fact a claim backed only by one low-reliability source';
   }
 }
