@@ -18,6 +18,7 @@ const BADGE_LABEL: Record<ClaimState, string> = {
 /** What the engine's rejection codes mean, in the author's words. */
 const REJECTION: Record<string, string> = {
   BUDGET_EXHAUSTED: 'Refused: over the interview budget.',
+  NOT_REVEALED: 'Refused: still hidden; tick the question that reveals it.',
   NPC_SLOTS_EXHAUSTED: 'Refused: more questions than this NPC allows.',
   ALREADY_ASKED: 'Refused: already asked.',
   NOT_ENOUGH_TIME: 'Refused: not enough time left before the deadline.',

@@ -1,5 +1,6 @@
 import {
   canRequestDocument,
+  isDocumentAvailable,
   documentRequestCost,
   type Document,
   type DocumentRejection,
@@ -40,7 +41,11 @@ export function renderDocuments(view: DocumentsView): HTMLElement {
 
   const list = document.createElement('ul');
   list.className = 'document-list';
-  for (const doc of scenario.documents) {
+  // Hidden documents stay off the desk until a dialogue choice reveals them (T-021).
+  const available = scenario.documents.filter((doc) =>
+    isDocumentAvailable(scenario, round.interview, doc.id),
+  );
+  for (const doc of available) {
     const requested = round.documents.includes(doc.id);
     const item = document.createElement('li');
     const name = document.createElement('span');
@@ -65,7 +70,7 @@ export function renderDocuments(view: DocumentsView): HTMLElement {
   error.className = 'errors';
   error.setAttribute('role', 'alert');
   if (view.rejection) error.textContent = describeRejection(view.rejection, cost);
-  else if (round.timeRemaining < cost && round.documents.length < scenario.documents.length) {
+  else if (round.timeRemaining < cost && round.documents.length < available.length) {
     error.className = 'muted';
     error.textContent = 'Not enough time left to request another document.';
   }
@@ -124,5 +129,7 @@ function describeRejection(reason: DocumentRejection, cost: number): string {
       return 'You already have this document.';
     case 'UNKNOWN_DOCUMENT':
       return 'That document does not exist.';
+    case 'NOT_REVEALED':
+      return 'Nobody has told you about that document yet.';
   }
 }

@@ -98,6 +98,15 @@ export const CAST: Readonly<Record<string, Appearance>> = {
     clothes: COLORS.brick,
     accessory: 'earrings',
   },
+  npc_nena: {
+    ...base,
+    skin: SKIN.medium,
+    hair: HAIR.gray,
+    hairStyle: 'bun',
+    outfit: 'apron',
+    clothes: COLORS.brick,
+    accessory: 'earrings',
+  },
   npc_jasmine: {
     ...base,
     hair: HAIR.brown,

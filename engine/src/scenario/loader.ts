@@ -10,12 +10,14 @@ import {
   RELIABILITIES,
   STANCES,
   TRUTH_STATUSES,
+  type ChoiceRef,
   type Claim,
   type DialogueChoice,
   type Document,
   type Evidence,
   type NPC,
   type PublishOption,
+  type Reveals,
   type Scenario,
   type Stance,
 } from './types';
@@ -258,21 +260,60 @@ function readNpc(r: Reader, input: unknown, path: string): NPC {
     dialogue: r.array(obj, 'dialogue', path, (item, itemPath) => readDialogue(r, item, itemPath)),
   };
   return withOptional(
-    withOptional(npc, 'exclusive', r.optionalBoolean(obj, 'exclusive', path)),
-    'anonymous',
-    r.optionalBoolean(obj, 'anonymous', path),
+    withOptional(
+      withOptional(npc, 'exclusive', r.optionalBoolean(obj, 'exclusive', path)),
+      'anonymous',
+      r.optionalBoolean(obj, 'anonymous', path),
+    ),
+    'hidden',
+    r.optionalBoolean(obj, 'hidden', path),
   );
 }
 
 function readDialogue(r: Reader, input: unknown, path: string): DialogueChoice {
   const obj = r.object(input, path);
-  return {
+  const choice = {
     angle: r.string(obj, 'angle', path),
     reply: r.string(obj, 'reply', path),
     trustDelta: r.integer(obj, 'trustDelta', path),
     unlocks: r.stringArray(obj, 'unlocks', path),
     risk: r.string(obj, 'risk', path),
   };
+  return withOptional(
+    withOptional(choice, 'hidden', r.optionalBoolean(obj, 'hidden', path)),
+    'reveals',
+    obj['reveals'] === undefined
+      ? undefined
+      : readReveals(r, obj['reveals'], fieldPath(path, 'reveals')),
+  );
+}
+
+function readReveals(r: Reader, input: unknown, path: string): Reveals {
+  const obj = r.object(input, path);
+  const optionalList = <T>(key: string, read: () => T[]): T[] | undefined =>
+    obj[key] === undefined ? undefined : read();
+  const reveals: Reveals = {};
+  return withOptional(
+    withOptional(
+      withOptional(
+        reveals,
+        'npcs',
+        optionalList('npcs', () => r.stringArray(obj, 'npcs', path)),
+      ),
+      'documents',
+      optionalList('documents', () => r.stringArray(obj, 'documents', path)),
+    ),
+    'choices',
+    optionalList('choices', () =>
+      r.array(obj, 'choices', path, (item, itemPath): ChoiceRef => {
+        const ref = r.object(item, itemPath);
+        return {
+          npcId: r.string(ref, 'npcId', itemPath),
+          choiceIndex: r.integer(ref, 'choiceIndex', itemPath, 0),
+        };
+      }),
+    ),
+  );
 }
 
 function readDocument(r: Reader, input: unknown, path: string): Document {
@@ -294,7 +335,11 @@ function readDocument(r: Reader, input: unknown, path: string): Document {
       stanceMap[claimId] = r.checkOneOf(stance, fieldPath(mapPath, claimId), STANCES);
     }
   }
-  return { id, title, text, strength, stanceMap };
+  return withOptional(
+    { id, title, text, strength, stanceMap },
+    'hidden',
+    r.optionalBoolean(obj, 'hidden', path),
+  );
 }
 
 function readClaim(r: Reader, input: unknown, path: string): Claim {
@@ -358,6 +403,7 @@ function checkReferences(r: Reader, scenario: Scenario): void {
   scenario.publishOptions.forEach((option, i) =>
     option.claimIds.forEach((id, j) => claimRef(id, `publishOptions[${i}].claimIds[${j}]`)),
   );
+  checkReveals(r, scenario);
   scenario.claims.forEach((claim, i) =>
     claim.evidence.forEach((evidence, j) => {
       if (!npcIds.has(evidence.sourceId) && !documentIds.has(evidence.sourceId)) {
@@ -368,6 +414,67 @@ function checkReferences(r: Reader, scenario: Scenario): void {
       }
     }),
   );
+}
+
+/**
+ * T-021: every reveal names an existing, hidden NPC, document, or dialogue
+ * choice, and every hidden one is revealed by at least one dialogue choice
+ * (otherwise the player could never reach it).
+ */
+function checkReveals(r: Reader, scenario: Scenario): void {
+  const revealedNpcs = new Set<string>();
+  const revealedDocs = new Set<string>();
+  const revealedChoices = new Set<string>();
+  const choiceKey = (npcId: string, index: number) => `${npcId}#${index}`;
+
+  scenario.npcs.forEach((npc, i) =>
+    npc.dialogue.forEach((choice, j) => {
+      const path = `npcs[${i}].dialogue[${j}].reveals`;
+      choice.reveals?.npcs?.forEach((id, k) => {
+        const target = scenario.npcs.find((n) => n.id === id);
+        if (!target) r.fail(`${path}.npcs[${k}]`, `references undefined NPC "${id}"`);
+        else if (!target.hidden)
+          r.fail(`${path}.npcs[${k}]`, `reveals NPC "${id}", which is not hidden`);
+        revealedNpcs.add(id);
+      });
+      choice.reveals?.documents?.forEach((id, k) => {
+        const target = scenario.documents.find((d) => d.id === id);
+        if (!target) r.fail(`${path}.documents[${k}]`, `references undefined document "${id}"`);
+        else if (!target.hidden) {
+          r.fail(`${path}.documents[${k}]`, `reveals document "${id}", which is not hidden`);
+        }
+        revealedDocs.add(id);
+      });
+      choice.reveals?.choices?.forEach((ref, k) => {
+        const refPath = `${path}.choices[${k}]`;
+        const owner = scenario.npcs.find((n) => n.id === ref.npcId);
+        const target = owner?.dialogue[ref.choiceIndex];
+        if (!owner) r.fail(`${refPath}.npcId`, `references undefined NPC "${ref.npcId}"`);
+        else if (!target) {
+          r.fail(
+            `${refPath}.choiceIndex`,
+            `"${ref.npcId}" has no dialogue choice ${ref.choiceIndex}`,
+          );
+        } else if (!target.hidden) {
+          r.fail(refPath, `reveals a dialogue choice of "${ref.npcId}" that is not hidden`);
+        }
+        revealedChoices.add(choiceKey(ref.npcId, ref.choiceIndex));
+      });
+    }),
+  );
+
+  const unreachable = 'is hidden, but no dialogue choice reveals it';
+  scenario.npcs.forEach((npc, i) => {
+    if (npc.hidden && !revealedNpcs.has(npc.id)) r.fail(`npcs[${i}].hidden`, unreachable);
+    npc.dialogue.forEach((choice, j) => {
+      if (choice.hidden && !revealedChoices.has(choiceKey(npc.id, j))) {
+        r.fail(`npcs[${i}].dialogue[${j}].hidden`, unreachable);
+      }
+    });
+  });
+  scenario.documents.forEach((doc, i) => {
+    if (doc.hidden && !revealedDocs.has(doc.id)) r.fail(`documents[${i}].hidden`, unreachable);
+  });
 }
 
 function uniqueIds(r: Reader, items: readonly { readonly id: string }[], key: string): Set<string> {

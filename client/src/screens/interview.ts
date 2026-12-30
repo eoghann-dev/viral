@@ -1,5 +1,6 @@
 import {
   canAsk,
+  isChoiceAvailable,
   remainingSlots,
   wasAsked,
   type InterviewState,
@@ -15,6 +16,10 @@ export interface InterviewView {
   readonly npc: NPC;
   /** The last question asked of this NPC (its index) and the reply, if any. */
   readonly lastReply?: { readonly choiceIndex: number; readonly reply: string };
+  /** What the last question revealed (T-021), as sentences for the player. */
+  readonly unlocked?: readonly string[];
+  /** Indexes of this NPC's revealed questions not asked yet, marked "New". */
+  readonly newChoices?: readonly number[];
   readonly onAsk: (npcId: string, choiceIndex: number) => void;
   readonly onBack: () => void;
 }
@@ -75,6 +80,24 @@ export function renderInterview(view: InterviewView): HTMLElement {
     reply.textContent = `${npc.name.split(',')[0]} is waiting for your question.`;
   }
 
+  const unlocked = document.createElement('div');
+  unlocked.className = 'unlocks';
+  unlocked.setAttribute('role', 'status');
+  if (view.unlocked && view.unlocked.length > 0) {
+    const heading = document.createElement('p');
+    heading.className = 'unlocks-title';
+    heading.textContent = 'New lead';
+    const items = document.createElement('ul');
+    for (const text of view.unlocked) {
+      const item = document.createElement('li');
+      item.textContent = text;
+      items.append(item);
+    }
+    unlocked.append(heading, items);
+  } else {
+    unlocked.hidden = true;
+  }
+
   const choicesLabel = document.createElement('p');
   choicesLabel.className = 'choices-label';
   choicesLabel.id = 'choices-label';
@@ -83,9 +106,17 @@ export function renderInterview(view: InterviewView): HTMLElement {
   choices.className = 'choices';
   choices.setAttribute('aria-labelledby', 'choices-label');
   npc.dialogue.forEach((choice, index) => {
+    // Hidden questions are not offered until another answer reveals them (T-021).
+    if (!isChoiceAvailable(scenario, state, npc.id, index)) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = choice.angle;
+    if (view.newChoices?.includes(index) && !wasAsked(state, npc.id, index)) {
+      const tag = document.createElement('span');
+      tag.className = 'new-tag';
+      tag.textContent = 'New';
+      button.append(' ', tag);
+    }
     button.disabled = !canAsk(scenario, state, npc.id, index);
     if (wasAsked(state, npc.id, index)) button.classList.add('asked');
     button.addEventListener('click', () => view.onAsk(npc.id, index));
@@ -106,7 +137,7 @@ export function renderInterview(view: InterviewView): HTMLElement {
   back.textContent = 'Back to newsroom';
   back.addEventListener('click', view.onBack);
 
-  talk.append(label, reply, choicesLabel, choices, out, back);
+  talk.append(label, reply, unlocked, choicesLabel, choices, out, back);
   stage.append(card, talk);
   screen.append(stage);
   return screen;

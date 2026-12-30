@@ -61,7 +61,9 @@ export const previewId = {
 
 /**
  * Replays the selection in the order a player could do it (questions, then
- * documents, then cross-references, then sides). `scenario` must be the loaded
+ * documents, then cross-references, then sides). Questions are tried in form
+ * order, then again while any refused one has since been revealed (T-021), so
+ * a question unlocked by a later NPC still counts. `scenario` must be the loaded
  * form of `draft`: the loader keeps array order, so draft items and scenario
  * items line up by index.
  */
@@ -77,14 +79,30 @@ export function runPreview(
     if (!result.ok && result.reason !== undefined) rejections.set(id, result.reason);
   };
 
-  draft.npcs.forEach((npc, i) =>
-    npc.dialogue.forEach((choice, j) => {
+  let pending = draft.npcs.flatMap((npc, i) =>
+    npc.dialogue.flatMap((choice, j) => {
       const target = scenario.npcs[i];
-      if (selection.asked.has(choice.key) && target) {
-        apply(previewId.ask(choice.key), ask(scenario, round, target.id, j));
-      }
+      return selection.asked.has(choice.key) && target
+        ? [{ id: previewId.ask(choice.key), npcId: target.id, choiceIndex: j }]
+        : [];
     }),
   );
+  for (let progress = true; progress && pending.length > 0;) {
+    progress = false;
+    const refused: typeof pending = [];
+    for (const question of pending) {
+      const result = ask(scenario, round, question.npcId, question.choiceIndex);
+      round = result.state;
+      if (result.ok) {
+        rejections.delete(question.id);
+        progress = true;
+      } else {
+        rejections.set(question.id, result.reason);
+        if (result.reason === 'NOT_REVEALED') refused.push(question);
+      }
+    }
+    pending = refused;
+  }
   draft.documents.forEach((doc, i) => {
     const target = scenario.documents[i];
     if (selection.documents.has(doc.key) && target) {

@@ -560,6 +560,13 @@ function npcSpot(index: number, count: number): [number, number] {
       [1.2, 0.8],
       [4, 2.4],
     ],
+    5: [
+      [-4.6, 0.6],
+      [-2.2, 2.6],
+      [0.2, 0.6],
+      [2.6, 2.6],
+      [4.9, 0.6],
+    ],
   };
   const six: [number, number][] = [
     [-4.4, 0.6],

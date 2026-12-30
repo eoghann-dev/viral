@@ -200,3 +200,45 @@ describe('fire_talahiban playthroughs (scripted rounds, final score)', () => {
     ]);
   });
 });
+
+describe('fire_talahiban unlocks (T-021)', () => {
+  const refused = (actions: readonly Action[]) => () => play(actions);
+
+  it('uses all three kinds of unlock: a hidden source, document, and question', () => {
+    expect(scenario.npcs.filter((n) => n.hidden).map((n) => n.id)).toEqual(['npc_nena']);
+    expect(scenario.documents.filter((d) => d.hidden).map((d) => d.id)).toEqual([
+      'doc_evidence_log',
+    ]);
+    expect(
+      scenario.npcs.flatMap((n) => n.dialogue.filter((c) => c.hidden).map(() => n.id)),
+    ).toEqual(['npc_jasmine']);
+  });
+
+  it("Aling Nena joins only after the store owner's tip, and corroborates the children", () => {
+    expect(refused([['ask', 'npc_nena', 0]])).toThrow('NOT_REVEALED');
+    const round = play([
+      ['ask', 'npc_berto', 0],
+      ['ask', 'npc_nena', 0],
+      ['crossReference', 'claim_children'],
+    ]);
+    expect(stateOf(round, 'claim_children')).toBe('CORROBORATED');
+  });
+
+  it("the evidence log is on the records desk only after the fire investigator's answer", () => {
+    expect(refused([['document', 'doc_evidence_log']])).toThrow('NOT_REVEALED');
+    const round = play([
+      ['ask', 'npc_jasmine', 0],
+      ['document', 'doc_evidence_log'],
+    ]);
+    expect(stateOf(round, 'claim_children')).toBe('DOCUMENTED');
+  });
+
+  it('asking the paranormal expert for evidence opens a follow-up with the fire investigator', () => {
+    expect(refused([['ask', 'npc_jasmine', 2]])).toThrow('NOT_REVEALED');
+    const round = play([
+      ['ask', 'npc_oscar', 1],
+      ['ask', 'npc_jasmine', 2],
+    ]);
+    expect(stateOf(round, 'claim_children')).toBe('HEARD_SINGLE_SOURCE');
+  });
+});

@@ -29,6 +29,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | `interviewSlots` | integer | Yes | Number of questions the player may ask this NPC. | `2` |
 | `exclusive` | boolean | No | In 1v1, whether the first player to claim this NPC secures the source exclusively. | `true` |
 | `anonymous` | boolean | No | The source speaks only on condition of anonymity; relying on this source alone raises an ethics warning before publishing (added in T-008). | `true` |
+| `hidden` | boolean | No | The source is not in the newsroom until a dialogue choice reveals it (`reveals.npcs`); the loader rejects a hidden NPC that nothing reveals (added in T-021). | `true` |
 | `dialogue` | array of dialogue objects | Yes | Question/angle choices and their effects. | `[ { "angle": "Ask for the inspection record", "reply": "It is filed at the health office.", "trustDelta": 1, "unlocks": ["claim_lifted"], "risk": "low" } ]` |
 
 ### NPC.dialogue[] entry
@@ -40,6 +41,8 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | `trustDelta` | integer | Yes | Change in source trust resulting from the choice (positive, zero, or negative). | `1` |
 | `unlocks` | array of string | Yes | Claim ids made available by selecting this dialogue choice. | `["claim_lifted"]` |
 | `risk` | string | Yes | Risk marker used for ethics warnings and scenario balancing (e.g., low, medium, high). | `"medium"` |
+| `hidden` | boolean | No | The question is not offered until another dialogue choice reveals it (`reveals.choices`); the loader rejects a hidden choice that nothing reveals (added in T-021). | `true` |
+| `reveals` | object | No | What asking this choice reveals (added in T-021): `npcs` (NPC ids), `documents` (document ids), and `choices` (`{ "npcId", "choiceIndex" }`, a question of this or another NPC), each optional. Every target must exist and be `hidden`. | `{ "npcs": ["npc_nena"], "choices": [{ "npcId": "npc_jasmine", "choiceIndex": 2 }] }` |
 
 ## 2.3 Document
 
@@ -50,6 +53,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | `text` | string | Yes | Document body shown in the Document Viewer. | `"Office order dated 12 May: advisory remains in effect pending confirmatory test."` |
 | `strength` | integer (1–3) | Yes | Documentary strength; strength 3 establishes DOCUMENTED. | `3` |
 | `stanceMap` | object (claim id → stance) | Yes | Maps claim ids to the document's stance: support, contradict, or neutral. | `{ "claim_lifted": "contradict" }` |
+| `hidden` | boolean | No | The document is not on the records desk until a dialogue choice reveals it (`reveals.documents`); the loader rejects a hidden document that nothing reveals (added in T-021). | `true` |
 
 ## 2.4 Claim
 

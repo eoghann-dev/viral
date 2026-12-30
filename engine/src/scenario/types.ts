@@ -13,6 +13,19 @@ export type TruthStatus = (typeof TRUTH_STATUSES)[number];
 export const STANCES = ['support', 'contradict', 'neutral'] as const;
 export type Stance = (typeof STANCES)[number];
 
+/** A dialogue choice, named by its NPC and its index in that NPC's `dialogue`. */
+export interface ChoiceRef {
+  readonly npcId: string;
+  readonly choiceIndex: number;
+}
+
+/** What asking a dialogue choice reveals (T-021). Each target must start `hidden`. */
+export interface Reveals {
+  readonly npcs?: readonly string[];
+  readonly documents?: readonly string[];
+  readonly choices?: readonly ChoiceRef[];
+}
+
 export interface DialogueChoice {
   readonly angle: string;
   /** What the NPC says when the player chooses this angle. */
@@ -22,6 +35,10 @@ export interface DialogueChoice {
   readonly unlocks: readonly string[];
   /** Risk marker for ethics warnings and balancing (e.g. low, medium, high). */
   readonly risk: string;
+  /** Not offered until another choice reveals it (T-021). */
+  readonly hidden?: boolean;
+  /** Sources, documents, and questions this choice reveals when asked (T-021). */
+  readonly reveals?: Reveals;
 }
 
 export interface NPC {
@@ -33,6 +50,8 @@ export interface NPC {
   readonly exclusive?: boolean;
   /** Speaks only on condition of anonymity; relying on them alone raises an ethics warning (F11). */
   readonly anonymous?: boolean;
+  /** Not in the newsroom until a dialogue choice reveals them (T-021). */
+  readonly hidden?: boolean;
   readonly dialogue: readonly DialogueChoice[];
 }
 
@@ -45,6 +64,8 @@ export interface Document {
   readonly strength: number;
   /** Claim id → this document's stance on it. */
   readonly stanceMap: Readonly<Record<string, Stance>>;
+  /** Not on the records desk until a dialogue choice reveals it (T-021). */
+  readonly hidden?: boolean;
 }
 
 export interface Evidence {

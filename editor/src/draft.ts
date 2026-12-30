@@ -4,8 +4,8 @@
  *
  * - Form fields hold what the author typed: numbers stay strings until export,
  *   so a half-typed value is reported by the ScenarioLoader, not lost.
- * - Items carry a stable `key`. References (dialogue unlocks, evidence sources,
- *   document stances, publish-option claims) point at keys, not ids, so renaming
+ * - Items carry a stable `key`. References (dialogue unlocks and reveals,
+ *   evidence sources, document stances, publish-option claims) point at keys, not ids, so renaming
  *   an id never breaks a reference; export writes the current ids.
  * - Optional booleans keep "not set" apart from `false`, so a round trip gives
  *   back an equal `Scenario`.
@@ -26,6 +26,9 @@ export interface DraftChoice {
   /** Claim keys. */
   unlocks: string[];
   risk: string;
+  hidden: boolean | undefined;
+  /** Keys of the NPCs, documents, and dialogue choices this choice reveals (T-021). */
+  reveals: string[];
 }
 
 export interface DraftNpc {
@@ -36,6 +39,7 @@ export interface DraftNpc {
   interviewSlots: string;
   exclusive: boolean | undefined;
   anonymous: boolean | undefined;
+  hidden: boolean | undefined;
   dialogue: DraftChoice[];
 }
 
@@ -47,6 +51,7 @@ export interface DraftDocument {
   strength: string;
   /** Claim key → stance; a claim without an entry is not in the stance map. */
   stances: Record<string, Stance>;
+  hidden: boolean | undefined;
 }
 
 export interface DraftEvidence {
@@ -133,12 +138,22 @@ export function newNpc(draft: ScenarioDraft): DraftNpc {
     interviewSlots: '2',
     exclusive: undefined,
     anonymous: undefined,
+    hidden: undefined,
     dialogue: [],
   };
 }
 
 export function newChoice(): DraftChoice {
-  return { key: newKey('choice'), angle: '', reply: '', trustDelta: '0', unlocks: [], risk: 'low' };
+  return {
+    key: newKey('choice'),
+    angle: '',
+    reply: '',
+    trustDelta: '0',
+    unlocks: [],
+    risk: 'low',
+    hidden: undefined,
+    reveals: [],
+  };
 }
 
 export function newDocument(draft: ScenarioDraft): DraftDocument {
@@ -149,6 +164,7 @@ export function newDocument(draft: ScenarioDraft): DraftDocument {
     text: '',
     strength: '1',
     stances: {},
+    hidden: undefined,
   };
 }
 
@@ -191,12 +207,28 @@ export function removeClaim(draft: ScenarioDraft, claimKey: string): void {
  * source chosen, so the loader flags it and the author decides what to do.
  */
 export function removeSource(draft: ScenarioDraft, sourceKey: string): void {
+  const removed = draft.npcs.find((npc) => npc.key === sourceKey);
   draft.npcs = draft.npcs.filter((npc) => npc.key !== sourceKey);
   draft.documents = draft.documents.filter((doc) => doc.key !== sourceKey);
+  forgetReveals(draft, [sourceKey, ...(removed?.dialogue.map((c) => c.key) ?? [])]);
   for (const claim of draft.claims) {
     for (const evidence of claim.evidence) {
       if (evidence.sourceKey === sourceKey) evidence.sourceKey = '';
     }
+  }
+}
+
+/** Removes a dialogue choice and every reveal that pointed at it. */
+export function removeChoice(draft: ScenarioDraft, npcKey: string, choiceKey: string): void {
+  const npc = draft.npcs.find((n) => n.key === npcKey);
+  if (npc) npc.dialogue = npc.dialogue.filter((c) => c.key !== choiceKey);
+  forgetReveals(draft, [choiceKey]);
+}
+
+function forgetReveals(draft: ScenarioDraft, keys: readonly string[]): void {
+  for (const npc of draft.npcs) {
+    for (const choice of npc.dialogue)
+      choice.reveals = choice.reveals.filter((k) => !keys.includes(k));
   }
 }
 
@@ -217,6 +249,16 @@ export function draftFromScenario(scenario: Scenario): ScenarioDraft {
     ...scenario.documents.map((doc): [string, string] => [doc.id, newKey('doc')]),
   ]);
   const claimKey = (id: string) => claimKeys.get(id) ?? '';
+  const choiceKeys = new Map(
+    scenario.npcs.map((npc) => [npc.id, npc.dialogue.map(() => newKey('choice'))]),
+  );
+  const revealKeys = (choice: Scenario['npcs'][number]['dialogue'][number]): string[] => [
+    ...(choice.reveals?.npcs ?? []).map((id) => sourceKeys.get(id) ?? ''),
+    ...(choice.reveals?.documents ?? []).map((id) => sourceKeys.get(id) ?? ''),
+    ...(choice.reveals?.choices ?? []).map(
+      (ref) => choiceKeys.get(ref.npcId)?.[ref.choiceIndex] ?? '',
+    ),
+  ];
 
   return {
     id: scenario.id,
@@ -235,13 +277,16 @@ export function draftFromScenario(scenario: Scenario): ScenarioDraft {
       interviewSlots: String(npc.interviewSlots),
       exclusive: npc.exclusive,
       anonymous: npc.anonymous,
-      dialogue: npc.dialogue.map((choice) => ({
-        key: newKey('choice'),
+      hidden: npc.hidden,
+      dialogue: npc.dialogue.map((choice, j) => ({
+        key: choiceKeys.get(npc.id)?.[j] ?? newKey('choice'),
         angle: choice.angle,
         reply: choice.reply,
         trustDelta: String(choice.trustDelta),
         unlocks: choice.unlocks.map(claimKey),
         risk: choice.risk,
+        hidden: choice.hidden,
+        reveals: revealKeys(choice),
       })),
     })),
     documents: scenario.documents.map((doc) => ({
@@ -253,6 +298,7 @@ export function draftFromScenario(scenario: Scenario): ScenarioDraft {
       stances: Object.fromEntries(
         Object.entries(doc.stanceMap).map(([id, stance]) => [claimKey(id), stance]),
       ),
+      hidden: doc.hidden,
     })),
     claims: scenario.claims.map((claim) => ({
       key: claimKey(claim.id),
@@ -304,6 +350,23 @@ export function draftToJson(draft: ScenarioDraft): Record<string, unknown> {
   const claimId = (key: string) => draft.claims.find((claim) => claim.key === key)?.id ?? '';
   const sourceId = (key: string) =>
     [...draft.npcs, ...draft.documents].find((source) => source.key === key)?.id ?? '';
+  const reveals = (choice: DraftChoice): Record<string, unknown> | undefined => {
+    const npcs = draft.npcs.filter((npc) => choice.reveals.includes(npc.key)).map((n) => n.id);
+    const documents = draft.documents
+      .filter((doc) => choice.reveals.includes(doc.key))
+      .map((d) => d.id);
+    const choices = draft.npcs.flatMap((npc) =>
+      npc.dialogue.flatMap((c, j) =>
+        choice.reveals.includes(c.key) ? [{ npcId: npc.id, choiceIndex: j }] : [],
+      ),
+    );
+    if (npcs.length + documents.length + choices.length === 0) return undefined;
+    return compact({
+      npcs: npcs.length > 0 ? npcs : undefined,
+      documents: documents.length > 0 ? documents : undefined,
+      choices: choices.length > 0 ? choices : undefined,
+    });
+  };
 
   return compact({
     id: draft.id,
@@ -322,6 +385,7 @@ export function draftToJson(draft: ScenarioDraft): Record<string, unknown> {
         interviewSlots: numberField(npc.interviewSlots),
         exclusive: npc.exclusive,
         anonymous: npc.anonymous,
+        hidden: npc.hidden,
         dialogue: npc.dialogue.map((choice) =>
           compact({
             angle: choice.angle,
@@ -329,6 +393,8 @@ export function draftToJson(draft: ScenarioDraft): Record<string, unknown> {
             trustDelta: numberField(choice.trustDelta),
             unlocks: choice.unlocks.map(claimId),
             risk: choice.risk,
+            hidden: choice.hidden,
+            reveals: reveals(choice),
           }),
         ),
       }),
@@ -345,6 +411,7 @@ export function draftToJson(draft: ScenarioDraft): Record<string, unknown> {
             .filter((claim) => doc.stances[claim.key] !== undefined)
             .map((claim) => [claim.id, doc.stances[claim.key]]),
         ),
+        hidden: doc.hidden,
       }),
     ),
     claims: draft.claims.map((claim) =>

@@ -10,6 +10,8 @@ import {
   startInterviews,
   type InterviewRejection,
   type InterviewState,
+  isDocumentAvailable,
+  type Revealed,
 } from '../interview/system';
 import type { Document, Scenario } from '../scenario/types';
 import {
@@ -43,7 +45,8 @@ export type ResolveResult =
   | { readonly ok: true; readonly state: RoundState }
   | { readonly ok: false; readonly state: RoundState; readonly reason: ResolveRejection };
 
-export type DocumentRejection = 'UNKNOWN_DOCUMENT' | 'ALREADY_REQUESTED' | 'NOT_ENOUGH_TIME';
+export type DocumentRejection =
+  'UNKNOWN_DOCUMENT' | 'NOT_REVEALED' | 'ALREADY_REQUESTED' | 'NOT_ENOUGH_TIME';
 
 export type CrossReferenceRejection = 'UNKNOWN_CLAIM' | 'NOT_ENOUGH_SOURCES' | 'NOTHING_NEW';
 
@@ -62,6 +65,8 @@ export type AskResult =
       readonly state: RoundState;
       readonly reply: string;
       readonly newlyHeard: readonly string[];
+      /** Hidden sources, documents, and questions this question revealed (T-021). */
+      readonly newlyRevealed: Revealed;
     }
   | { readonly ok: false; readonly state: RoundState; readonly reason: InterviewRejection };
 
@@ -116,6 +121,7 @@ export function ask(
     state: { ...state, interview: result.state },
     reply: result.reply,
     newlyHeard: result.newlyHeard,
+    newlyRevealed: result.newlyRevealed,
   };
 }
 
@@ -134,6 +140,7 @@ export function requestDocument(
 
   const document = scenario.documents.find((doc) => doc.id === documentId);
   if (!document) return reject('UNKNOWN_DOCUMENT');
+  if (!isDocumentAvailable(scenario, state.interview, documentId)) return reject('NOT_REVEALED');
   if (state.documents.includes(documentId)) return reject('ALREADY_REQUESTED');
   const cost = documentRequestCost(scenario);
   if (state.timeRemaining < cost) return reject('NOT_ENOUGH_TIME');

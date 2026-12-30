@@ -961,3 +961,36 @@ button:disabled {
   display: grid;
   min-width: 0;
 }
+
+/* Unlocks (T-021) */
+
+.unlocks {
+  margin: -0.5rem 0 1.25rem;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid #f0a04b;
+  border-radius: 8px;
+  background: #fff4e3;
+}
+
+.unlocks-title {
+  margin: 0 0 0.2rem;
+  font-weight: 700;
+  color: #8a4b12;
+}
+
+.unlocks ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.new-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: #f0a04b;
+  color: #2b2a33;
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: 0.1em;
+}

@@ -134,7 +134,13 @@ describe('InterviewSystem: askQuestion', () => {
 
   it('awards no points: the state has no score field (F3)', () => {
     const state = accepted(askQuestion(scenario, startInterviews(scenario), 'npc_a', 0));
-    expect(Object.keys(state).sort()).toEqual(['asked', 'budget', 'heardFrom', 'trust']);
+    expect(Object.keys(state).sort()).toEqual([
+      'asked',
+      'budget',
+      'heardFrom',
+      'revealed',
+      'trust',
+    ]);
   });
 });
 
