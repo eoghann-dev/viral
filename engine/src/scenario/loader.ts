@@ -274,6 +274,7 @@ function readDialogue(r: Reader, input: unknown, path: string): DialogueChoice {
 function readDocument(r: Reader, input: unknown, path: string): Document {
   const obj = r.object(input, path);
   const id = r.string(obj, 'id', path);
+  const title = r.string(obj, 'title', path);
   const text = r.string(obj, 'text', path);
   const strength = r.integer(obj, 'strength', path, 1, 3);
 
@@ -289,7 +290,7 @@ function readDocument(r: Reader, input: unknown, path: string): Document {
       stanceMap[claimId] = r.checkOneOf(stance, fieldPath(mapPath, claimId), STANCES);
     }
   }
-  return { id, text, strength, stanceMap };
+  return { id, title, text, strength, stanceMap };
 }
 
 function readClaim(r: Reader, input: unknown, path: string): Claim {

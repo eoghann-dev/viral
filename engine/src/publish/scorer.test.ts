@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import mvp from '@viral/scenarios/mvp.json';
-import { askQuestion, startInterviews } from '../interview/system';
+import { requestDocument, ask, startRound, evidenceOf } from '../round/controller';
 import { loadScenario } from '../scenario/loader';
 import type { Scenario } from '../scenario/types';
 import type { PlayerEvidence } from '../verification/claimState';
-import { claimPoints, frontPageIssues, scoreFrontPage, type FrontPage } from './scorer';
+import {
+  claimPoints,
+  DOCUMENTED_CONFIDENCE,
+  frontPageIssues,
+  scoreFrontPage,
+  type FrontPage,
+} from './scorer';
 
 const scenario: Scenario = loadScenario({
   id: 'fixture',
@@ -52,7 +58,10 @@ const scenario: Scenario = loadScenario({
 });
 
 /** Heard claim_a and claim_b from npc_a; claim_c is unheard. */
-const evidence: PlayerEvidence = { heardFrom: { claim_a: ['npc_a'], claim_b: ['npc_a'] } };
+const evidence: PlayerEvidence = {
+  heardFrom: { claim_a: ['npc_a'], claim_b: ['npc_a'] },
+  documents: [],
+};
 
 function page(claimIds: string[], headline = 'A and B happened'): FrontPage {
   return { headline, story: 'Our story.', claimIds };
@@ -65,6 +74,11 @@ describe('PublishScorer: claim points', () => {
 
   it('scores UNHEARD at 0', () => {
     expect(claimPoints('UNHEARD')).toBe(0);
+  });
+
+  it('scores DOCUMENTED at 40 × 1.0', () => {
+    expect(DOCUMENTED_CONFIDENCE).toBe(1.0);
+    expect(claimPoints('DOCUMENTED')).toBe(40);
   });
 });
 
@@ -123,14 +137,25 @@ describe('PublishScorer: front-page rules', () => {
 });
 
 describe('PublishScorer on scenarios/mvp.json', () => {
+  const mvpScenario = loadScenario(mvp);
+  const frontPage: FrontPage = {
+    headline: mvpScenario.publishOptions[0]!.headline,
+    story: 'The advisory was lifted before testing.',
+    claimIds: ['claim_lifted_early'],
+  };
+
   it('scores 10 for the claim heard from Ana', () => {
-    const mvpScenario = loadScenario(mvp);
-    const interviewed = askQuestion(mvpScenario, startInterviews(mvpScenario), 'npc_ana', 0);
-    const result = scoreFrontPage(mvpScenario, interviewed.state, {
-      headline: mvpScenario.publishOptions[0]!.headline,
-      story: 'The advisory was lifted early, a resident says.',
-      claimIds: ['claim_lifted_early'],
-    });
+    const round = ask(mvpScenario, startRound(mvpScenario), 'npc_ana', 0).state;
+    const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
     expect(result.ok && result.breakdown.total).toBe(10);
+  });
+
+  it('scores 40 once the lab log documents the claim', () => {
+    let round = ask(mvpScenario, startRound(mvpScenario), 'npc_ana', 0).state;
+    round = requestDocument(mvpScenario, round, 'doc_lab_log').state;
+    const result = scoreFrontPage(mvpScenario, evidenceOf(round), frontPage);
+    expect(result.ok && result.breakdown.claims).toEqual([
+      { claimId: 'claim_lifted_early', state: 'DOCUMENTED', points: 40 },
+    ]);
   });
 });

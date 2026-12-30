@@ -27,6 +27,7 @@
   "documents": [
     {
       "id": "doc_lab_log",
+      "title": "Barangay health office lab log",
       "text": "Barangay health office lab log. Advisory lift notice posted: 12 May. Confirmatory water test scheduled: 15 May.",
       "strength": 3,
       "stanceMap": { "claim_lifted_early": "support" }

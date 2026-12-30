@@ -27,7 +27,15 @@ function validInput() {
         ],
       },
     ],
-    documents: [{ id: 'doc_a', text: 'Record.', strength: 3, stanceMap: { claim_a: 'support' } }],
+    documents: [
+      {
+        id: 'doc_a',
+        title: 'Record A',
+        text: 'Record.',
+        strength: 3,
+        stanceMap: { claim_a: 'support' },
+      },
+    ],
     claims: [
       {
         id: 'claim_a',

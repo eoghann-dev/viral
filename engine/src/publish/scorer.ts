@@ -3,8 +3,8 @@
  * research/tables/tbl04_scoring_rubric.md): a pure function of the front page,
  * the scenario, and the player's evidence that returns a score breakdown.
  *
- * So far only per-claim points for UNHEARD and HEARD_SINGLE_SOURCE exist.
- * DOCUMENTED (T-004), CORROBORATED (T-005), CONTESTED (T-006), penalties
+ * So far only per-claim points for UNHEARD, HEARD_SINGLE_SOURCE, and
+ * DOCUMENTED exist. CORROBORATED (T-005), CONTESTED (T-006), penalties
  * (T-007), and secondary scores (T-010) are added by later tickets.
  */
 import type { Scenario } from '../scenario/types';
@@ -19,17 +19,24 @@ export interface FrontPage {
   readonly claimIds: readonly string[];
 }
 
-/** Points per claim state, for the states scored so far (F9). */
+/** Base points per claim state, for the states scored so far (F9). */
 export const CLAIM_POINTS = {
   UNHEARD: 0,
   HEARD_SINGLE_SOURCE: 10,
+  DOCUMENTED: 40,
 } as const satisfies Partial<Record<ClaimState, number>>;
+
+/**
+ * Confidence multiplier for DOCUMENTED claims: fixed at 1.0 for a verified
+ * primary document (docs/specs/decisions.md).
+ */
+export const DOCUMENTED_CONFIDENCE = 1.0;
 
 /** Points a published claim earns in `state`. */
 export function claimPoints(state: ClaimState): number {
   const points = (CLAIM_POINTS as Partial<Record<ClaimState, number>>)[state];
   if (points === undefined) throw new Error(`No points are defined yet for claim state ${state}`);
-  return points;
+  return state === 'DOCUMENTED' ? points * DOCUMENTED_CONFIDENCE : points;
 }
 
 export type FrontPageIssue =
@@ -80,7 +87,7 @@ export function frontPageIssues(
     seen.add(claimId);
     if (!scenario.claims.some((claim) => claim.id === claimId)) {
       issues.push({ code: 'UNKNOWN_CLAIM', claimId });
-    } else if (claimStateOf(evidence, claimId) === 'UNHEARD') {
+    } else if (claimStateOf(scenario, evidence, claimId) === 'UNHEARD') {
       issues.push({ code: 'UNHEARD_CLAIM', claimId });
     }
   }
@@ -97,7 +104,7 @@ export function scoreFrontPage(
   if (issues.length > 0) return { ok: false, issues };
 
   const claims = page.claimIds.map((claimId): ClaimScore => {
-    const state = claimStateOf(evidence, claimId);
+    const state = claimStateOf(scenario, evidence, claimId);
     return { claimId, state, points: claimPoints(state) };
   });
   return {

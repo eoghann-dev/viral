@@ -45,6 +45,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | Field | Type | Required | Description | Example |
 |---|---|---|---|---|
 | `id` | string | Yes | Unique document identifier; referenced in evidence and requested-document state. | `"doc_advisor"` |
+| `title` | string | Yes | Short name shown on the records desk before the document is requested (added in T-004). | `"Barangay office order"` |
 | `text` | string | Yes | Document body shown in the Document Viewer. | `"Office order dated 12 May: advisory remains in effect pending confirmatory test."` |
 | `strength` | integer (1–3) | Yes | Documentary strength; strength 3 establishes DOCUMENTED. | `3` |
 | `stanceMap` | object (claim id → stance) | Yes | Maps claim ids to the document's stance: support, contradict, or neutral. | `{ "claim_lifted": "contradict" }` |
@@ -100,6 +101,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
   "documents": [
     {
       "id": "doc_order",
+      "title": "Barangay office order",
       "text": "Office order: the advisory remains in effect until confirmatory testing.",
       "strength": 3,
       "stanceMap": { "claim_lifted": "contradict" }

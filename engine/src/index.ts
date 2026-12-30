@@ -13,9 +13,12 @@ export {
 
 export {
   CLAIM_STATES,
+  claimEvidence,
   claimStateOf,
   computeClaimState,
+  DOCUMENTED_MIN_STRENGTH,
   hasHeardAnyClaim,
+  type ClaimEvidence,
   type ClaimState,
   type PlayerEvidence,
 } from './verification/claimState';
@@ -33,6 +36,7 @@ export {
 export {
   CLAIM_POINTS,
   claimPoints,
+  DOCUMENTED_CONFIDENCE,
   frontPageIssues,
   scoreFrontPage,
   type ClaimScore,
@@ -41,3 +45,18 @@ export {
   type ScoreBreakdown,
   type ScoreResult,
 } from './publish/scorer';
+export {
+  ask,
+  canRequestDocument,
+  documentRequestCost,
+  evidenceOf,
+  isPastDeadline,
+  requestDocument,
+  ROUND_CONFIG,
+  startRound,
+  tick,
+  type AskResult,
+  type DocumentRejection,
+  type DocumentResult,
+  type RoundState,
+} from './round/controller';
