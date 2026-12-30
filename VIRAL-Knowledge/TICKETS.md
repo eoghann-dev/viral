@@ -18,7 +18,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-005 | Corroborate a claim with two independent sources           | Done   | T-003             | 2026-12-30 |
 | T-006 | Conflicting evidence becomes CONTESTED; resolve it         | Done   | T-004, T-005      | 2026-12-30 |
 | T-007 | Retraction penalties                                       | Done   | T-006             | 2026-12-30 |
-| T-008 | Ethics warning before publishing                           | Todo   | T-007             |      |
+| T-008 | Ethics warning before publishing                           | Done   | T-007             | 2026-12-30 |
 | T-009 | Newsroom HUD, Main Menu, and Pause/Settings                | Done   | T-004, T-005      | 2026-12-30 |
 | T-010 | Secondary scores and per-claim debrief                     | Todo   | T-007             |      |
 | T-011 | Editor: author a scenario and export JSON                  | Todo   | T-006             |      |
@@ -167,12 +167,13 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 
 **Blocked by:** T-007
 **Read first:** docs/specs/requirements.md (F11); docs/specs/architecture.md (Data Model: dialogue-choice risk, Key Flow 5)
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); verified 2026-12-30. Adds an optional NPC `anonymous` flag. Besides the two required warnings, a third (`SINGLE_LOW_SOURCE`) follows tbl04. `mvp.json` gains a high-risk choice for Ana ("Push her to name the official who ordered it") so the warning can be seen in play. Rules in decisions.md.
 
 **Acceptance criteria**
-- [ ] An engine function returns the list of warnings for a draft front page; no UI logic decides them.
-- [ ] Warnings fire for selected claims that carry dialogue-choice risk and for reliance on a single anonymous source (tests). The anonymous-source field is added to the schema and documented in the Data Model.
-- [ ] A clean draft returns no warnings (test).
-- [ ] The Publish Screen shows warnings in a confirm step; the player can go back or publish anyway.
+- [x] An engine function returns the list of warnings for a draft front page; no UI logic decides them.
+- [x] Warnings fire for selected claims that carry dialogue-choice risk and for reliance on a single anonymous source (tests). The anonymous-source field is added to the schema and documented in the Data Model.
+- [x] A clean draft returns no warnings (test).
+- [x] The Publish Screen shows warnings in a confirm step; the player can go back or publish anyway.
 
 ---
 

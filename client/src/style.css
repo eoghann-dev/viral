@@ -637,3 +637,34 @@ button:disabled {
   gap: 0.5rem;
   margin-top: 1rem;
 }
+
+.confirm {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 2px solid #f0a04b;
+  border-radius: 4px;
+  background: #fdf3e6;
+}
+
+.confirm h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.confirm ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.confirm-buttons {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+
+.publish fieldset:disabled,
+.publish textarea:disabled {
+  opacity: 0.6;
+}

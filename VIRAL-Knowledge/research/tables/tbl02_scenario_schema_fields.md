@@ -28,6 +28,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | `reliability` | enum string | Yes | Source reliability: `LOW`, `MEDIUM`, or `HIGH`. | `"MEDIUM"` |
 | `interviewSlots` | integer | Yes | Number of questions the player may ask this NPC. | `2` |
 | `exclusive` | boolean | No | In 1v1, whether the first player to claim this NPC secures the source exclusively. | `true` |
+| `anonymous` | boolean | No | The source speaks only on condition of anonymity; relying on this source alone raises an ethics warning before publishing (added in T-008). | `true` |
 | `dialogue` | array of dialogue objects | Yes | Question/angle choices and their effects. | `[ { "angle": "Ask for the inspection record", "reply": "It is filed at the health office.", "trustDelta": 1, "unlocks": ["claim_lifted"], "risk": "low" } ]` |
 
 ### NPC.dialogue[] entry

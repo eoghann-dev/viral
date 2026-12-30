@@ -19,7 +19,7 @@ describe('hudSummary', () => {
       canPublish: false,
     });
     expect(hud.npcs.map((npc) => [npc.npcId, npc.progress, npc.questionsAvailable])).toEqual([
-      ['npc_ana', 'NOT_INTERVIEWED', 1],
+      ['npc_ana', 'NOT_INTERVIEWED', 2],
       ['npc_ramon', 'NOT_INTERVIEWED', 2],
     ]);
   });
@@ -45,7 +45,7 @@ describe('hudSummary', () => {
     round = ask(scenario, round, 'npc_ana', 0).state;
     round = crossReference(scenario, round, 'claim_lifted_early').state;
     hud = hudSummary(scenario, round);
-    expect(hud.npcs[0]?.progress).toBe('DONE');
+    expect(hud.npcs[0]).toMatchObject({ progress: 'INTERVIEWED', questionsAvailable: 1 });
     expect(hud.claims[0]?.state).toBe('CORROBORATED');
 
     round = requestDocument(scenario, round, 'doc_lift_notice').state;
