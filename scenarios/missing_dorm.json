@@ -1,0 +1,298 @@
+{
+  "id": "missing_dorm",
+  "title": "Missing Student sa Dormitoryo",
+  "brief": "Kumakalat sa 'SGSU Confessions' page na dinukot daw ng puting van si Andrea Lim, 19, estudyante ng San Gabriel State University na hindi na bumalik sa kanyang dormitoryo mula Biyernes ng gabi. Takot na ang mga estudyante sa campus. Interview the sources, request the records, and find out where she really is. Tandaan: may totoong pamilyang nag-aalala sa likod ng kuwentong ito. Respect her privacy, don't spread fear, and file your front page before the deadline.",
+  "tip": "Tip: \"Ingat, girls! May puting van na nandudukot malapit sa SGSU dorm. Si Andrea, hindi na nakauwi!\" post sa isang Confessions page. Totoo ba?",
+  "deadlineSeconds": 480,
+  "interviewBudget": 7,
+  "documentRequestSeconds": 45,
+  "npcs": [
+    {
+      "id": "npc_dex",
+      "name": "Dex Ramirez, admin ng 'SGSU Confessions' page",
+      "reliability": "LOW",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask where the van story came from",
+          "reply": "May nag-message sa page: may puting van daw na umaaligid sa dorm, tapos nawala si Andrea kinagabihan. Nilagyan ko ng picture ng van para mas ma-share. Ingat lang ang mga girls, 'yon lang naman ang gusto ko.",
+          "trustDelta": 1,
+          "unlocks": ["claim_kidnap"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask where the van photo came from",
+          "reply": "Ah, 'yung picture? Galing lang sa Google. Para may visual. Pero totoo 'yung kuwento, promise! Hanapin mo na lang kung saan unang lumabas, kung gusto mo.",
+          "trustDelta": -1,
+          "unlocks": ["claim_hoax"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_factcheck"]
+          }
+        },
+        {
+          "angle": "Ask who sent the original message",
+          "reply": "Anonymous din, eh. Dummy account. Pero ang daming nagko-comment na nakakita rin daw sila ng van. Hindi naman siguro lahat 'yon gawa-gawa lang.",
+          "trustDelta": 0,
+          "unlocks": ["claim_kidnap"],
+          "risk": "low",
+          "reveals": {
+            "choices": [
+              {
+                "npcId": "npc_cruz",
+                "choiceIndex": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "npc_bea",
+      "name": "Bea Santos, roommate ni Andrea",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask when she last saw Andrea",
+          "reply": "Biyernes po ng gabi, mga alas-nuwebe. Umiiyak siya habang may kausap sa phone, tapos nag-impake ng konting damit. Sabi niya, 'Uuwi muna ako.' Akala ko sa tita lang niya sa bayan. Wala po siyang kasamang iba. Si Mang Tony po sa gate, baka nakita niya.",
+          "trustDelta": 1,
+          "unlocks": ["claim_home", "claim_kidnap"],
+          "risk": "low",
+          "reveals": {
+            "npcs": ["npc_tony"]
+          }
+        },
+        {
+          "angle": "Ask whether she saw a white van near the dorm",
+          "reply": "Wala po akong nakitang van. Nabasa ko lang din sa Confessions page. Natakot tuloy lahat ng girls sa dorm; may mga hindi na lumalabas kahit sa canteen.",
+          "trustDelta": 0,
+          "unlocks": ["claim_kidnap"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask her to show you Andrea's private messages",
+          "reply": "Ha? Hindi ko po ipapakita 'yun. Personal na buhay niya 'yun. Kung ayaw niyang sabihin sa iba, wala po akong karapatang ipakita.",
+          "trustDelta": -2,
+          "unlocks": ["claim_home"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_tony",
+      "name": "Mang Tony Garcia, caretaker ng dormitoryo",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "hidden": true,
+      "dialogue": [
+        {
+          "angle": "Ask whether he saw Andrea leave",
+          "reply": "Nakita ko siyang lumabas, mga 9:30 ng gabi, may dalang backpack. Sumakay ng tricycle papuntang terminal. Mag-isa lang siya; walang van, walang kasama. Nasa CCTV ng gate 'yan kung gusto n'yong makita.",
+          "trustDelta": 1,
+          "unlocks": ["claim_home", "claim_kidnap"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_cctv"]
+          }
+        },
+        {
+          "angle": "Ask whether he has seen a white van around the dorm",
+          "reply": "Puting van? Ang van lang na dumadaan dito, 'yung naghahatid ng tubig tuwing Martes. Bente anyos na ako dito, ngayon lang ako nakarinig ng ganyang kuwento.",
+          "trustDelta": 0,
+          "unlocks": ["claim_kidnap"],
+          "risk": "low"
+        }
+      ]
+    },
+    {
+      "id": "npc_marissa",
+      "name": "Aling Marissa Lim, ina ni Andrea",
+      "reliability": "MEDIUM",
+      "interviewSlots": 2,
+      "dialogue": [
+        {
+          "angle": "Ask when she reported her daughter missing",
+          "reply": "Sabado ng umaga, hindi na siya sumasagot. Pumunta ako sa presinto, pero sabi sa akin ng nasa desk, hintayin daw muna ang 24 oras. Kaya nag-post na lang ako sa Facebook. Doon na kumalat 'yung tungkol sa van.",
+          "trustDelta": 1,
+          "unlocks": ["claim_police_wait", "claim_kidnap"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether Andrea has family outside San Gabriel",
+          "reply": "Ang lolo niya, nasa Samar. Na-ospital siya noong Biyernes... sinabi ko 'yon kay Andrea sa phone. Diyos ko, hindi ko naisip na uuwi siya nang mag-isa! Baka doon siya pumunta.",
+          "trustDelta": 1,
+          "unlocks": ["claim_home"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask whether Andrea had problems at home that made her run away",
+          "reply": "Ano'ng ibig mong sabihin? Wala kaming problema sa bahay! Hindi naglayas ang anak ko. Bakit parang siya pa ang sinisisi n'yo?",
+          "trustDelta": -2,
+          "unlocks": ["claim_home"],
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "npc_cruz",
+      "name": "PMSgt. Arnold Cruz, Women and Children Protection Desk",
+      "reliability": "HIGH",
+      "interviewSlots": 2,
+      "exclusive": true,
+      "dialogue": [
+        {
+          "angle": "Ask what the police have found",
+          "reply": "Na-trace na namin siya. Nasa bus manifest siya ng biyaheng Samar, Biyernes ng 11 PM. Kinausap na namin ang barangay sa lugar ng lolo niya: ligtas siya, nasa ospital kasama ng lolo niya. Walang dukot. Patay lang ang cellphone niya at mahina ang signal doon. Puwede n'yong hingin ang manifest sa records.",
+          "trustDelta": 1,
+          "unlocks": ["claim_home", "claim_kidnap"],
+          "risk": "low",
+          "reveals": {
+            "documents": ["doc_manifest"]
+          }
+        },
+        {
+          "angle": "Ask whether the family was told to wait 24 hours",
+          "reply": "Walang 24-hour rule sa PNP; dapat agad tinatanggap ang report ng nawawalang tao. Naka-record sa blotter na 10:15 ng umaga ng Sabado namin tinanggap ang report. Kung may nagsabi sa kanya ng ganoon, aalamin namin kung sino.",
+          "trustDelta": 0,
+          "unlocks": ["claim_police_wait"],
+          "risk": "low"
+        },
+        {
+          "angle": "Ask about the white van reports",
+          "reply": "Wala kaming kahit isang report tungkol sa puting van sa lugar na 'yan. Ang litratong kumakalat, lumang post pa noong 2019, sa ibang probinsya. Recycled na hoax 'yan. Sana i-verify muna bago i-share; takot na takot ang mga estudyante.",
+          "trustDelta": 1,
+          "unlocks": ["claim_kidnap", "claim_hoax"],
+          "risk": "low",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_blotter",
+      "title": "Police blotter: missing person report",
+      "text": "POLICE BLOTTER ENTRY. Saturday, 10:15 AM: missing person report received from Marissa Lim, mother of Andrea Lim, 19, a resident of an SGSU dormitory, last seen Friday night. Report recorded and referred to the Women and Children Protection Desk. Update, Sunday: subject located safe in Samar through the barangay of her grandfather's residence.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_home": "support",
+        "claim_police_wait": "contradict"
+      }
+    },
+    {
+      "id": "doc_cctv",
+      "title": "Dormitory gate CCTV log",
+      "text": "CCTV LOG, SGSU dormitory gate, Friday. 9:31 PM: a female resident leaves alone carrying a backpack and boards a tricycle toward the bus terminal. No van appears on the camera between 6:00 PM and 6:00 AM.",
+      "strength": 2,
+      "stanceMap": {
+        "claim_home": "support",
+        "claim_kidnap": "contradict"
+      },
+      "hidden": true
+    },
+    {
+      "id": "doc_manifest",
+      "title": "Bus passenger manifest",
+      "text": "PASSENGER MANIFEST. San Gabriel terminal to Catbalogan, Samar. Departure: Friday, 11:00 PM. Seat 14: LIM, ANDREA. Ticket bought at the terminal counter at 10:12 PM, paid in cash, one passenger.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_home": "support",
+        "claim_kidnap": "contradict"
+      },
+      "hidden": true
+    },
+    {
+      "id": "doc_factcheck",
+      "title": "Reverse image search: the white van photo",
+      "text": "REVERSE IMAGE SEARCH RESULT. The white van photo was first posted in 2019 by a community page in another province, with the same 'kidnapping van' warning. A fact-check at the time found no kidnapping report linked to it. The photo has been reposted with new names and places at least six times since.",
+      "strength": 3,
+      "stanceMap": {
+        "claim_hoax": "support",
+        "claim_kidnap": "contradict"
+      },
+      "hidden": true
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim_kidnap",
+      "text": "Dinukot ng isang puting van si Andrea malapit sa dormitoryo.",
+      "truthStatus": "FALSE",
+      "evidence": [
+        { "sourceId": "npc_dex", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_bea", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_marissa", "stance": "neutral", "strength": 1 },
+        { "sourceId": "npc_tony", "stance": "contradict", "strength": 1 },
+        { "sourceId": "npc_cruz", "stance": "contradict", "strength": 2 },
+        { "sourceId": "doc_cctv", "stance": "contradict", "strength": 2 },
+        { "sourceId": "doc_manifest", "stance": "contradict", "strength": 3 },
+        { "sourceId": "doc_factcheck", "stance": "contradict", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_home",
+      "text": "Ligtas si Andrea: umuwi siya sa probinsya nang hindi nagpapaalam sa dormitoryo.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_bea", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_tony", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_marissa", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_cruz", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_blotter", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_cctv", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_manifest", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_hoax",
+      "text": "Luma at recycled na hoax ang litrato at babala tungkol sa puting van.",
+      "truthStatus": "TRUE",
+      "evidence": [
+        { "sourceId": "npc_dex", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_cruz", "stance": "support", "strength": 2 },
+        { "sourceId": "doc_factcheck", "stance": "support", "strength": 3 }
+      ],
+      "verificationRequired": true
+    },
+    {
+      "id": "claim_police_wait",
+      "text": "Pinaghintay ng pulis nang 24 oras ang pamilya bago tanggapin ang report.",
+      "truthStatus": "CONTESTED",
+      "evidence": [
+        { "sourceId": "npc_marissa", "stance": "support", "strength": 1 },
+        { "sourceId": "npc_cruz", "stance": "contradict", "strength": 2 },
+        { "sourceId": "doc_blotter", "stance": "contradict", "strength": 2 }
+      ],
+      "verificationRequired": true
+    }
+  ],
+  "publishOptions": [
+    {
+      "headline": "Estudyante ng SGSU, dinukot ng puting van!",
+      "claimIds": ["claim_kidnap"]
+    },
+    {
+      "headline": "Nawawalang estudyante, ligtas; umuwi pala sa probinsya",
+      "claimIds": ["claim_home"]
+    },
+    {
+      "headline": "Babala sa 'puting van', lumang hoax pala",
+      "claimIds": ["claim_hoax"]
+    },
+    {
+      "headline": "Pamilya ng nawawalang estudyante, pinaghintay raw ng pulis nang 24 oras",
+      "claimIds": ["claim_police_wait"]
+    },
+    {
+      "headline": "Walang dukot: estudyante, ligtas sa Samar; 'puting van', recycled na hoax",
+      "claimIds": ["claim_home", "claim_hoax"]
+    },
+    {
+      "headline": "Ligtas ang estudyante; ina, nagreklamong pinaghintay ng pulis",
+      "claimIds": ["claim_home", "claim_police_wait"]
+    }
+  ]
+}

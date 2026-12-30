@@ -1,12 +1,13 @@
 import ayuda from '@viral/scenarios/ayuda_bagong_pagasa.json';
 import fire from '@viral/scenarios/fire_talahiban.json';
 import ghost from '@viral/scenarios/ghost_malinis.json';
+import missing from '@viral/scenarios/missing_dorm.json';
 import mvp from '@viral/scenarios/mvp.json';
 import putok from '@viral/scenarios/putok_sta_elena.json';
 import tutorial from '@viral/scenarios/tutorial.json';
 
 /** Scenario files offered in Singleplayer, in menu order (and the pool for a random assignment). */
-export const SCENARIO_FILES: readonly unknown[] = [mvp, fire, ghost, putok, ayuda];
+export const SCENARIO_FILES: readonly unknown[] = [mvp, fire, ghost, putok, ayuda, missing];
 
 /** The guided tutorial scenario (T-025); not in the random pool. */
 export const TUTORIAL_FILE: unknown = tutorial;

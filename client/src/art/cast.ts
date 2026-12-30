@@ -295,6 +295,50 @@ export const CAST: Readonly<Record<string, Appearance>> = {
     glasses: true,
     accessory: 'badge',
   },
+  // missing_dorm.json
+  npc_dex: {
+    ...base,
+    skin: SKIN.light,
+    hairStyle: 'side',
+    clothes: COLORS.ink,
+    glasses: true,
+  },
+  npc_bea: {
+    ...base,
+    skin: SKIN.medium,
+    hair: HAIR.black,
+    hairStyle: 'long',
+    clothes: COLORS.teal,
+    accessory: 'earrings',
+  },
+  npc_tony: {
+    ...base,
+    skin: SKIN.deep,
+    hair: HAIR.gray,
+    hairStyle: 'short',
+    outfit: 'polo',
+    clothes: COLORS.wood,
+    facialHair: 'mustache',
+  },
+  npc_marissa: {
+    ...base,
+    skin: SKIN.light,
+    hair: HAIR.black,
+    hairStyle: 'bun',
+    clothes: COLORS.brick,
+    accessory: 'necklace',
+  },
+  npc_cruz: {
+    ...base,
+    skin: SKIN.medium,
+    hairStyle: 'short',
+    outfit: 'uniform',
+    clothes: COLORS.navy,
+    headwear: 'cap',
+    headwearColor: COLORS.navy,
+    facialHair: 'mustache',
+    accessory: 'badge',
+  },
 };
 
 const FALLBACK_SKIN = Object.values(SKIN);
