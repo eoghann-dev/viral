@@ -5,19 +5,23 @@
  * the team's own art can replace it per character later.
  */
 
-/** Scene and clothing palette (NFR 5): seven colours; skin and hair tones are separate. */
+/**
+ * Scene and clothing palette (NFR 5): seven colours; skin and hair tones are
+ * separate. Ink, cream, paper and the accent match the UI's sepia tokens in
+ * style.css, so the room and the pages share one palette.
+ */
 export const COLORS = {
-  ink: '#2b2a33',
-  cream: '#f3e6cf',
-  paper: '#fffaf0',
+  ink: '#1d140c',
+  cream: '#f4e8c8',
+  paper: '#faf1da',
   wood: '#a8734f',
   teal: '#3f8a87',
   brick: '#c2553f',
   navy: '#33456b',
 } as const;
 
-/** The one interaction accent (rings, focus, highlights). */
-export const ACCENT_COLOR = '#f0a04b';
+/** The one interaction accent (rings, focus, highlights): the UI's --amber. */
+export const ACCENT_COLOR = '#d9a441';
 
 export const SKIN = { light: '#f2cda8', medium: '#d9a27a', deep: '#a8714e' } as const;
 export const HAIR = { black: '#26232a', brown: '#6b4630', gray: '#a3a09a' } as const;

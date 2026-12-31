@@ -82,20 +82,53 @@ export function tutorialNote(
   );
 }
 
-/** The note as the editor's sticky note above the round screen. */
+/**
+ * The step the player folded away on a narrow screen. The round screen is
+ * redrawn after every action, so this survives redraws; a new step unfolds
+ * the note again, because it carries new instructions.
+ */
+let foldedStep: number | undefined;
+
+/**
+ * The note as the editor's sticky note: beside the round screen on wide
+ * displays, above it on narrow ones, where it can be folded to its title.
+ */
 export function renderTutorialNote(note: TutorialNote): HTMLElement {
   const box = document.createElement('aside');
   box.className = 'tutorial-note';
-  box.setAttribute('aria-label', 'Tutorial');
+  box.setAttribute('aria-label', "Editor's note");
   box.setAttribute('aria-live', 'polite');
-  const head = document.createElement('p');
-  head.className = 'tutorial-step';
-  head.textContent = `Editor's note · step ${note.step} of ${note.of}`;
+  const head = document.createElement('div');
+  head.className = 'tutorial-head';
+  const step = document.createElement('p');
+  step.className = 'tutorial-step';
+  step.textContent = `Step ${note.step} of ${note.of}`;
   const title = document.createElement('p');
   title.className = 'tutorial-title';
   title.textContent = note.title;
   const text = document.createElement('p');
+  text.className = 'tutorial-text';
+  text.id = 'tutorial-text';
   text.textContent = note.text;
+
+  // Shown only on narrow screens (CSS), where the note sits above the screen.
+  const fold = document.createElement('button');
+  fold.type = 'button';
+  fold.className = 'tutorial-fold';
+  fold.setAttribute('aria-controls', text.id);
+  const setFolded = (folded: boolean) => {
+    box.classList.toggle('tutorial-folded', folded);
+    fold.setAttribute('aria-expanded', String(!folded));
+    fold.textContent = folded ? 'Show note' : 'Hide note';
+  };
+  setFolded(foldedStep === note.step);
+  fold.addEventListener('click', () => {
+    const folded = !box.classList.contains('tutorial-folded');
+    foldedStep = folded ? note.step : undefined;
+    setFolded(folded);
+  });
+
+  head.append(step, fold);
   box.append(head, title, text);
   return box;
 }

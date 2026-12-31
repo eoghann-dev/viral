@@ -28,7 +28,7 @@ export function renderRoundLayout(
   actions: HudActions,
   content: HTMLElement,
   current?: { readonly npcId?: string },
-  /** Shown above the screen, e.g. the tutorial's editor's note. */
+  /** Shown beside the screen (above it on narrow displays), e.g. the tutorial's editor's note. */
   note?: HTMLElement,
   /** Extra words per source, e.g. a duel's "exclusive" tag (T-019). */
   sourceNotes?: ReadonlyMap<string, string>,
@@ -41,14 +41,31 @@ export function renderRoundLayout(
   bar.setAttribute('aria-label', 'Newsroom HUD');
 
   const clock = renderClock(hud.timeRemaining);
+
+  // Questions left as a reporter's notebook: one tick per question, struck once asked.
   const budget = document.createElement('p');
   budget.className = 'hud-budget';
-  budget.textContent = `Questions left: ${hud.budget} of ${hud.budgetTotal}`;
+  if (hud.budgetTotal <= 12) {
+    const ticks = document.createElement('span');
+    ticks.className = 'hud-ticks';
+    ticks.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < hud.budgetTotal; i += 1) {
+      const tick = document.createElement('span');
+      tick.className = i < hud.budget ? 'hud-tick' : 'hud-tick hud-tick-used';
+      ticks.append(tick);
+    }
+    budget.append(ticks);
+  }
+  const budgetText = document.createElement('span');
+  budgetText.className = 'hud-budget-text';
+  budgetText.textContent = `${hud.budget} of ${hud.budgetTotal} questions left`;
+  budget.append(budgetText);
 
+  // The round's places as folder tabs; the open one joins the page below.
   const nav = document.createElement('nav');
   nav.className = 'hud-nav';
   nav.setAttribute('aria-label', 'Round');
-  const link = (text: string, here: boolean, onClick: () => void, className = 'secondary') => {
+  const link = (text: string, here: boolean, onClick: () => void, className = 'hud-tab') => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = className;
@@ -59,15 +76,22 @@ export function renderRoundLayout(
     return button;
   };
   link('Newsroom', place === 'newsroom', actions.onNewsroom);
-  link('Records desk', place === 'desk', actions.onDesk);
+  link('Records desk', place === 'desk' || place === 'viewer', actions.onDesk);
   link('Fact-check board', place === 'board', actions.onBoard);
-  const publish = link('Publish', place === 'publish', actions.onPublish, 'primary');
+  const publish = link('Publish', place === 'publish', actions.onPublish, 'hud-publish');
   publish.disabled = !hud.canPublish; // F8
   if (!hud.canPublish) publish.title = 'Hear at least one claim before publishing.';
-  const pause = link('Pause (Esc)', false, actions.onPause);
-  pause.classList.add('hud-pause');
 
-  bar.append(clock, budget, nav);
+  const pause = document.createElement('button');
+  pause.type = 'button';
+  pause.className = 'hud-pause';
+  pause.setAttribute('aria-keyshortcuts', 'Escape');
+  const key = document.createElement('kbd');
+  key.textContent = 'Esc';
+  pause.append('Pause ', key);
+  pause.addEventListener('click', actions.onPause);
+
+  bar.append(clock, budget, nav, pause);
 
   const side = document.createElement('aside');
   side.className = 'hud-side';
@@ -109,7 +133,7 @@ export function renderRoundLayout(
     item.className = 'claim';
     const text = document.createElement('span');
     text.textContent = claim.text;
-    item.append(renderBadge(claim.state), text);
+    item.append(renderBadge(claim.state, { place: 'hud', claimId: claim.claimId }), text);
     claims.append(item);
   }
   side.append(sourcesHeading, sources, claimsHeading);
@@ -124,9 +148,17 @@ export function renderRoundLayout(
 
   const main = document.createElement('div');
   main.className = 'round-main';
-  if (note) main.append(note);
   main.append(content);
 
-  layout.append(bar, main, side);
+  // The note (the editor's note, or a duel's opponent strip) has its own grid
+  // area: beside the screen on wide displays, above it on narrow ones.
+  if (note) {
+    const noteArea = document.createElement('div');
+    noteArea.className = 'round-note';
+    noteArea.append(note);
+    layout.append(bar, noteArea, main, side);
+  } else {
+    layout.append(bar, main, side);
+  }
   return layout;
 }

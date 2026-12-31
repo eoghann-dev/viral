@@ -95,10 +95,15 @@ export class NewsroomScene {
     this.element.setAttribute('aria-label', 'Newsroom floor');
 
     // Throws if WebGL cannot start; the caller falls back to the list view.
-    this.renderer = new WebGLRenderer({ antialias: standard, powerPreference: 'low-power' });
+    // Transparent: the room stands on the desk page, not in a box of its own.
+    this.renderer = new WebGLRenderer({
+      alpha: true,
+      antialias: standard,
+      powerPreference: 'low-power',
+    });
     this.renderer.setPixelRatio(standard ? Math.min(window.devicePixelRatio, 2) : 0.75);
     this.renderer.shadowMap.enabled = standard;
-    this.renderer.setClearColor(PALETTE.cream);
+    this.renderer.setClearColor(PALETTE.cream, 0);
     const canvas = this.renderer.domElement;
     canvas.setAttribute('aria-hidden', 'true');
 
@@ -408,13 +413,27 @@ export class NewsroomScene {
     this.placeLabels();
   }
 
-  /** Keeps each HTML label over its object. */
+  /**
+   * Keeps each HTML label over its object, and inside the room's frame, so a
+   * label near the edge is never cut off on a narrow screen.
+   */
   private placeLabels(): void {
+    const width = this.element.clientWidth;
+    const height = this.element.clientHeight;
+    const margin = 4;
     const projected = new Vector3();
     for (const target of this.targets) {
       projected.copy(target.anchor).project(this.camera);
-      target.label.style.left = `${((projected.x + 1) / 2) * 100}%`;
-      target.label.style.top = `${((1 - projected.y) / 2) * 100}%`;
+      const half = target.label.offsetWidth / 2;
+      const x = ((projected.x + 1) / 2) * width;
+      const y = ((1 - projected.y) / 2) * height;
+      const left = Math.min(
+        Math.max(x, half + margin),
+        Math.max(half + margin, width - half - margin),
+      );
+      const top = Math.max(y, target.label.offsetHeight + margin);
+      target.label.style.left = `${left}px`;
+      target.label.style.top = `${top}px`;
     }
   }
 

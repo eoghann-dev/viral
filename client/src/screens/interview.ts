@@ -79,10 +79,6 @@ export function renderInterview(view: InterviewView): HTMLElement {
   // Dialogue: the reply, then the questions.
   const talk = document.createElement('div');
   talk.className = 'interview-talk';
-  const label = document.createElement('p');
-  label.className = 'eyebrow';
-  label.textContent = 'Interview';
-
   const reply = document.createElement('blockquote');
   reply.className = 'reply speech';
   reply.setAttribute('aria-live', 'polite');
@@ -137,7 +133,14 @@ export function renderInterview(view: InterviewView): HTMLElement {
       button.append(' ', tag);
     }
     button.disabled = taken || !canAsk(scenario, state, npc.id, index);
-    if (wasAsked(state, npc.id, index)) button.classList.add('asked');
+    if (wasAsked(state, npc.id, index)) {
+      // The pencil tick is drawn in CSS; screen readers get the word.
+      button.classList.add('asked');
+      const done = document.createElement('span');
+      done.className = 'visually-hidden';
+      done.textContent = ' (asked)';
+      button.append(done);
+    }
     button.addEventListener('click', () => view.onAsk(npc.id, index));
     const item = document.createElement('li');
     item.append(button);
@@ -162,7 +165,7 @@ export function renderInterview(view: InterviewView): HTMLElement {
   back.textContent = 'Back to newsroom';
   back.addEventListener('click', view.onBack);
 
-  talk.append(label, reply, unlocked, choicesLabel, choices, out, back);
+  talk.append(reply, unlocked, choicesLabel, choices, out, back);
   stage.append(card, talk);
   screen.append(stage);
   return screen;
