@@ -31,6 +31,7 @@ import { renderPublish } from './screens/publish';
 import { renderResults } from './screens/results';
 import { updateClocks } from './ui/clock';
 import { renderRoundLayout, type HudActions, type HudPlace } from './ui/hud';
+import { resetStamps } from './ui/claims';
 import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from './ui/graphics';
 import { openPauseDialog } from './ui/pause';
 import type { NewsroomScene } from './scene/newsroomScene';
@@ -622,6 +623,7 @@ export class Game {
     this.round = startRound(this.scenario);
     this.npcId = undefined;
     this.lastReplies.clear();
+    resetStamps();
     this.lastReveal = undefined;
     this.newQuestions.clear();
     this.draft = this.emptyDraft();
@@ -640,6 +642,7 @@ export class Game {
     this.round = start.round;
     this.npcId = undefined;
     this.lastReplies.clear();
+    resetStamps();
     this.lastReveal = undefined;
     this.newQuestions.clear();
     this.duel = {

@@ -33,10 +33,6 @@ export function renderBoard(view: BoardView): HTMLElement {
   screen.className = 'screen board';
   screen.setAttribute('aria-labelledby', 'board-title');
 
-  const label = document.createElement('p');
-  label.className = 'eyebrow';
-  label.textContent = 'Fact-check board';
-
   const title = document.createElement('h1');
   title.id = 'board-title';
   title.textContent = 'Check your claims';
@@ -60,7 +56,7 @@ export function renderBoard(view: BoardView): HTMLElement {
     header.className = 'claim';
     const text = document.createElement('span');
     text.textContent = claim.text;
-    header.append(renderBadge(state), text);
+    header.append(renderBadge(state, { place: 'board', claimId: claim.id }), text);
 
     const sources = document.createElement('ul');
     sources.className = 'sources';
@@ -146,7 +142,7 @@ export function renderBoard(view: BoardView): HTMLElement {
     noDocs.textContent = 'No documents yet. Request them at the records desk.';
   }
 
-  screen.append(label, title, note, list, empty, docsHeading, docs, noDocs, back);
+  screen.append(title, note, list, empty, docsHeading, docs, noDocs, back);
   return screen;
 }
 

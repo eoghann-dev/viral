@@ -51,10 +51,6 @@ export function renderPublish(view: PublishView): HTMLElement {
   screen.className = 'screen publish';
   screen.setAttribute('aria-labelledby', 'publish-title');
 
-  const label = document.createElement('p');
-  label.className = 'eyebrow';
-  label.textContent = 'Publish';
-
   const title = document.createElement('h1');
   title.id = 'publish-title';
   title.textContent = 'Your front page';
@@ -213,7 +209,7 @@ export function renderPublish(view: PublishView): HTMLElement {
   sheet.append(renderMasthead(scenario), headlines, body);
 
   form.append(sheet, errors, actions);
-  screen.append(label, title, form);
+  screen.append(title, form);
   if (warnings.length > 0) {
     queueMicrotask(() => screen.querySelector<HTMLButtonElement>('.confirm .secondary')?.focus());
   }

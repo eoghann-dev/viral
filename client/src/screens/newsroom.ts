@@ -23,10 +23,6 @@ export function renderNewsroom(view: NewsroomView): HTMLElement {
   screen.className = 'screen newsroom';
   screen.setAttribute('aria-labelledby', 'newsroom-title');
 
-  const label = document.createElement('p');
-  label.className = 'eyebrow';
-  label.textContent = 'Newsroom';
-
   const title = document.createElement('h1');
   title.id = 'newsroom-title';
   title.textContent = view.scenario.title;
@@ -41,7 +37,7 @@ export function renderNewsroom(view: NewsroomView): HTMLElement {
   tipText.textContent = view.scenario.tip;
   tip.append(tipLabel, tipText);
 
-  screen.append(label, title, tip);
+  screen.append(title, tip);
   if (!view.mountRoom) {
     screen.append(...renderNewsroomList(view));
     return screen;

@@ -27,10 +27,6 @@ export function renderDocuments(view: DocumentsView): HTMLElement {
   screen.className = 'screen documents';
   screen.setAttribute('aria-labelledby', 'documents-title');
 
-  const label = document.createElement('p');
-  label.className = 'eyebrow';
-  label.textContent = 'Records desk';
-
   const title = document.createElement('h1');
   title.id = 'documents-title';
   title.textContent = 'Request a document';
@@ -86,7 +82,7 @@ export function renderDocuments(view: DocumentsView): HTMLElement {
   back.textContent = 'Back to newsroom';
   back.addEventListener('click', view.onBack);
 
-  screen.append(label, title, note, list, error, back);
+  screen.append(title, note, list, error, back);
   return screen;
 }
 
@@ -103,10 +99,6 @@ export function renderDocumentViewer(view: DocumentViewerView): HTMLElement {
   const screen = document.createElement('section');
   screen.className = 'screen documents viewer';
   screen.setAttribute('aria-labelledby', 'viewer-title');
-
-  const label = document.createElement('p');
-  label.className = 'eyebrow';
-  label.textContent = 'Document';
 
   const title = document.createElement('h1');
   title.id = 'viewer-title';
@@ -127,7 +119,7 @@ export function renderDocumentViewer(view: DocumentViewerView): HTMLElement {
   back.textContent = `Back to ${view.backLabel}`;
   back.addEventListener('click', view.onBack);
 
-  screen.append(label, title, text, back);
+  screen.append(title, text, back);
   return screen;
 }
 
