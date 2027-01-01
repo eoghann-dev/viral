@@ -21,7 +21,7 @@ import {
   type ScenarioView,
 } from '@viral/engine';
 import type { DuelAction, OpponentStatus, ServerMessage } from '@viral/server/protocol';
-import { renderBoard } from './screens/board';
+import { renderBoard, type StringPair } from './screens/board';
 import { renderBrief } from './screens/brief';
 import { renderDocuments, renderDocumentViewer } from './screens/documents';
 import { renderInterview, type InterviewView } from './screens/interview';
@@ -89,6 +89,14 @@ export class Game {
   private screenKey = '';
   /** Each heard claim's state as last announced, to slam a stamp when it changes (T-027). */
   private claimStates = new Map<string, ClaimState>();
+  /** The last red string tied on the board (T-033), to explain its result. */
+  private lastString:
+    | {
+        readonly claimId: string;
+        readonly pair: StringPair;
+        readonly linkedBefore: readonly string[];
+      }
+    | undefined;
   /** Revealed questions not asked yet ("npcId#index"), tagged "New" (T-021). */
   private newQuestions = new Set<string>();
   /** The NPC ids the cached 3D room was built with; a revealed NPC means a rebuild. */
@@ -447,13 +455,24 @@ export class Game {
   }
 
   private showBoard(lastLinked?: { claimId: string; claimState: ClaimState }): void {
+    // The string the player tied (T-033), if this result is for it.
+    const string = this.lastString?.claimId === lastLinked?.claimId ? this.lastString : undefined;
     this.showInRound('board', () =>
       renderBoard({
         scenario: this.scenario,
         round: this.round,
         evidence: evidenceOf(this.round),
-        ...(lastLinked ? { lastLinked } : {}),
-        onCrossReference: (claimId) => {
+        ...(lastLinked
+          ? {
+              lastLinked: {
+                ...lastLinked,
+                ...(string ? { pair: string.pair, linkedBefore: string.linkedBefore } : {}),
+              },
+            }
+          : {}),
+        onCrossReference: (claimId, pair) => {
+          const linkedBefore = this.round.crossReferenced[claimId] ?? [];
+          this.lastString = { claimId, pair, linkedBefore };
           if (this.duel) return this.sendDuel({ type: 'cross-reference', claimId });
           const result = crossReference(this.scenario, this.round, claimId);
           if (!result.ok) return;
@@ -709,6 +728,7 @@ export class Game {
     this.npcId = undefined;
     this.lastReplies.clear();
     this.claimStates.clear();
+    this.lastString = undefined;
     this.pressure.reset();
     resetStamps();
     this.lastReveal = undefined;
@@ -730,6 +750,7 @@ export class Game {
     this.npcId = undefined;
     this.lastReplies.clear();
     this.claimStates.clear();
+    this.lastString = undefined;
     this.pressure.reset();
     resetStamps();
     this.lastReveal = undefined;
