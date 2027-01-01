@@ -46,8 +46,8 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-033 | Red-string Fact-Check Board                        | Done        | T-027        | 2027-01-01 |
 | T-034 | Results sequence: press, grade, count-up           | Done        | T-026, T-027 | 2027-01-01 |
 | T-035 | Rumour feed during the round                       | Done        | T-030        | 2027-01-01 |
-| T-036 | Reader reactions after publishing                  | In Progress | T-034, T-035 |            |
-| T-037 | Diegetic HUD: wall clock, notepad, stars           | Todo        | T-030        |            |
+| T-036 | Reader reactions after publishing                  | Done        | T-034, T-035 | 2027-01-01 |
+| T-037 | Diegetic HUD: wall clock, notepad, stars           | In Progress | T-030        |            |
 | T-038 | Desk objects replace the screen tabs               | Todo        | T-037        |            |
 | T-039 | Reporter career: press pass and badges             | Todo        | T-034        |            |
 
@@ -641,12 +641,12 @@ Rules for every ticket in this phase:
 **Read first:** docs/specs/requirements.md (F9, F10); docs/specs/architecture.md (Scorer)
 
 **Acceptance criteria**
-- [ ] After the grade, the feed reacts to the published page: posts chosen by the engine from each claim's outcome (published true, published false, retracted, both sides, left out).
-- [ ] Scenarios may write their own reaction lines per claim and outcome; otherwise generic lines are used. The ScenarioLoader validates them (test).
-- [ ] The pick is deterministic for the same page (engine test), so a replay and a duel show the same reactions.
-- [ ] A retraction always produces at least one visible "Correction" reaction, so the lesson is not hidden.
+- [x] After the grade, the feed reacts to the published page: posts chosen by the engine from each claim's outcome (published true, published false, retracted, both sides, left out).
+- [x] Scenarios may write their own reaction lines per claim and outcome; otherwise generic lines are used. The ScenarioLoader validates them (test).
+- [x] The pick is deterministic for the same page (engine test), so a replay and a duel show the same reactions.
+- [x] A retraction always produces at least one visible "Correction" reaction, so the lesson is not hidden.
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Outcomes, order, limit, and the pick are in docs/specs/decisions.md (Reader reactions after publishing). Tests: `engine/src/publish/reactions.test.ts` (outcomes, generic and written lines, the same page gives the same reactions, corrections first and never cut, a real retracted page), `engine/src/scenario/loader.test.ts` (validation), `engine/src/round/view.test.ts` (a duel view carries no reaction lines), and `editor/src/draft.test.ts` (authoring). Checked in the browser at 1366 and 390: reactions wait for the end of the results sequence, a good page and a retracted page (correction first). The duel reveal was checked in a render from two real scored pages, not in a played duel. Only the water advisory and the tutorial have their own lines so far.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Outcomes, order, limit, and the pick are in docs/specs/decisions.md (Reader reactions after publishing). Tests: `engine/src/publish/reactions.test.ts` (outcomes, generic and written lines, the same page gives the same reactions, corrections first and never cut, a real retracted page), `engine/src/scenario/loader.test.ts` (validation), `engine/src/round/view.test.ts` (a duel view carries no reaction lines), and `editor/src/draft.test.ts` (authoring). Checked in the browser at 1366 and 390: reactions wait for the end of the results sequence, a good page and a retracted page (correction first). The duel reveal was checked in a render from two real scored pages, not in a played duel. Only the water advisory and the tutorial have their own lines so far. The user played it and confirmed the reactions work smoothly (2027-01-01).
 
 ---
 
@@ -660,6 +660,8 @@ Rules for every ticket in this phase:
 - [ ] Source reliability is shown as 1–3 stars with the word kept for screen readers and in a tooltip.
 - [ ] Everything F12 requires in the HUD is still there and reachable by keyboard.
 - [ ] Nothing overlaps or is cut off at 1366 and 390 wide.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Recorded in docs/specs/decisions.md (In-world HUD: wall clock, notepad, stars). Client only; the engine is unchanged. Checked in the browser at 1366 and 390, with reduced motion: the dial and digits, a page torn off when a question is asked, stars with the word for screen readers in the HUD, room labels, interview, and board, every HUD control reached by Tab, no overlap or sideways scroll, contrast at AA. At 360 wide, Pause takes its own row.
 
 ---
 

@@ -12,6 +12,7 @@ import {
 import { appearanceFor } from '../art/cast';
 import { renderPortrait } from '../art/portrait';
 import { renderBadge } from '../ui/claims';
+import { renderStars } from '../ui/stars';
 
 /** Two testimonies on one claim that the player tied with a string. */
 export type StringPair = readonly [string, string];
@@ -295,7 +296,7 @@ function renderPolaroid(
   caption.textContent = npc?.name.split(',')[0] ?? source.sourceId;
   const meta = document.createElement('span');
   meta.className = 'polaroid-meta';
-  meta.textContent = `${source.reliability} · ${stanceWord(source.stance)}`;
+  meta.append(renderStars(source.reliability), ` · ${stanceWord(source.stance)}`);
   photo.append(pin, picture, caption, meta);
   if (source.crossReferenced) {
     const tied = document.createElement('span');

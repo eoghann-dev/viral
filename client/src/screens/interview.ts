@@ -12,6 +12,7 @@ import { renderBackdrop } from '../art/backdrop';
 import { appearanceFor, expressionAfter } from '../art/cast';
 import { renderPortrait } from '../art/portrait';
 import type { TextSpeed } from '../ui/textSpeed';
+import { renderStars } from '../ui/stars';
 import { typeOut } from '../ui/typewriter';
 
 export interface InterviewView {
@@ -67,7 +68,7 @@ export function renderInterview(view: InterviewView): HTMLElement {
   title.textContent = npc.name;
   const meta = document.createElement('p');
   meta.className = 'name-plate-meta';
-  meta.textContent = `${npc.reliability} reliability${npc.anonymous ? ' · anonymous' : ''}`;
+  meta.append(renderStars(npc.reliability), npc.anonymous ? ' · anonymous' : '');
   plate.append(title, meta);
   const exclusive = view.exclusive;
   if (exclusive) {

@@ -31,7 +31,9 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import type { Reliability } from '@viral/engine';
 import type { GraphicsQuality } from '../ui/graphics';
+import { reliabilityWords, renderStars } from '../ui/stars';
 import { appearanceFor, type Appearance } from '../art/cast';
 import { ACCENT, PALETTE, hex } from './palette';
 
@@ -48,6 +50,8 @@ export interface RoomNpc {
   readonly name: string;
   /** Short status under the name, e.g. "2 more questions". */
   readonly detail: string;
+  /** Shown as stars beside the status (T-037), and said in the label's name. */
+  readonly reliability: Reliability;
 }
 
 export interface NewsroomSceneOptions {
@@ -149,7 +153,7 @@ export class NewsroomScene {
       const target = this.targets.find((t) => t.id === npc.id);
       const detail = target?.label.querySelector('.room-label-detail');
       if (detail) detail.textContent = npc.detail;
-      target?.label.setAttribute('aria-label', `${npc.name}, ${npc.detail}`);
+      target?.label.setAttribute('aria-label', spokenLabel(npc.name, npc.detail, npc.reliability));
     }
   }
 
@@ -316,6 +320,8 @@ export class NewsroomScene {
         shortName(npc.name),
         npc.detail,
         npc.name,
+        0,
+        npc.reliability,
       );
     });
   }
@@ -331,6 +337,8 @@ export class NewsroomScene {
     fullName: string,
     /** Moves the ring along x from the group's origin (the desk is off-centre). */
     ringOffsetX = 0,
+    /** A source's reliability, shown as stars (T-037); the records desk has none. */
+    reliability?: Reliability,
   ): void {
     const ring = new Mesh(
       new RingGeometry(radius - 0.12, radius, 24),
@@ -347,14 +355,21 @@ export class NewsroomScene {
     const label = document.createElement('button');
     label.type = 'button';
     label.className = 'room-label';
-    label.setAttribute('aria-label', `${fullName}, ${detail}`);
+    label.setAttribute('aria-label', spokenLabel(fullName, detail, reliability));
     const title = document.createElement('span');
     title.className = 'room-label-name';
     title.textContent = name;
     const sub = document.createElement('span');
     sub.className = 'room-label-detail';
     sub.textContent = detail;
-    label.append(title, sub);
+    if (reliability) {
+      const line = document.createElement('span');
+      line.className = 'room-label-line';
+      line.append(renderStars(reliability), sub);
+      label.append(title, line);
+    } else {
+      label.append(title, sub);
+    }
     const target: Target = { id, group, ring, anchor, label };
     label.addEventListener('click', () => this.activate(target));
     label.addEventListener('pointerenter', () => this.setHovered(target));
@@ -623,4 +638,11 @@ function npcSpot(index: number, count: number): [number, number] {
     [2.6, 3.6],
   ];
   return (layouts[count] ?? six)[index] ?? six[index % six.length] ?? [0, 0];
+}
+
+/** A room label's spoken name: the full name, the reliability in words, the status. */
+function spokenLabel(name: string, detail: string, reliability?: Reliability): string {
+  return reliability
+    ? `${name}, ${reliabilityWords(reliability)}, ${detail}`
+    : `${name}, ${detail}`;
 }

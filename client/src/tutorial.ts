@@ -52,7 +52,7 @@ export function tutorialNote(
     return note(
       2,
       'Find a second source',
-      'You heard a claim, but it is Unverified: one source is not enough, and Mika is LOW reliability. Ask someone else about the same thing. Coach Dante is a good start.',
+      'You heard a claim, but it is Unverified: one source is not enough, and Mika is LOW reliability (one star). Ask someone else about the same thing. Coach Dante is a good start.',
     );
   }
   if (!verified) {
