@@ -49,7 +49,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-036 | Reader reactions after publishing                  | Done        | T-034, T-035 | 2027-01-01 |
 | T-037 | Diegetic HUD: wall clock, notepad, stars           | Done        | T-030        | 2027-01-01 |
 | T-038 | Desk objects replace the screen tabs               | Done        | T-037        | 2027-01-02 |
-| T-039 | Reporter career: press pass and badges             | In Progress | T-034        |            |
+| T-039 | Reporter career: press pass and badges             | Done        | T-034        | 2027-01-02 |
 
 ---
 
@@ -686,9 +686,9 @@ Rules for every ticket in this phase:
 **Read first:** docs/specs/requirements.md (F10, NFR 6); docs/specs/decisions.md (Offline play)
 
 **Acceptance criteria**
-- [ ] A press pass on the Main Menu shows the reporter's name, rank (Intern, Staff, Senior, Editor), stories filed, and badges, saved on this device and working offline.
-- [ ] The engine decides badges from a finished round's result (for example "No retractions", "Three-source story", "Filed early, still accurate"), with unit tests for each.
-- [ ] Rank rises from stories filed and grades, with the thresholds in decisions.md; the tutorial counts once.
-- [ ] A new badge or rank is announced on Results; Settings can reset the career after a confirmation.
+- [x] A press pass on the Main Menu shows the reporter's name, rank (Intern, Staff, Senior, Editor), stories filed, and badges, saved on this device and working offline.
+- [x] The engine decides badges from a finished round's result (for example "No retractions", "Three-source story", "Filed early, still accurate"), with unit tests for each.
+- [x] Rank rises from stories filed and grades, with the thresholds in decisions.md; the tutorial counts once.
+- [x] A new badge or rank is announced on Results; Settings can reset the career after a confirmation.
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Recorded in docs/specs/decisions.md (Reporter career: ranks and badges). The engine's `engine/src/career/career.ts` decides seven badges and the rank, with unit tests for each badge, each rank threshold, the tutorial counting once, and a damaged save (`career.test.ts`). The client saves the career in localStorage, shows the press pass beside the Main Menu's ad (under it on a phone), announces new badges and a promotion on Results after the grade, and offers Reset career in Settings with a confirmation. Duels do not count.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Recorded in docs/specs/decisions.md (Reporter career: ranks and badges). The engine's `engine/src/career/career.ts` decides seven badges and the rank, with unit tests for each badge, each rank threshold, the tutorial counting once, and a damaged save (`career.test.ts`). The client saves the career in localStorage, shows the press pass beside the Main Menu's ad (under it on a phone), announces new badges and a promotion on Results after the grade, and offers Reset career in Settings with a confirmation. Duels do not count. The user played it and confirmed the press pass works (2027-01-02).
