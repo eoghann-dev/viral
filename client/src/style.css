@@ -3106,3 +3106,319 @@ body {
   margin: 0;
   font-family: var(--font-typewriter);
 }
+
+/* Moments (T-027): the stamp slam and new-lead cards, over the whole screen. */
+
+.moment {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgb(29 20 12 / 38%);
+  animation: moment-dim 0.16s ease-out both;
+  cursor: pointer;
+}
+
+.moment.moment-leaving {
+  animation: moment-undim 0.16s ease-in both;
+}
+
+@keyframes moment-dim {
+  from {
+    background: rgb(29 20 12 / 0%);
+  }
+}
+
+@keyframes moment-undim {
+  to {
+    background: rgb(29 20 12 / 0%);
+  }
+}
+
+/* The claim as an index card, with the stamp coming down on it. */
+.moment-card {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: center;
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - 3rem));
+  padding: 1.75rem 2rem 2rem;
+  border: 1px solid var(--rule-light);
+  background:
+    linear-gradient(transparent 2.15rem, rgb(158 43 28 / 35%) 2.15rem 2.25rem, transparent 2.25rem),
+    repeating-linear-gradient(transparent 0 1.55rem, rgb(27 58 97 / 12%) 1.55rem 1.6rem),
+    var(--paper);
+  box-shadow: 6px 8px 0 rgb(29 20 12 / 30%);
+  transform: rotate(-1deg);
+  animation: moment-card-in 0.14s ease-out both;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+@keyframes moment-card-in {
+  from {
+    opacity: 0;
+    transform: rotate(-1deg) scale(0.92);
+  }
+}
+
+.moment-claim {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  transition: opacity 0.16s;
+}
+
+.badge.moment-badge {
+  padding: 0.2rem 1rem;
+  border-width: 3px;
+  box-shadow:
+    inset 0 0 0 3px var(--pad),
+    inset 0 0 0 5px var(--stamp-ink);
+  font-size: 2.4rem;
+  letter-spacing: 0.1em;
+  transform: rotate(-3deg);
+  animation: moment-slam 0.32s cubic-bezier(0.55, 0, 0.9, 0.5) both;
+}
+
+/* Comes down from above the paper and hits at 75% (0.24 s, with the thud). */
+@keyframes moment-slam {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(3);
+  }
+
+  75% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(0.94);
+  }
+
+  100% {
+    transform: rotate(-3deg) scale(1);
+  }
+}
+
+.moment-card.moment-shake {
+  animation: moment-shake 0.22s ease-out;
+}
+
+@keyframes moment-shake {
+  0%,
+  100% {
+    transform: rotate(-1deg);
+  }
+
+  20% {
+    transform: translate(-5px, 3px) rotate(-1.6deg);
+  }
+
+  45% {
+    transform: translate(4px, -2px) rotate(-0.5deg);
+  }
+
+  70% {
+    transform: translate(-2px, 1px) rotate(-1.2deg);
+  }
+}
+
+/* Leaving: the card fades away and only the stamp flies to the sidebar. */
+.moment-stamp.moment-leaving .moment-card {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.moment-stamp.moment-leaving .moment-claim {
+  opacity: 0;
+}
+
+/* A new lead: a paper card that slides in and waits. */
+.lead-card {
+  display: grid;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: min(26rem, calc(100vw - 3rem));
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 6px 8px 0 rgb(29 20 12 / 35%);
+  cursor: auto;
+  transform: rotate(1deg);
+  animation: lead-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.moment-leaving .lead-card {
+  animation: lead-out 0.16s ease-in both;
+}
+
+@keyframes lead-in {
+  from {
+    opacity: 0;
+    transform: translateX(60vw) rotate(8deg);
+  }
+}
+
+@keyframes lead-out {
+  to {
+    opacity: 0;
+    transform: translateX(-25vw) rotate(-4deg);
+  }
+}
+
+.lead-title {
+  justify-self: start;
+  margin: 0;
+  padding: 0.1rem 0.6rem;
+  border: 2px solid var(--pen);
+  color: var(--pen);
+  font-family: var(--font-headline);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+.lead-body {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.lead-words {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.lead-what {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-typewriter);
+  font-size: 0.85rem;
+}
+
+.lead-name {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.lead-name.lead-question {
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  font-style: italic;
+}
+
+.lead-picture {
+  flex: none;
+  width: 6.5rem;
+  border: 2px solid var(--ink);
+  background: var(--newsprint);
+}
+
+.lead-picture .portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A manila folder with a tab, the document's title on its label. */
+.lead-folder {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 5.25rem;
+  margin-top: 0.6rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 0 4px 4px;
+  background: var(--manila);
+}
+
+.lead-folder::before {
+  position: absolute;
+  top: -0.7rem;
+  left: -1.5px;
+  width: 2.75rem;
+  height: 0.7rem;
+  border: 1.5px solid var(--rule);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--manila);
+  content: '';
+}
+
+.lead-folder span {
+  overflow: hidden;
+  width: 85%;
+  padding: 0.15rem 0.3rem;
+  background: var(--typed-paper);
+  font-family: var(--font-typewriter);
+  font-size: 0.6rem;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lead-foot {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.lead-hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+@media (width <= 480px) {
+  .moment-card {
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+
+  .moment-claim {
+    font-size: 1.1rem;
+  }
+
+  .badge.moment-badge {
+    font-size: 1.8rem;
+  }
+
+  .lead-picture {
+    width: 5rem;
+  }
+
+  .lead-folder {
+    width: 5.5rem;
+    height: 4.25rem;
+  }
+}
+
+/* Reduced motion: moments fade in and out, with no slam, shake, or flight. */
+.moment-calm,
+.moment-calm .moment-card,
+.moment-calm .badge.moment-badge,
+.moment-calm .lead-card,
+.moment-calm.moment-leaving .lead-card {
+  animation: moment-fade 0.15s ease-out both;
+}
+
+.moment-calm.moment-leaving {
+  animation: none;
+}
+
+@keyframes moment-fade {
+  from {
+    opacity: 0;
+  }
+}

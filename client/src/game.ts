@@ -35,6 +35,9 @@ import { resetStamps } from './ui/claims';
 import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from './ui/graphics';
 import { openPauseDialog } from './ui/pause';
 import { sound } from './audio/sound';
+import { clearMoments, queueMoments, type Lead, type Moment } from './ui/moments';
+import { appearanceFor } from './art/cast';
+import { renderPortrait } from './art/portrait';
 import type { NewsroomScene } from './scene/newsroomScene';
 import { renderTutorialNote, TUTORIAL_ID, tutorialNote } from './tutorial';
 import { MultiplayerFlow, type DuelLink, type DuelStart } from './multiplayer';
@@ -73,6 +76,8 @@ export class Game {
   private lastReplies = new Map<string, { choiceIndex: number; reply: string }>();
   /** What the last question revealed (T-021), shown once in that interview. */
   private lastReveal: { npcId: string; revealed: Revealed } | undefined;
+  /** Each heard claim's state as last announced, to slam a stamp when it changes (T-027). */
+  private claimStates = new Map<string, ClaimState>();
   /** Revealed questions not asked yet ("npcId#index"), tagged "New" (T-021). */
   private newQuestions = new Set<string>();
   /** The NPC ids the cached 3D room was built with; a revealed NPC means a rebuild. */
@@ -366,6 +371,7 @@ export class Game {
     this.newQuestions.delete(`${npcId}#${choiceIndex}`);
     for (const c of revealed.choices) this.newQuestions.add(`${c.npcId}#${c.choiceIndex}`);
     this.showInterview(npcId);
+    queueMoments(leadMoments(this.scenario, npcId, revealed));
   }
 
   private showDesk(rejection?: DocumentRejection): void {
@@ -533,6 +539,19 @@ export class Game {
       );
     draw();
     this.redraw = draw;
+    this.announceClaims();
+  }
+
+  /** Slams a stamp for every claim whose state changed since the last action (T-027). */
+  private announceClaims(): void {
+    const moments: Moment[] = [];
+    for (const claim of hudSummary(this.scenario, this.round).claims) {
+      const { state } = claim;
+      if (state === 'UNHEARD' || this.claimStates.get(claim.claimId) === state) continue;
+      this.claimStates.set(claim.claimId, state);
+      moments.push({ kind: 'stamp', claimId: claim.claimId, text: claim.text, state });
+    }
+    queueMoments(moments);
   }
 
   private hudActions(): HudActions {
@@ -628,6 +647,7 @@ export class Game {
 
   private endRound(): void {
     this.inRound = false;
+    clearMoments();
     sound.setAmbience(false);
     this.stopClock();
   }
@@ -637,6 +657,7 @@ export class Game {
     this.round = startRound(this.scenario);
     this.npcId = undefined;
     this.lastReplies.clear();
+    this.claimStates.clear();
     resetStamps();
     this.lastReveal = undefined;
     this.newQuestions.clear();
@@ -656,6 +677,7 @@ export class Game {
     this.round = start.round;
     this.npcId = undefined;
     this.lastReplies.clear();
+    this.claimStates.clear();
     resetStamps();
     this.lastReveal = undefined;
     this.newQuestions.clear();
@@ -927,4 +949,26 @@ function describeReveal(scenario: ScenarioView, askedNpcId: string, revealed: Re
       c.npcId === askedNpcId ? 'A new question below.' : `A new question for ${npcName(c.npcId)}.`,
     ),
   ];
+}
+
+/** A "New lead" card for each source, document, and question a reply revealed (T-027). */
+function leadMoments(scenario: ScenarioView, askedNpcId: string, revealed: Revealed): Moment[] {
+  const npc = (id: string) => scenario.npcs.find((n) => n.id === id);
+  const leads: Lead[] = [
+    ...revealed.npcs.map((id): Lead => ({
+      type: 'source',
+      name: npc(id)?.name ?? id,
+      picture: () => renderPortrait(appearanceFor(id), 'neutral'),
+    })),
+    ...revealed.documents.map((id): Lead => ({
+      type: 'document',
+      title: scenario.documents.find((d) => d.id === id)?.title ?? id,
+    })),
+    ...revealed.choices.map((c): Lead => ({
+      type: 'question',
+      angle: npc(c.npcId)?.dialogue[c.choiceIndex]?.angle ?? '',
+      ...(c.npcId === askedNpcId ? {} : { forName: npc(c.npcId)?.name ?? c.npcId }),
+    })),
+  ];
+  return leads.map((lead) => ({ kind: 'lead', lead }));
 }
