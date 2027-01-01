@@ -7,6 +7,7 @@
  * a `ScenarioValidationError`, or `validateScenario` returns the issues.
  */
 import {
+  BACKDROPS,
   EXPRESSIONS,
   RELIABILITIES,
   STANCES,
@@ -262,12 +263,18 @@ function readNpc(r: Reader, input: unknown, path: string): NPC {
   };
   return withOptional(
     withOptional(
-      withOptional(npc, 'exclusive', r.optionalBoolean(obj, 'exclusive', path)),
-      'anonymous',
-      r.optionalBoolean(obj, 'anonymous', path),
+      withOptional(
+        withOptional(npc, 'exclusive', r.optionalBoolean(obj, 'exclusive', path)),
+        'anonymous',
+        r.optionalBoolean(obj, 'anonymous', path),
+      ),
+      'hidden',
+      r.optionalBoolean(obj, 'hidden', path),
     ),
-    'hidden',
-    r.optionalBoolean(obj, 'hidden', path),
+    'backdrop',
+    obj['backdrop'] === undefined
+      ? undefined
+      : r.checkOneOf(obj['backdrop'], fieldPath(path, 'backdrop'), BACKDROPS),
   );
 }
 

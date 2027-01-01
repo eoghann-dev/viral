@@ -12,6 +12,7 @@
       "name": "Aling Glenda Ocampo, magulang sa parents' group chat",
       "reliability": "LOW",
       "interviewSlots": 2,
+      "backdrop": "home",
       "dialogue": [
         {
           "angle": "Ask where she heard about the deaths",
@@ -52,6 +53,7 @@
       "name": "Grade 11 student witness (menor de edad, hindi pinangalanan)",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "classroom",
       "anonymous": true,
       "dialogue": [
         {
@@ -96,6 +98,7 @@
       "name": "Dr. Rowena Castillo, school principal",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "office",
       "dialogue": [
         {
           "angle": "Ask what happened at the school",
@@ -128,6 +131,7 @@
       "name": "Security guard sa main gate (anonymous)",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "street",
       "anonymous": true,
       "hidden": true,
       "dialogue": [
@@ -157,6 +161,7 @@
       "name": "PLt. Mark Villanueva, police spokesperson",
       "reliability": "HIGH",
       "interviewSlots": 2,
+      "backdrop": "office",
       "exclusive": true,
       "dialogue": [
         {

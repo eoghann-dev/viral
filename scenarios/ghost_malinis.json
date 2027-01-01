@@ -12,6 +12,7 @@
       "name": "Konsehal Rodel Manalastas, opposition councilor",
       "reliability": "LOW",
       "interviewSlots": 2,
+      "backdrop": "office",
       "dialogue": [
         {
           "angle": "Ask what he knows about the road project",
@@ -55,6 +56,7 @@
       "name": "Mang Isko Dela Cruz, magsasaka",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "field",
       "dialogue": [
         {
           "angle": "Ask what the road looks like now",
@@ -87,6 +89,7 @@
       "name": "Engineer sa Municipal Engineering Office (anonymous)",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "office",
       "anonymous": true,
       "dialogue": [
         {
@@ -123,6 +126,7 @@
       "name": "Jun Bernardo, may-ari ng JMB Builders",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "field",
       "dialogue": [
         {
           "angle": "Ask why the road is unfinished",
@@ -155,6 +159,7 @@
       "name": "Celia Robles, COA state auditor",
       "reliability": "HIGH",
       "interviewSlots": 2,
+      "backdrop": "office",
       "exclusive": true,
       "dialogue": [
         {

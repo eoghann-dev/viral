@@ -214,6 +214,39 @@ describe('ScenarioLoader: expressions (T-031)', () => {
   });
 });
 
+describe('ScenarioLoader: backdrops (T-032)', () => {
+  it('keeps a backdrop named on a source, and leaves a missing one out', () => {
+    expect(loadScenario(validInput()).npcs[0]).not.toHaveProperty('backdrop');
+    for (const backdrop of [
+      'newsroom',
+      'classroom',
+      'office',
+      'gym',
+      'street',
+      'store',
+      'home',
+      'clinic',
+      'field',
+    ] as const) {
+      const input = validInput();
+      Object.assign(input.npcs[0]!, { backdrop });
+      expect(loadScenario(input).npcs[0]!.backdrop).toBe(backdrop);
+    }
+  });
+
+  it('rejects an unknown backdrop, naming the field and the allowed values', () => {
+    const input = validInput();
+    Object.assign(input.npcs[0]!, { backdrop: 'moon' });
+    expect(issuesOf(input)).toEqual([
+      {
+        path: 'npcs[0].backdrop',
+        message:
+          'must be one of newsroom, classroom, office, gym, street, store, home, clinic, field (got "moon")',
+      },
+    ]);
+  });
+});
+
 describe('ScenarioLoader: references', () => {
   it('rejects a claim id unlocked by dialogue but not defined', () => {
     const input = validInput();

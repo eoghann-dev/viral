@@ -62,6 +62,7 @@ export function playerView(scenario: Scenario, round: RoundState): PlayerView {
       ...(npc.exclusive ? { exclusive: true } : {}),
       ...(npc.anonymous ? { anonymous: true } : {}),
       ...(npc.hidden ? { hidden: true } : {}),
+      ...(npc.backdrop ? { backdrop: npc.backdrop } : {}),
       dialogue: npc.dialogue.map((choice, index): DialogueChoice => {
         if (!isChoiceAvailable(scenario, interview, npc.id, index)) return NOT_OFFERED;
         const hidden = choice.hidden ? { hidden: true } : {};

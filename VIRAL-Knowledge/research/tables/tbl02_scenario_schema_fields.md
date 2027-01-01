@@ -30,6 +30,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | `exclusive` | boolean | No | In 1v1, whether the first player to claim this NPC secures the source exclusively. | `true` |
 | `anonymous` | boolean | No | The source speaks only on condition of anonymity; relying on this source alone raises an ethics warning before publishing (added in T-008). | `true` |
 | `hidden` | boolean | No | The source is not in the newsroom until a dialogue choice reveals it (`reveals.npcs`); the loader rejects a hidden NPC that nothing reveals (added in T-021). | `true` |
+| `backdrop` | string | No | Where the source is interviewed, drawn behind them (added in T-032): `newsroom`, `classroom`, `office`, `gym`, `street`, `store`, `home`, `clinic`, or `field`. Missing means `newsroom`; any other value is rejected. Presentation only. | `"gym"` |
 | `dialogue` | array of dialogue objects | Yes | Question/angle choices and their effects. | `[ { "angle": "Ask for the inspection record", "reply": "It is filed at the health office.", "trustDelta": 1, "unlocks": ["claim_lifted"], "risk": "low" } ]` |
 
 ### NPC.dialogue[] entry
