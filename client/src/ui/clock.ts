@@ -4,8 +4,10 @@ export function formatTime(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-/** The last minute: the clock turns red pen. */
-const LATE = 60;
+/** The last two minutes: the clock turns red pen and pulses (T-029). */
+export const LATE = 120;
+/** The last thirty seconds: it pulses faster. */
+export const FINAL = 30;
 
 function fill(clock: HTMLElement, seconds: number, paused: boolean): void {
   const label = clock.querySelector<HTMLElement>('.clock-label');
@@ -19,6 +21,8 @@ function fill(clock: HTMLElement, seconds: number, paused: boolean): void {
     time.textContent = formatTime(seconds);
   }
   clock.classList.toggle('clock-late', seconds <= LATE);
+  clock.classList.toggle('clock-final', seconds <= FINAL);
+  clock.classList.toggle('clock-passed', seconds <= 0);
   clock.classList.toggle('clock-paused', paused);
 }
 
@@ -43,10 +47,6 @@ export function renderClock(timeRemaining: number, paused = false): HTMLElement 
 /** Updates every clock on screen without re-rendering (keeps typed text and focus). */
 export function updateClocks(root: HTMLElement, timeRemaining: number, paused = false): void {
   root.querySelectorAll<HTMLElement>('[data-clock]').forEach((clock) => {
-    const wasLate = clock.classList.contains('clock-late');
     fill(clock, timeRemaining, paused);
-    // Mark the moment the last minute starts (once; a re-rendered clock starts late without it).
-    if (!wasLate && timeRemaining <= LATE && timeRemaining > 0)
-      clock.classList.add('clock-crossed');
   });
 }

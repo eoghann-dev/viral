@@ -35,6 +35,14 @@ import type { GraphicsQuality } from '../ui/graphics';
 import { appearanceFor, type Appearance } from '../art/cast';
 import { ACCENT, PALETTE, hex } from './palette';
 
+/** The room's light, and the warm late light it turns to near the deadline (T-029). */
+const LIGHT = {
+  ambient: 0xffffff,
+  sun: 0xfff1dc,
+  lateAmbient: 0xffc489,
+  lateSun: 0xff9a4d,
+} as const;
+
 export interface RoomNpc {
   readonly id: string;
   readonly name: string;
@@ -84,6 +92,9 @@ export class NewsroomScene {
   private pressed: Target | undefined;
   private frame = 0;
   private disposed = false;
+  private ambient: AmbientLight | undefined;
+  private sun: DirectionalLight | undefined;
+  private warmth = 0;
 
   constructor(private readonly options: NewsroomSceneOptions) {
     this.quality = options.quality;
@@ -142,6 +153,20 @@ export class NewsroomScene {
     }
   }
 
+  /**
+   * Deadline pressure (T-029): 0 is the normal room; towards 1 the light turns
+   * to late-afternoon orange and dims a little. Re-renders only on a change.
+   */
+  setWarmth(level: number): void {
+    const warmth = Math.round(Math.min(1, Math.max(0, level)) * 20) / 20;
+    if (warmth === this.warmth || !this.ambient || !this.sun) return;
+    this.warmth = warmth;
+    this.ambient.color.set(LIGHT.ambient).lerp(new Color(LIGHT.lateAmbient), warmth);
+    this.sun.color.set(LIGHT.sun).lerp(new Color(LIGHT.lateSun), warmth);
+    this.ambient.intensity = 1.7 - 0.25 * warmth;
+    this.render();
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
@@ -180,8 +205,10 @@ export class NewsroomScene {
       return add(mesh);
     };
 
-    this.scene.add(new AmbientLight(0xffffff, 1.7));
-    const sun = new DirectionalLight(0xfff1dc, 1.7);
+    this.ambient = new AmbientLight(LIGHT.ambient, 1.7);
+    this.scene.add(this.ambient);
+    const sun = new DirectionalLight(LIGHT.sun, 1.7);
+    this.sun = sun;
     sun.position.set(-4, 12, 6);
     sun.castShadow = shadows;
     sun.shadow.mapSize.set(1024, 1024);

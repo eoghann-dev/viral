@@ -695,10 +695,15 @@ button:disabled {
   opacity: 0.6;
 }
 
-/* The last minute starts: the time swells twice, once. */
-.hud-bar .clock-crossed .clock-time {
-  animation: deadline-pulse 0.5s ease-in-out 2;
+/* The last two minutes (T-029): the time pulses, faster in the last thirty
+   seconds, and stops while paused. */
+.hud-bar .clock-late:not(.clock-paused, .clock-passed) .clock-time {
+  animation: deadline-pulse 1s ease-in-out infinite;
   transform-origin: left center;
+}
+
+.hud-bar .clock-final:not(.clock-paused, .clock-passed) .clock-time {
+  animation-duration: 0.5s;
 }
 
 @keyframes deadline-pulse {
@@ -708,7 +713,7 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hud-bar .clock-crossed .clock-time {
+  .hud-bar .clock-late .clock-time {
     animation: none;
   }
 }
@@ -3570,5 +3575,55 @@ body {
 @keyframes paper-fade {
   from {
     opacity: 0;
+  }
+}
+
+/* Deadline pressure (T-029): the editor's shout, a sticky note slapped on
+   under the HUD bar, over everything but moments (T-027). */
+.desk-shout {
+  position: fixed;
+  z-index: 40;
+  top: 5rem;
+  right: 1.5rem;
+  box-sizing: border-box;
+  width: min(19rem, calc(100vw - 3rem));
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--pen);
+  background: #ecd38c;
+  box-shadow: 3px 5px 10px rgb(29 20 12 / 35%);
+  transform: rotate(1.5deg);
+  animation: shout-in 0.28s cubic-bezier(0.3, 0.7, 0.4, 1.3) both;
+  pointer-events: none;
+}
+
+.desk-shout-from {
+  margin: 0 0 0.2rem;
+  color: var(--pen);
+  font-family: var(--font-headline);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.desk-shout-text {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-typewriter);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+@keyframes shout-in {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-shout {
+    animation: moment-fade 0.15s ease-out both;
   }
 }
