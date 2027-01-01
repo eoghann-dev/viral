@@ -38,7 +38,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-025 | Main menu, Singleplayer, tutorial, sepia palette   | Done        | T-024        | 2026-12-30 |
 | T-026 | Sound effects, ambience, and volume                | Done        | T-025        | 2027-01-01 |
 | T-027 | Stamp slam and new-lead cards                      | Done        | T-025        | 2027-01-01 |
-| T-028 | Typewriter dialogue and paper transitions          | Todo        | T-025        |            |
+| T-028 | Typewriter dialogue and paper transitions          | In Progress | T-025        |            |
 | T-029 | Deadline pressure in the last two minutes          | Todo        | T-026        |            |
 | T-030 | Paper you hold, a colourful world                  | Todo        | T-025        |            |
 | T-031 | Source expressions per reply                       | Todo        | T-025        |            |
@@ -519,6 +519,8 @@ Rules for every ticket in this phase:
 - [ ] Screen reader users get the full reply at once (a live region), not letter by letter.
 - [ ] Moving between screens uses paper motion instead of an instant swap: the memo slides in, folders open, the corkboard swings in, the front page drops onto the desk.
 - [ ] A Text speed setting (Slow, Normal, Instant) is saved between visits.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); checked in headless Chrome (docs/specs/decisions.md, Typewriter replies and paper motion). Not yet played in a 1v1 duel.
 
 ---
 

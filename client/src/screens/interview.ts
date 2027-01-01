@@ -9,6 +9,8 @@ import {
 } from '@viral/engine';
 import { appearanceFor, expressionAfter } from '../art/cast';
 import { renderPortrait } from '../art/portrait';
+import type { TextSpeed } from '../ui/textSpeed';
+import { typeOut } from '../ui/typewriter';
 
 export interface InterviewView {
   readonly scenario: ScenarioView;
@@ -16,6 +18,8 @@ export interface InterviewView {
   readonly npc: NPC;
   /** The last question asked of this NPC (its index) and the reply, if any. */
   readonly lastReply?: { readonly choiceIndex: number; readonly reply: string };
+  /** Set when the reply is new: it types out at this speed (T-028). */
+  readonly typeReply?: TextSpeed;
   /** What the last question revealed (T-021), as sentences for the player. */
   readonly unlocked?: readonly string[];
   /** Indexes of this NPC's revealed questions not asked yet, marked "New". */
@@ -89,6 +93,27 @@ export function renderInterview(view: InterviewView): HTMLElement {
     const said = document.createElement('p');
     said.className = 'said';
     said.textContent = view.lastReply.reply;
+    if (view.typeReply) {
+      // Screen readers get the whole reply at once; the typing is for the eyes.
+      said.replaceChildren();
+      const full = document.createElement('span');
+      full.className = 'visually-hidden';
+      full.textContent = view.lastReply.reply;
+      const typing = document.createElement('span');
+      typing.setAttribute('aria-hidden', 'true');
+      said.append(full, typing);
+      talk.classList.add('typing');
+      typeOut(typing, view.lastReply.reply, view.typeReply, () => {
+        talk.classList.remove('typing');
+        // Keyboard players land on the first question they can still ask.
+        const active = document.activeElement;
+        if (talk.isConnected && (!active || active === document.body)) {
+          talk.querySelector<HTMLButtonElement>('.choices button:not(:disabled)')?.focus({
+            preventScroll: true,
+          });
+        }
+      });
+    }
     reply.append(asked, said);
   } else {
     reply.classList.add('muted');

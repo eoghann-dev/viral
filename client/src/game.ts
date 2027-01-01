@@ -34,6 +34,7 @@ import { renderRoundLayout, type HudActions, type HudPlace } from './ui/hud';
 import { resetStamps } from './ui/claims';
 import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from './ui/graphics';
 import { openPauseDialog } from './ui/pause';
+import { loadTextSpeed, saveTextSpeed, type TextSpeed } from './ui/textSpeed';
 import { sound } from './audio/sound';
 import { clearMoments, queueMoments, type Lead, type Moment } from './ui/moments';
 import { appearanceFor } from './art/cast';
@@ -76,6 +77,11 @@ export class Game {
   private lastReplies = new Map<string, { choiceIndex: number; reply: string }>();
   /** What the last question revealed (T-021), shown once in that interview. */
   private lastReveal: { npcId: string; revealed: Revealed } | undefined;
+  /** Set by a new reply: the next interview drawn types it out (T-028). */
+  private typeNextReply = false;
+  private textSpeed: TextSpeed = loadTextSpeed();
+  /** The screen shown last ("screen interview", …), to play paper motion only on a change (T-028). */
+  private screenKey = '';
   /** Each heard claim's state as last announced, to slam a stamp when it changes (T-027). */
   private claimStates = new Map<string, ClaimState>();
   /** Revealed questions not asked yet ("npcId#index"), tagged "New" (T-021). */
@@ -166,7 +172,11 @@ export class Game {
         onSingleplayer: () => this.showSingleplayer(),
         onMultiplayer: () => this.showMultiplayer(),
         onSettings: () =>
-          openPauseDialog({ graphics: this.graphicsSetting(), onClose: () => undefined }),
+          openPauseDialog({
+            graphics: this.graphicsSetting(),
+            textSpeed: this.textSpeedSetting(),
+            onClose: () => undefined,
+          }),
         onExit: () => this.exit(),
       }),
     );
@@ -326,6 +336,16 @@ export class Game {
     };
   }
 
+  private textSpeedSetting() {
+    return {
+      speed: this.textSpeed,
+      onChange: (speed: TextSpeed) => {
+        this.textSpeed = speed;
+        saveTextSpeed(speed);
+      },
+    };
+  }
+
   private showInterview(npcId: string | undefined = this.npcId): void {
     const npc = this.scenario.npcs.find((n) => n.id === npcId) ?? this.scenario.npcs[0];
     if (!npc) return;
@@ -333,6 +353,9 @@ export class Game {
     const lastReply = this.lastReplies.get(npc.id);
     const reveal = this.lastReveal?.npcId === npc.id ? this.lastReveal.revealed : undefined;
     this.lastReveal = undefined;
+    // Only the first drawing of a new reply types it; redraws show it whole.
+    let typeReply = this.typeNextReply && lastReply !== undefined;
+    this.typeNextReply = false;
     this.showInRound(
       'interview',
       () =>
@@ -341,6 +364,7 @@ export class Game {
           state: this.round.interview,
           npc,
           ...(lastReply ? { lastReply } : {}),
+          ...(typeReply ? { typeReply: this.textSpeed } : {}),
           ...(reveal
             ? {
                 unlocked: describeReveal(this.scenario, npc.id, reveal),
@@ -360,13 +384,15 @@ export class Game {
           onBack: () => this.showNewsroom(),
         }),
       { npcId: npc.id },
+      false,
+      () => (typeReply = false),
     );
   }
 
   /** Shows the reply and what it revealed (after a local or a duel question). */
   private afterAsk(npcId: string, choiceIndex: number, reply: string, revealed: Revealed): void {
     this.lastReplies.set(npcId, { choiceIndex, reply });
-    sound.play('typewriter', { length: reply.length });
+    this.typeNextReply = true;
     this.lastReveal = { npcId, revealed };
     this.newQuestions.delete(`${npcId}#${choiceIndex}`);
     for (const c of revealed.choices) this.newQuestions.add(`${c.npcId}#${c.choiceIndex}`);
@@ -519,8 +545,10 @@ export class Game {
     render: () => HTMLElement,
     current?: { npcId?: string },
     refreshOnTick = false,
+    /** Runs after each drawing (the interview uses it to type a reply only once). */
+    afterDraw?: () => void,
   ): void {
-    const draw = () =>
+    const draw = () => {
       this.show(
         renderRoundLayout(
           hudSummary(this.scenario, this.round),
@@ -537,6 +565,8 @@ export class Game {
         ),
         refreshOnTick ? draw : undefined,
       );
+      afterDraw?.();
+    };
     draw();
     this.redraw = draw;
     this.announceClaims();
@@ -569,6 +599,11 @@ export class Game {
     this.refresh = refresh;
     this.redraw = undefined;
     this.onNewsroom = false;
+    // Paper motion (T-028) only when the screen changes, not on a redraw of the same one.
+    const inner = screen.matches('.screen') ? screen : screen.querySelector<HTMLElement>('.screen');
+    const key = inner?.className ?? '';
+    if (inner && key !== this.screenKey) inner.classList.add('screen-enter');
+    this.screenKey = key;
     this.root.replaceChildren(screen);
     updateClocks(this.root, this.round.timeRemaining, this.paused);
   }
@@ -600,6 +635,7 @@ export class Game {
       sound.setAmbience(false);
       openPauseDialog({
         graphics: this.graphicsSetting(),
+        textSpeed: this.textSpeedSetting(),
         round: {
           timeRemaining: this.round.timeRemaining,
           live: true,
@@ -622,6 +658,7 @@ export class Game {
     updateClocks(this.root, this.round.timeRemaining, true);
     openPauseDialog({
       graphics: this.graphicsSetting(),
+      textSpeed: this.textSpeedSetting(),
       round: {
         timeRemaining: this.round.timeRemaining,
         onRestart: () => {

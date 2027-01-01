@@ -49,11 +49,23 @@ interface Playing {
 
 const queue: Moment[] = [];
 let playing: Playing | undefined;
+/** While above zero, moments wait (a reply is typing out, T-028). */
+let holds = 0;
 
 /** Adds moments to the queue; they play one after another, never overlapping. */
 export function queueMoments(moments: readonly Moment[]): void {
   queue.push(...moments);
-  if (!playing) playNext();
+  if (!playing && holds === 0) playNext();
+}
+
+/** Makes queued moments wait until `releaseMoments` is called as many times. */
+export function holdMoments(): void {
+  holds += 1;
+}
+
+export function releaseMoments(): void {
+  holds = Math.max(0, holds - 1);
+  if (!playing && holds === 0) playNext();
 }
 
 /** Drops every waiting moment and ends the one showing (a new round, the menu, Results). */
@@ -65,6 +77,10 @@ export function clearMoments(): void {
 }
 
 function playNext(): void {
+  if (holds > 0) {
+    playing = undefined;
+    return;
+  }
   const moment = queue.shift();
   if (!moment) {
     playing = undefined;
