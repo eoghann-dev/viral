@@ -37,7 +37,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-024 | Newspaper look for the other screens               | Done        | T-023        | 2026-12-30 |
 | T-025 | Main menu, Singleplayer, tutorial, sepia palette   | Done        | T-024        | 2026-12-30 |
 | T-026 | Sound effects, ambience, and volume                | Done        | T-025        | 2027-01-01 |
-| T-027 | Stamp slam and new-lead cards                      | In Progress | T-025        |            |
+| T-027 | Stamp slam and new-lead cards                      | Done        | T-025        | 2027-01-01 |
 | T-028 | Typewriter dialogue and paper transitions          | Todo        | T-025        |            |
 | T-029 | Deadline pressure in the last two minutes          | Todo        | T-026        |            |
 | T-030 | Paper you hold, a colourful world                  | Todo        | T-025        |            |
@@ -500,12 +500,12 @@ Rules for every ticket in this phase:
 **Read first:** docs/specs/requirements.md (F13); docs/specs/decisions.md (One palette, desk HUD, and claim stamps; Choices that unlock dialogue, NPCs, and documents)
 
 **Acceptance criteria**
-- [ ] When a claim's state changes, a large stamp slams down over the claim in the centre of the screen (with a short shake and the stamp sound if T-026 is done), then shrinks into the sidebar.
-- [ ] When a reply reveals a source, a document, or a follow-up question, a "New lead" card slides in showing what was unlocked (the source's caricature, the folder, or the question) and is dismissed by click or key.
-- [ ] Several changes from one action queue one after another instead of overlapping.
-- [ ] The claim-state colours and names are unchanged (F13).
+- [x] When a claim's state changes, a large stamp slams down over the claim in the centre of the screen (with a short shake and the stamp sound if T-026 is done), then shrinks into the sidebar.
+- [x] When a reply reveals a source, a document, or a follow-up question, a "New lead" card slides in showing what was unlocked (the source's caricature, the folder, or the question) and is dismissed by click or key.
+- [x] Several changes from one action queue one after another instead of overlapping.
+- [x] The claim-state colours and names are unchanged (F13).
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); checked in headless Chrome at 1366 and 390 wide, with and without reduced motion (docs/specs/decisions.md, Stamp slam and new-lead cards). Not yet played in a 1v1 duel.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); checked in headless Chrome at 1366 and 390 wide, with and without reduced motion (docs/specs/decisions.md, Stamp slam and new-lead cards). The user confirmed on GitHub Pages (2027-01-01) that it plays well. Not yet played in a 1v1 duel.
 
 ---
 
