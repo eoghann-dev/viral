@@ -39,7 +39,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-026 | Sound effects, ambience, and volume                | Done        | T-025        | 2027-01-01 |
 | T-027 | Stamp slam and new-lead cards                      | Done        | T-025        | 2027-01-01 |
 | T-028 | Typewriter dialogue and paper transitions          | Done        | T-025        | 2027-01-01 |
-| T-029 | Deadline pressure in the last two minutes          | In Progress | T-026        |            |
+| T-029 | Deadline pressure in the last two minutes          | Done        | T-026        | 2027-01-01 |
 | T-030 | Paper you hold, a colourful world                  | Todo        | T-025        |            |
 | T-031 | Source expressions per reply                       | Todo        | T-025        |            |
 | T-032 | Interview as a scene                               | Todo        | T-030, T-031 |            |
@@ -530,12 +530,12 @@ Rules for every ticket in this phase:
 **Read first:** docs/specs/requirements.md (F12); docs/specs/architecture.md (RoundController)
 
 **Acceptance criteria**
-- [ ] Below 2:00 the deadline turns red and pulses, a clock tick starts and gets faster, and the newsroom lighting warms.
-- [ ] At 1:00 and 0:30 the editor's note shows a short shout from the editor ("Where's my copy?"), unless the player is on the Publish screen.
-- [ ] The effects stop on Pause and on Publish; the timer itself and its rules are unchanged (engine tests still pass untouched).
-- [ ] In a duel the same cues follow the server's clock.
+- [x] Below 2:00 the deadline turns red and pulses, a clock tick starts and gets faster, and the newsroom lighting warms.
+- [x] At 1:00 and 0:30 the editor's note shows a short shout from the editor ("Where's my copy?"), unless the player is on the Publish screen.
+- [x] The effects stop on Pause and on Publish; the timer itself and its rules are unchanged (engine tests still pass untouched).
+- [x] In a duel the same cues follow the server's clock.
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); checked in headless Chrome with the round clock sped up (docs/specs/decisions.md, Deadline pressure in the last two minutes). Not yet played in a 1v1 duel.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); checked in headless Chrome with the round clock sped up (docs/specs/decisions.md, Deadline pressure in the last two minutes). The user confirmed on GitHub Pages (2027-01-01) that it works well. Not yet played in a 1v1 duel.
 
 ---
 
