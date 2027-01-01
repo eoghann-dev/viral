@@ -36,7 +36,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-023 | Newspaper UI: front-page Publish and Results       | Done        | T-015        | 2026-12-30 |
 | T-024 | Newspaper look for the other screens               | Done        | T-023        | 2026-12-30 |
 | T-025 | Main menu, Singleplayer, tutorial, sepia palette   | Done        | T-024        | 2026-12-30 |
-| T-026 | Sound effects, ambience, and volume                | In Progress | T-025        |            |
+| T-026 | Sound effects, ambience, and volume                | Done        | T-025        | 2027-01-01 |
 | T-027 | Stamp slam and new-lead cards                      | Todo        | T-025        |            |
 | T-028 | Typewriter dialogue and paper transitions          | Todo        | T-025        |            |
 | T-029 | Deadline pressure in the last two minutes          | Todo        | T-026        |            |
@@ -484,13 +484,13 @@ Rules for every ticket in this phase:
 **Read first:** docs/specs/requirements.md (NFR 3, NFR 6); docs/specs/decisions.md (Offline play)
 
 **Acceptance criteria**
-- [ ] Sounds play for: typing dialogue, a claim stamp landing, opening a folder, pinning to the board, sending to print, and a button press; a quiet newsroom ambience loops during a round.
-- [ ] Every sound is free to use (CC0 or self-made), its source and licence recorded in a credits file, and it is cached by the service worker so it plays offline.
-- [ ] Settings has Master, Effects, and Ambience volume and a Mute toggle, saved between visits; Pause silences the ambience.
-- [ ] No sound plays before the player's first click (browser autoplay rules) and no console errors appear when audio is blocked.
-- [ ] The total added download stays under 1 MB.
+- [x] Sounds play for: typing dialogue, a claim stamp landing, opening a folder, pinning to the board, sending to print, and a button press; a quiet newsroom ambience loops during a round.
+- [x] Every sound is free to use (CC0 or self-made), its source and licence recorded in a credits file, and it is cached by the service worker so it plays offline.
+- [x] Settings has Master, Effects, and Ambience volume and a Mute toggle, saved between visits; Pause silences the ambience.
+- [x] No sound plays before the player's first click (browser autoplay rules) and no console errors appear when audio is blocked.
+- [x] The total added download stays under 1 MB.
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Sounds are synthesized in code (docs/specs/decisions.md, Sound); awaiting a listening check in the browser before Done.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Sounds are synthesized in code (docs/specs/decisions.md, Sound); the user confirmed on GitHub Pages (2027-01-01) that the sounds play and sound good. Not yet played in a 1v1 duel, where the sound hooks use the same code paths.
 
 ---
 
