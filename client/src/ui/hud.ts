@@ -4,6 +4,7 @@ import type { HudSummary } from '@viral/engine';
 import { progressText } from '../screens/newsroom';
 import { renderBadge } from './claims';
 import { renderClock } from './clock';
+import { renderDeskObject } from './deskObjects';
 import { renderStars } from './stars';
 
 export type HudPlace = 'newsroom' | 'interview' | 'desk' | 'board' | 'viewer' | 'publish';
@@ -52,26 +53,36 @@ export function renderRoundLayout(
   budgetText.textContent = `${hud.budget} of ${hud.budgetTotal} questions left`;
   budget.append(budgetText);
 
-  // The round's places as folder tabs; the open one joins the page below.
+  // The round's places as objects on the desk edge (T-038), keys 1 to 3, and
+  // Publish as the "Send to print" spike, apart from them.
   const nav = document.createElement('nav');
   nav.className = 'hud-nav';
   nav.setAttribute('aria-label', 'Round');
-  const link = (text: string, here: boolean, onClick: () => void, className = 'hud-tab') => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = className;
-    button.textContent = text;
-    if (here) button.setAttribute('aria-current', 'page');
-    button.addEventListener('click', onClick);
-    nav.append(button);
-    return button;
-  };
-  link('Newsroom', place === 'newsroom', actions.onNewsroom);
-  link('Records desk', place === 'desk' || place === 'viewer', actions.onDesk);
-  link('Fact-check board', place === 'board', actions.onBoard);
-  const publish = link('Publish', place === 'publish', actions.onPublish, 'hud-publish');
+  nav.append(
+    renderDeskObject('key', 'Newsroom', {
+      shortcut: '1',
+      here: place === 'newsroom',
+      onClick: actions.onNewsroom,
+    }),
+    renderDeskObject('folder', 'Records desk', {
+      shortcut: '2',
+      here: place === 'desk' || place === 'viewer',
+      onClick: actions.onDesk,
+    }),
+    renderDeskObject('corkboard', 'Fact-check board', {
+      shortcut: '3',
+      here: place === 'board',
+      onClick: actions.onBoard,
+    }),
+  );
+  const publish = renderDeskObject('spike', 'Send to print', {
+    here: place === 'publish',
+    onClick: actions.onPublish,
+  });
+  publish.classList.add('hud-publish');
   publish.disabled = !hud.canPublish; // F8
   if (!hud.canPublish) publish.title = 'Hear at least one claim before publishing.';
+  nav.append(publish);
 
   const pause = document.createElement('button');
   pause.type = 'button';

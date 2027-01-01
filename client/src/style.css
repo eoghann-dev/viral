@@ -909,59 +909,177 @@ button:disabled {
   margin-left: auto;
 }
 
-.hud-tab {
-  padding: 0.5rem 1rem 0.55rem;
-  border: 1px solid var(--rule);
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-  background: var(--manila);
-  color: var(--ink);
-  transform: translateY(4px);
-  transition:
-    transform 0.12s ease-out,
-    background-color 0.12s ease-out;
-}
-
-.hud-tab:hover {
-  transform: translateY(0);
-}
-
-.hud-tab[aria-current='page'] {
-  padding-bottom: 0.7rem;
-  border-color: var(--desk);
-  background: var(--desk);
-  font-weight: 700;
-  transform: none;
-}
-
-.hud-publish {
-  align-self: center;
-  margin: 0 0 0.55rem 0.9rem;
-  padding: 0.45rem 1.15rem;
+.hud-nav .desk-object {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-width: 4.6rem;
+  margin: 0;
+  padding: 0.3rem 0.45rem 0.4rem;
   border: 0;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: var(--typed-paper);
+  font-size: 0.8rem;
+  line-height: 1.1;
+}
+
+.desk-icon {
+  width: 3rem;
+  height: 2.25rem;
+  overflow: visible;
+  transition: transform 0.12s ease-out;
+}
+
+/* The label shows on hover, on focus, and for the open place. */
+.desk-label {
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+
+.desk-label kbd {
+  padding: 0 0.25rem;
+  border: 1px solid rgb(244 232 200 / 40%);
+  border-radius: 2px;
+  font-family: var(--font-typewriter);
+  font-size: 0.7rem;
+}
+
+.desk-object:hover .desk-label,
+.desk-object:focus-visible .desk-label,
+.desk-object[aria-current='page'] .desk-label {
+  opacity: 1;
+}
+
+.desk-object:hover:not(:disabled) .desk-icon {
+  transform: translateY(-3px) rotate(-3deg);
+}
+
+/* The open place: the object is picked up, lit by the desk lamp. */
+.desk-object[aria-current='page'] {
+  background: var(--desk);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.desk-object[aria-current='page'] .desk-label kbd {
+  border-color: var(--rule);
+}
+
+.desk-object[aria-current='page'] .desk-icon {
+  transform: translateY(-2px);
+}
+
+/* No hover on touch screens: every label shows. */
+@media (hover: none) {
+  .desk-label {
+    opacity: 1;
+  }
+}
+
+/* Publish: the "Send to print" spike, apart from the places, its label always shown. */
+.hud-nav .hud-publish {
+  margin-left: 0.9rem;
+}
+
+.hud-publish .desk-label {
+  padding: 0.1rem 0.4rem;
   border-radius: 2px;
   background: var(--pen);
   color: var(--paper);
   font-family: var(--font-headline);
-  font-size: 1.05rem;
-  font-weight: 500;
+  font-size: 0.85rem;
   letter-spacing: 0.04em;
+  opacity: 1;
 }
 
-.hud-publish:hover:not(:disabled) {
+.hud-publish:hover:not(:disabled) .desk-label {
   background: #b33522;
 }
 
-.hud-publish[aria-current='page'] {
+.hud-publish[aria-current='page'] .desk-label {
   box-shadow:
-    0 0 0 2px var(--ink),
-    0 0 0 4px var(--pen-light);
+    0 0 0 2px var(--desk),
+    0 0 0 4px var(--pen);
 }
 
 .hud-publish:disabled {
+  cursor: not-allowed;
+}
+
+.hud-publish:disabled .desk-icon {
+  opacity: 0.45;
+}
+
+.hud-publish:disabled .desk-label {
   background: transparent;
   box-shadow: inset 0 0 0 1px rgb(221 209 182 / 40%);
-  color: rgb(221 209 182 / 60%);
+  color: rgb(221 209 182 / 75%);
+}
+
+/* The drawings: brass, manila, cork, and paper, outlined in ink. */
+.desk-icon * {
+  stroke: #0e0a06;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.obj-brass {
+  fill: var(--amber);
+}
+
+.obj-hole {
+  fill: var(--ink);
+}
+
+.obj-tag,
+.obj-sheet {
+  fill: var(--typed-paper);
+}
+
+.obj-string {
+  fill: none;
+  stroke: var(--paper-grey);
+}
+
+.obj-manila-back {
+  fill: #c9a662;
+}
+
+.obj-manila {
+  fill: var(--manila);
+}
+
+.obj-line {
+  fill: none;
+  stroke: var(--rule-light);
+}
+
+.obj-frame {
+  fill: #7a5433;
+}
+
+.obj-cork {
+  fill: var(--cork);
+}
+
+.obj-red-string {
+  fill: none;
+  stroke: var(--pen-light);
+  stroke-width: 1.6;
+}
+
+.obj-pin {
+  fill: var(--pen);
+}
+
+.obj-base {
+  fill: #5b6370;
+}
+
+.obj-spike {
+  fill: #c9ced6;
 }
 
 .hud-pause {
@@ -1036,7 +1154,7 @@ button:disabled {
     display: none;
   }
 
-  /* The tabs take their own row, three equal folders and Publish. */
+  /* The desk objects take their own row, three places and the print spike. */
   .hud-nav {
     display: grid;
     flex-basis: 100%;
@@ -1046,18 +1164,29 @@ button:disabled {
     margin: 0.25rem 0 0;
   }
 
-  .hud-tab {
-    padding: 0.45rem 0.4rem;
-    font-size: 0.85rem;
-    line-height: 1.2;
+  .hud-nav .desk-object {
+    min-width: 0;
+    padding: 0.25rem 0.2rem 0.35rem;
+    font-size: 0.75rem;
   }
 
-  .hud-tab[aria-current='page'] {
-    padding-bottom: 0.45rem;
+  .desk-label {
+    white-space: normal;
+    text-align: center;
   }
 
-  .hud-publish {
-    margin: 0 0 0.45rem 0.4rem;
+  /* No keyboard on a phone: the number keys go. */
+  .desk-label kbd {
+    display: none;
+  }
+
+  .desk-icon {
+    width: 2.5rem;
+    height: 1.9rem;
+  }
+
+  .hud-nav .hud-publish {
+    margin-left: 0.3rem;
   }
 }
 
@@ -1394,8 +1523,14 @@ button:disabled {
     max-width: none;
   }
 
-  .room-label-detail {
+  .room-label-detail,
+  .room-label .stars {
     display: none;
+  }
+
+  .room-label.hover .stars,
+  .room-label:focus-visible .stars {
+    display: inline-flex;
   }
 
   .room-label.hover .room-label-detail,
@@ -4770,4 +4905,17 @@ body {
   gap: 0.3rem;
   align-items: center;
   justify-content: center;
+}
+
+/* Closing an object (T-038): "Shut the folder", "Put the board down", "Put
+   the page away", each with a small drawing of the object. */
+.close-object {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.close-object .desk-icon {
+  width: 1.9rem;
+  height: 1.45rem;
 }
