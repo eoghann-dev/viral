@@ -61,7 +61,7 @@ export function tutorialNote(
       'Cross-reference',
       place === 'board'
         ? "Tie a red string between the two people who told you the claim: drag from one photo's pin to the other, or select one photo and then the other. Cross-referencing is free. Two agreeing sources, one of them MEDIUM or HIGH, make it Corroborated; LOW plus LOW does not."
-        : 'Two people told you the same claim. Open the Fact-check board and tie a red string between their photos.',
+        : 'Two people told you the same claim. Pick up the corkboard on the desk edge (the Fact-check board, key 3), or click the one on the wall, and tie a red string between their photos.',
     );
   }
   if (!documented) {
@@ -70,7 +70,7 @@ export function tutorialNote(
       'Get the record',
       place === 'desk'
         ? 'Request the school memo. It costs time, but a strong document makes a claim Documented, the best evidence there is.'
-        : 'Corroborated is good; a record is better. Go to the Records desk and request the school memo.',
+        : 'Corroborated is good; a record is better. Open the manila folder on the desk edge (the Records desk, key 2) and request the school memo.',
     );
   }
   return note(
@@ -78,7 +78,7 @@ export function tutorialNote(
     'Publish',
     place === 'publish'
       ? 'Pick the headline your evidence supports, tick only the claims you verified, and write a line or two. Leave out the group-chat rumour: publishing a false claim costs a retraction.'
-      : 'Your story is documented. Press Publish, choose a headline, and file your front page.',
+      : 'Your story is documented. Press Send to print (the spike on the desk edge), choose a headline, and file your front page.',
   );
 }
 

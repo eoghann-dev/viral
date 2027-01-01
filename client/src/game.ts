@@ -171,8 +171,35 @@ export class Game {
       if (event.key === 'Escape' && this.inRound && !this.paused) {
         event.preventDefault();
         this.pause();
+        return;
       }
+      this.placeKey(event);
     });
+  }
+
+  /**
+   * Number keys 1 to 3 go to the newsroom, the records desk, and the
+   * Fact-Check Board (T-038): only in a round that is not paused, not while a
+   * moment is on screen (its key skips it), and never while typing.
+   */
+  private placeKey(event: KeyboardEvent): void {
+    if (!this.inRound || this.paused) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    const go = { '1': 'newsroom', '2': 'desk', '3': 'board' }[event.key];
+    if (!go) return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || target.closest('input, textarea, select'))
+    ) {
+      return;
+    }
+    // Only where the desk objects are on screen: the round screens, not a duel's wait.
+    if (!this.root.querySelector('.hud-nav') || document.querySelector('.moment')) return;
+    event.preventDefault();
+    if (go === 'newsroom') this.showNewsroom();
+    else if (go === 'desk') this.showDesk();
+    else this.showBoard();
   }
 
   start(): void {
@@ -334,6 +361,7 @@ export class Game {
           npcs,
           onNpc: (npcId) => this.showInterview(npcId),
           onDesk: () => this.showDesk(),
+          onBoard: () => this.showBoard(),
           measureFps: new URLSearchParams(window.location.search).has('fps'),
         });
         if (host.isConnected) attach(this.room);

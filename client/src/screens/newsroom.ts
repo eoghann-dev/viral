@@ -56,7 +56,8 @@ export function renderNewsroom(view: NewsroomView): HTMLElement {
   row.append(host, phone);
   const hint = document.createElement('p');
   hint.className = 'muted room-hint';
-  hint.textContent = 'Click a source to interview them, or the records desk to request documents.';
+  hint.textContent =
+    'Click a source to interview them, the records desk to request documents, or the corkboard to cross-reference.';
   screen.append(row, hint);
   view.mountRoom(host, () => {
     screen.classList.remove('newsroom-3d');

@@ -12,6 +12,7 @@ import {
 import { appearanceFor } from '../art/cast';
 import { renderPortrait } from '../art/portrait';
 import { renderBadge } from '../ui/claims';
+import { renderCloseObject } from '../ui/deskObjects';
 import { renderStars } from '../ui/stars';
 
 /** Two testimonies on one claim that the player tied with a string. */
@@ -214,11 +215,7 @@ export function renderBoard(view: BoardView): HTMLElement {
   empty.className = 'muted';
   if (list.childElementCount === 0) empty.textContent = 'No claims yet. Interview a source first.';
 
-  const back = document.createElement('button');
-  back.type = 'button';
-  back.className = 'secondary';
-  back.textContent = 'Back to newsroom';
-  back.addEventListener('click', view.onBack);
+  const back = renderCloseObject('corkboard', 'Put the board down', view.onBack);
 
   // Gathered documents open in the Document Viewer (fig08: Fact-Check Board ⇄ Document Viewer).
   const docsHeading = document.createElement('h2');

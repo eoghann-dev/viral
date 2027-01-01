@@ -1,8 +1,9 @@
 /**
  * The 3D newsroom (T-015; NFR 5): a top-down, flat-shaded placeholder room
- * built from primitives, with one figure per NPC and a records desk. Clicking
- * a figure (or its label) opens that NPC's interview; clicking the desk opens
- * the records desk. Three.js lives only in client/; the engine never sees it.
+ * built from primitives, with one figure per NPC, a records desk, and a
+ * corkboard. Clicking a figure (or its label) opens that NPC's interview;
+ * clicking the desk opens the records desk, and the corkboard the Fact-Check
+ * Board (T-038). Three.js lives only in client/; the engine never sees it.
  *
  * The room is static, so it renders on demand (resize, hover) rather than
  * every frame, which keeps low-end PCs cool. `?fps` in the URL renders every
@@ -59,6 +60,8 @@ export interface NewsroomSceneOptions {
   readonly npcs: readonly RoomNpc[];
   readonly onNpc: (npcId: string) => void;
   readonly onDesk: () => void;
+  /** The corkboard on the wall (T-038). */
+  readonly onBoard: () => void;
   /** Render every frame and show the frame rate (for measuring lab PCs). */
   readonly measureFps?: boolean;
 }
@@ -68,6 +71,7 @@ const ROOM = { width: 14, depth: 9 };
 /** World units visible vertically; the camera widens with the viewport. */
 const VIEW_HEIGHT = 9.4;
 const DESK_ID = '__desk__';
+const BOARD_ID = '__board__';
 
 interface Target {
   readonly id: string;
@@ -248,7 +252,7 @@ export class NewsroomScene {
     }
     place(box(0.3, 2.4, ROOM.depth, PALETTE.cream), -ROOM.width / 2, 1.2, 0);
 
-    // Set dressing (not interactive): the editor's table, a corkboard, the press, a plant.
+    // Set dressing (not interactive): the editor's table, the press, a plant.
     place(box(3.2, 0.75, 1.6, PALETTE.wood), -1.2, 0.375, -2.6);
     for (const [x, z, w] of [
       [-2.2, -2.7, 0.7],
@@ -257,15 +261,37 @@ export class NewsroomScene {
     ] as const) {
       place(box(w, 0.04, 0.5, PALETTE.paper), x, 0.77, z);
     }
-    place(box(2.2, 1.1, 0.08, PALETTE.wood), -5.2, 1.4, -ROOM.depth / 2 + 0.2);
+    // The corkboard on the back wall (T-038): the Fact-Check Board. The group
+    // stands a metre out from the wall, so its ring on the floor shows whole.
+    const board = new Group();
+    const boardZ = -0.8;
+    const frame = box(2.2, 1.1, 0.08, PALETTE.wood);
+    frame.position.set(0, 1.4, boardZ);
+    board.add(frame);
     for (const [x, y, color] of [
-      [-5.8, 1.55, PALETTE.paper],
-      [-5.1, 1.25, PALETTE.cream],
-      [-4.5, 1.55, PALETTE.paper],
+      [-0.6, 1.55, PALETTE.paper],
+      [0.1, 1.25, PALETTE.cream],
+      [0.7, 1.55, PALETTE.paper],
     ] as const) {
-      place(box(0.5, 0.38, 0.02, color), x, y, -ROOM.depth / 2 + 0.25);
+      const note = box(0.5, 0.38, 0.02, color);
+      note.position.set(x, y, boardZ + 0.05);
+      board.add(note);
     }
-    place(box(0.2, 0.2, 0.02, PALETTE.brick), -5.1, 1.62, -ROOM.depth / 2 + 0.26);
+    const pin = box(0.2, 0.2, 0.02, PALETTE.brick);
+    pin.position.set(0.1, 1.62, boardZ + 0.06);
+    board.add(pin);
+    board.position.set(-5.2, 0, -ROOM.depth / 2 + 1);
+    add(board);
+    this.addTarget(
+      BOARD_ID,
+      board,
+      0.95,
+      // Under the board, over its ring, so the label never hides the board.
+      new Vector3(-5.2, 0, -ROOM.depth / 2 + 1.55),
+      'Fact-check board',
+      'Cross-reference',
+      'Fact-check board',
+    );
     place(box(1.6, 1.1, 1.2, PALETTE.navy), -5.6, 0.55, 3.2);
     place(box(1.7, 0.12, 0.5, PALETTE.paper), -5.6, 1.16, 3.2);
     place(new Mesh(new CylinderGeometry(0.3, 0.24, 0.5, 8), flat(PALETTE.brick)), 6.2, 0.25, 3.4);
@@ -428,6 +454,7 @@ export class NewsroomScene {
 
   private activate(target: Target): void {
     if (target.id === DESK_ID) this.options.onDesk();
+    else if (target.id === BOARD_ID) this.options.onBoard();
     else this.options.onNpc(target.id);
   }
 

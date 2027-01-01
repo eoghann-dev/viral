@@ -7,6 +7,7 @@ import {
   type RoundState,
   type ScenarioView,
 } from '@viral/engine';
+import { renderCloseObject } from '../ui/deskObjects';
 
 export interface DocumentsView {
   readonly scenario: ScenarioView;
@@ -76,11 +77,7 @@ export function renderDocuments(view: DocumentsView): HTMLElement {
     error.textContent = 'Not enough time left to request another document.';
   }
 
-  const back = document.createElement('button');
-  back.type = 'button';
-  back.className = 'secondary';
-  back.textContent = 'Back to newsroom';
-  back.addEventListener('click', view.onBack);
+  const back = renderCloseObject('folder', 'Shut the folder', view.onBack);
 
   screen.append(title, note, list, error, back);
   return screen;

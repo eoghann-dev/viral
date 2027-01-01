@@ -8,6 +8,7 @@ import {
   type ScenarioView,
 } from '@viral/engine';
 import { renderBadge } from '../ui/claims';
+import { renderCloseObject } from '../ui/deskObjects';
 import { leadSource, renderMasthead, renderPhoto } from '../ui/newspaper';
 
 export interface PublishView {
@@ -154,10 +155,8 @@ export function renderPublish(view: PublishView): HTMLElement {
 
   const actions = document.createElement('div');
   actions.className = 'actions';
-  const back = document.createElement('button');
-  back.type = 'button';
-  back.textContent = 'Back to newsroom';
-  back.addEventListener('click', view.onBack);
+  const back = renderCloseObject('spike', 'Put the page away', view.onBack);
+  back.classList.remove('secondary');
   const publish = document.createElement('button');
   publish.type = 'submit';
   publish.className = 'primary';
