@@ -78,7 +78,7 @@ export function tutorialNote(
     'Publish',
     place === 'publish'
       ? 'Pick the headline your evidence supports, tick only the claims you verified, and write a line or two. Leave out the group-chat rumour: publishing a false claim costs a retraction.'
-      : 'Your story is documented. Press Send to print (the spike on the desk edge), choose a headline, and file your front page.',
+      : 'Your story is documented. Press Publish (the spike on the desk edge), choose a headline, and file your front page.',
   );
 }
 

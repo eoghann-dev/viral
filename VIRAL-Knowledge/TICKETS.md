@@ -48,7 +48,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-035 | Rumour feed during the round                       | Done        | T-030        | 2027-01-01 |
 | T-036 | Reader reactions after publishing                  | Done        | T-034, T-035 | 2027-01-01 |
 | T-037 | Diegetic HUD: wall clock, notepad, stars           | Done        | T-030        | 2027-01-01 |
-| T-038 | Desk objects replace the screen tabs               | In Progress | T-037        |            |
+| T-038 | Desk objects replace the screen tabs               | Done        | T-037        | 2027-01-02 |
 | T-039 | Reporter career: press pass and badges             | Todo        | T-034        |            |
 
 ---
@@ -671,12 +671,12 @@ Rules for every ticket in this phase:
 **Read first:** docs/specs/requirements.md (F12); docs/specs/decisions.md (Newspaper look for every screen)
 
 **Acceptance criteria**
-- [ ] The Newsroom / Records desk / Fact-check board tabs are replaced by objects along the desk edge (a room key, a manila folder, a corkboard) and by the matching objects in the 3D room.
-- [ ] "Back to newsroom" buttons are replaced by closing the object (folder shut, board down); Esc still pauses.
-- [ ] Publish is a distinct in-world control (for example a typewriter or a "Send to print" spike) and keeps F8's rule.
-- [ ] Number keys 1–3 switch places and each object has a visible label on focus and hover; the tutorial text names the new objects.
+- [x] The Newsroom / Records desk / Fact-check board tabs are replaced by objects along the desk edge (a room key, a manila folder, a corkboard) and by the matching objects in the 3D room.
+- [x] "Back to newsroom" buttons are replaced by closing the object (folder shut, board down); Esc still pauses.
+- [x] Publish is a distinct in-world control (for example a typewriter or a "Send to print" spike) and keeps F8's rule.
+- [x] Number keys 1–3 switch places and each object has a visible label on focus and hover; the tutorial text names the new objects.
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Recorded in docs/specs/decisions.md (Desk objects replace the screen tabs). Client only; the engine is unchanged. Checked in the browser at 1366 and at 390 as a touch phone: keys 1 to 3 (not while paused or typing in the story), labels on hover and focus (checked with the touch-screen rule removed, since the headless browser reports no hover) and always on touch, the room's corkboard opens the board, the three close buttons, Send to print disabled until a claim is heard, Esc pauses, no overlap or sideways scroll, contrast at AA. Found on the way, not fixed: at 390 wide, two source labels in Ghost Project's room overlap, as before this ticket.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Recorded in docs/specs/decisions.md (Desk objects replace the screen tabs). Client only; the engine is unchanged. Checked in the browser at 1366 and at 390 as a touch phone: keys 1 to 3 (not while paused or typing in the story), labels on hover and focus (checked with the touch-screen rule removed, since the headless browser reports no hover) and always on touch, the room's corkboard opens the board, the three close buttons, Send to print disabled until a claim is heard, Esc pauses, no overlap or sideways scroll, contrast at AA. Found on the way, not fixed: at 390 wide, two source labels in Ghost Project's room overlap, as before this ticket. The user played it and confirmed it works (2027-01-02), and asked for two changes: labels without the number keys, and "Publish" instead of "Send to print" (docs/specs/decisions.md, Desk object labels).
 
 ---
 

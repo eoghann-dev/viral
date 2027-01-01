@@ -938,14 +938,6 @@ button:disabled {
   transition: opacity 0.12s ease-out;
 }
 
-.desk-label kbd {
-  padding: 0 0.25rem;
-  border: 1px solid rgb(244 232 200 / 40%);
-  border-radius: 2px;
-  font-family: var(--font-typewriter);
-  font-size: 0.7rem;
-}
-
 .desk-object:hover .desk-label,
 .desk-object:focus-visible .desk-label,
 .desk-object[aria-current='page'] .desk-label {
@@ -963,10 +955,6 @@ button:disabled {
   font-weight: 700;
 }
 
-.desk-object[aria-current='page'] .desk-label kbd {
-  border-color: var(--rule);
-}
-
 .desk-object[aria-current='page'] .desk-icon {
   transform: translateY(-2px);
 }
@@ -978,7 +966,7 @@ button:disabled {
   }
 }
 
-/* Publish: the "Send to print" spike, apart from the places, its label always shown. */
+/* Publish: the spike, apart from the places, its label always shown. */
 .hud-nav .hud-publish {
   margin-left: 0.9rem;
 }
@@ -1173,11 +1161,6 @@ button:disabled {
   .desk-label {
     white-space: normal;
     text-align: center;
-  }
-
-  /* No keyboard on a phone: the number keys go. */
-  .desk-label kbd {
-    display: none;
   }
 
   .desk-icon {

@@ -54,7 +54,7 @@ export function renderRoundLayout(
   budget.append(budgetText);
 
   // The round's places as objects on the desk edge (T-038), keys 1 to 3, and
-  // Publish as the "Send to print" spike, apart from them.
+  // Publish as the spike, apart from them.
   const nav = document.createElement('nav');
   nav.className = 'hud-nav';
   nav.setAttribute('aria-label', 'Round');
@@ -75,7 +75,7 @@ export function renderRoundLayout(
       onClick: actions.onBoard,
     }),
   );
-  const publish = renderDeskObject('spike', 'Send to print', {
+  const publish = renderDeskObject('spike', 'Publish', {
     here: place === 'publish',
     onClick: actions.onPublish,
   });
