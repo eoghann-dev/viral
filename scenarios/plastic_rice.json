@@ -12,6 +12,7 @@
       "name": "Jomar Bautista, food vlogger ('Kusinero TV')",
       "reliability": "LOW",
       "interviewSlots": 2,
+      "backdrop": "home",
       "dialogue": [
         {
           "angle": "Ask what his video shows",
@@ -55,6 +56,7 @@
       "name": "Aling Linda Soriano, tindera sa Stall 12",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "store",
       "dialogue": [
         {
           "angle": "Ask where the rice came from",
@@ -87,6 +89,7 @@
       "name": "Mang Rudy Domingo, tindero sa Stall 14",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "store",
       "hidden": true,
       "dialogue": [
         {
@@ -112,6 +115,7 @@
       "name": "Aling Jenny Cabrera, mamimili",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "home",
       "dialogue": [
         {
           "angle": "Ask what happened after her family ate the rice",
@@ -147,6 +151,7 @@
       "name": "Dr. Ana Villaflor, food chemist, DA regional laboratory",
       "reliability": "HIGH",
       "interviewSlots": 2,
+      "backdrop": "clinic",
       "exclusive": true,
       "dialogue": [
         {

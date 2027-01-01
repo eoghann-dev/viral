@@ -12,6 +12,7 @@
       "name": "Mang Oscar Dimaano, paranormal expert",
       "reliability": "LOW",
       "interviewSlots": 2,
+      "backdrop": "field",
       "dialogue": [
         {
           "angle": "Itanong kung ano raw ang naramdaman niya sa talahiban",
@@ -44,6 +45,7 @@
       "name": "Mang Berto, may-ari ng sari-sari store",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "store",
       "anonymous": true,
       "dialogue": [
         {
@@ -80,6 +82,7 @@
       "name": "Aling Nena Bautista, tindera ng fishball",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "street",
       "hidden": true,
       "dialogue": [
         {
@@ -105,6 +108,7 @@
       "name": "Kapitana Lorna Santiago, barangay captain",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "office",
       "dialogue": [
         {
           "angle": "Tanungin kung bakit hindi nalinis ang talahiban",
@@ -138,6 +142,7 @@
       "exclusive": true,
       "reliability": "HIGH",
       "interviewSlots": 2,
+      "backdrop": "field",
       "dialogue": [
         {
           "angle": "Tanungin kung ano ang sanhi ng sunog ayon sa imbestigasyon",

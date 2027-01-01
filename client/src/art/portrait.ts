@@ -10,7 +10,7 @@ import { COLORS, type Appearance, type Expression } from './cast';
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** Lightens or darkens a #rrggbb colour by `amount` (−1…1). */
-function shade(hex: string, amount: number): string {
+export function shade(hex: string, amount: number): string {
   const n = Number.parseInt(hex.slice(1), 16);
   const channel = (shift: number) => {
     const value = (n >> shift) & 0xff;

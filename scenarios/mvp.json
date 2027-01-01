@@ -12,6 +12,7 @@
       "name": "Ana, resident",
       "reliability": "LOW",
       "interviewSlots": 2,
+      "backdrop": "street",
       "exclusive": false,
       "dialogue": [
         {
@@ -37,6 +38,7 @@
       "name": "Ramon, water tanker driver",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "street",
       "exclusive": true,
       "dialogue": [
         {

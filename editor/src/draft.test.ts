@@ -181,6 +181,28 @@ describe('Editor expressions (T-031)', () => {
   });
 });
 
+describe('Editor backdrops (T-032)', () => {
+  it('exports a backdrop picked for a source, and leaves an unset one out', () => {
+    const draft = authoredDraft();
+    expect(draft.npcs[0]!.backdrop).toBe('');
+    expect(draftToJson(draft)['npcs']).toEqual([expect.not.objectContaining({ backdrop: '' })]);
+    draft.npcs[0]!.backdrop = 'gym';
+    const exported = exportScenario(draft);
+    if (!exported.ok) throw new Error(JSON.stringify(exported.issues));
+    expect(parseScenario(exported.text).npcs[0]!.backdrop).toBe('gym');
+  });
+
+  it('round-trips the backdrop of every source in every shipped scenario', () => {
+    for (const file of SHIPPED) {
+      const scenario = loadScenario(file);
+      const exported = exportScenario(draftFromScenario(scenario));
+      if (!exported.ok) throw new Error(JSON.stringify(exported.issues));
+      const backdrops = (s: typeof scenario) => s.npcs.map((npc) => npc.backdrop);
+      expect(backdrops(parseScenario(exported.text))).toEqual(backdrops(scenario));
+    }
+  });
+});
+
 describe('Editor references', () => {
   it('follow a renamed id', () => {
     const draft = authoredDraft();

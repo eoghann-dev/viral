@@ -1,4 +1,5 @@
 import {
+  SAFE_RISKS,
   canAsk,
   isChoiceAvailable,
   remainingSlots,
@@ -7,6 +8,7 @@ import {
   type NPC,
   type ScenarioView,
 } from '@viral/engine';
+import { renderBackdrop } from '../art/backdrop';
 import { appearanceFor, expressionAfter } from '../art/cast';
 import { renderPortrait } from '../art/portrait';
 import type { TextSpeed } from '../ui/textSpeed';
@@ -35,11 +37,12 @@ export interface InterviewView {
 }
 
 /**
- * Interview Screen (F12), laid out like a visual novel: the source's portrait
- * and name plate, their reply in a speech box, and the questions to choose
- * from. The portrait's expression follows the last question (pleased when it
- * built trust, put out when it cost trust, uneasy after a risky one). The HUD
- * shows the budget.
+ * Interview Screen (F12) as a scene (T-032): the source stands large in front
+ * of where they are interviewed (their `backdrop`), their reply in a speech
+ * bubble beside them, with the expression the reply sets (T-031). The
+ * questions are lines on the reporter's notepad, with the questions left for
+ * this source and in the round; a risky question is marked only once asked.
+ * "Thank them and leave" goes back to the newsroom.
  */
 export function renderInterview(view: InterviewView): HTMLElement {
   const { scenario, state, npc } = view;
@@ -50,11 +53,12 @@ export function renderInterview(view: InterviewView): HTMLElement {
   screen.className = 'screen interview';
   screen.setAttribute('aria-labelledby', 'interview-title');
 
-  // Portrait and name plate.
-  const stage = document.createElement('div');
-  stage.className = 'interview-stage';
+  // The scene: the location, and the source standing in it with a name plate.
+  const scene = document.createElement('div');
+  scene.className = `interview-scene backdrop-${npc.backdrop ?? 'newsroom'}`;
+  scene.append(renderBackdrop(npc.backdrop));
   const card = document.createElement('figure');
-  card.className = 'portrait-card';
+  card.className = 'scene-source';
   card.append(renderPortrait(appearanceFor(npc.id), expressionAfter(lastChoice)));
   const plate = document.createElement('figcaption');
   plate.className = 'name-plate';
@@ -63,7 +67,7 @@ export function renderInterview(view: InterviewView): HTMLElement {
   title.textContent = npc.name;
   const meta = document.createElement('p');
   meta.className = 'name-plate-meta';
-  meta.textContent = `${npc.reliability} reliability${npc.anonymous ? ' · anonymous' : ''} · ${remainingSlots(npc, state)} of ${npc.interviewSlots} questions left`;
+  meta.textContent = `${npc.reliability} reliability${npc.anonymous ? ' · anonymous' : ''}`;
   plate.append(title, meta);
   const exclusive = view.exclusive;
   if (exclusive) {
@@ -138,10 +142,18 @@ export function renderInterview(view: InterviewView): HTMLElement {
     unlocked.hidden = true;
   }
 
+  // The notepad: a heading with what is left, then one line per question.
+  const firstName = npc.name.split(',')[0];
+  const left = remainingSlots(npc, state);
   const choicesLabel = document.createElement('p');
   choicesLabel.className = 'choices-label';
   choicesLabel.id = 'choices-label';
-  choicesLabel.textContent = 'Ask…';
+  const ask = document.createElement('span');
+  ask.textContent = 'Ask…';
+  const tally = document.createElement('span');
+  tally.className = 'notepad-tally';
+  tally.textContent = `${left} of ${npc.interviewSlots} left with ${firstName} · ${state.budget} of ${scenario.interviewBudget} in the round`;
+  choicesLabel.append(ask, ' ', tally);
   const choices = document.createElement('ol');
   choices.className = 'choices';
   choices.setAttribute('aria-labelledby', 'choices-label');
@@ -169,29 +181,50 @@ export function renderInterview(view: InterviewView): HTMLElement {
     button.addEventListener('click', () => view.onAsk(npc.id, index));
     const item = document.createElement('li');
     item.append(button);
+    // Risk is shown only once asked, so the player judges the question first.
+    if (wasAsked(state, npc.id, index) && !SAFE_RISKS.includes(choice.risk.toLowerCase())) {
+      const risk = document.createElement('p');
+      risk.className = 'risk-note';
+      risk.id = `risk-${npc.id}-${index}`;
+      const mark = document.createElement('span');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '⚠ ';
+      risk.append(mark, riskReason(choice.risk));
+      button.setAttribute('aria-describedby', risk.id);
+      item.append(risk);
+    }
     choices.append(item);
   });
 
   const out = document.createElement('p');
-  out.className = 'muted';
+  out.className = 'notepad-note';
   if (exclusive?.state === 'taken') {
-    out.className = 'exclusive-notice';
+    out.className = 'notepad-note exclusive-notice';
     out.setAttribute('role', 'status');
     out.textContent = `${exclusive.opponent} got to ${npc.name} first: this source is exclusive to them now. None of your questions were spent.`;
   } else if (exclusive?.state === 'open' && remainingSlots(npc, state) === npc.interviewSlots) {
     out.textContent = `Exclusive source: the first reporter to ask ${npc.name} a question secures them for the rest of the duel.`;
   } else if (state.budget === 0) out.textContent = 'You have used all your interview questions.';
-  else if (remainingSlots(npc, state) === 0)
-    out.textContent = `${npc.name} has nothing more to say.`;
+  else if (left === 0) out.textContent = `${firstName} has nothing more to say.`;
+  else out.hidden = true;
+
+  const notepad = document.createElement('div');
+  notepad.className = 'notepad';
+  notepad.append(choicesLabel, choices, out);
 
   const back = document.createElement('button');
   back.type = 'button';
-  back.className = 'secondary';
-  back.textContent = 'Back to newsroom';
+  back.className = 'scene-leave';
+  back.textContent = 'Thank them and leave';
   back.addEventListener('click', view.onBack);
 
-  talk.append(reply, unlocked, choicesLabel, choices, out, back);
-  stage.append(card, talk);
-  screen.append(stage);
+  talk.append(reply, unlocked, notepad, back);
+  scene.append(card, talk);
+  screen.append(scene);
   return screen;
+}
+
+/** The one line shown under a risky question once it has been asked (F11). */
+function riskReason(risk: string): string {
+  return `Risky approach (${risk.toLowerCase()} risk): if you publish what it got you, the editor will flag how you got it.`;
 }

@@ -12,6 +12,7 @@
       "name": "Mika, Grade 10 student",
       "reliability": "LOW",
       "interviewSlots": 2,
+      "backdrop": "classroom",
       "dialogue": [
         {
           "angle": "Ask what she heard about the fun run",
@@ -36,6 +37,7 @@
       "name": "Coach Dante, PE teacher",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "gym",
       "dialogue": [
         {
           "angle": "Ask whether the fun run is still on",
@@ -60,6 +62,7 @@
       "name": "Principal Reyes",
       "reliability": "HIGH",
       "interviewSlots": 1,
+      "backdrop": "office",
       "dialogue": [
         {
           "angle": "Ask for the official schedule",

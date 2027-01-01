@@ -12,6 +12,7 @@
       "name": "Dex Ramirez, admin ng 'SGSU Confessions' page",
       "reliability": "LOW",
       "interviewSlots": 2,
+      "backdrop": "home",
       "dialogue": [
         {
           "angle": "Ask where the van story came from",
@@ -55,6 +56,7 @@
       "name": "Bea Santos, roommate ni Andrea",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "home",
       "dialogue": [
         {
           "angle": "Ask when she last saw Andrea",
@@ -90,6 +92,7 @@
       "name": "Mang Tony Garcia, caretaker ng dormitoryo",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "home",
       "hidden": true,
       "dialogue": [
         {
@@ -118,6 +121,7 @@
       "name": "Aling Marissa Lim, ina ni Andrea",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "home",
       "dialogue": [
         {
           "angle": "Ask when she reported her daughter missing",
@@ -150,6 +154,7 @@
       "name": "PMSgt. Arnold Cruz, Women and Children Protection Desk",
       "reliability": "HIGH",
       "interviewSlots": 2,
+      "backdrop": "office",
       "exclusive": true,
       "dialogue": [
         {

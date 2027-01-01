@@ -12,6 +12,7 @@
       "name": "Jerome Alcantara, miyembro ng karibal na fraternity",
       "reliability": "LOW",
       "interviewSlots": 2,
+      "backdrop": "classroom",
       "dialogue": [
         {
           "angle": "Ask what he knows about the freshman",
@@ -44,6 +45,7 @@
       "name": "Ivan Torres, blockmate ng freshman",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "classroom",
       "dialogue": [
         {
           "angle": "Ask what he knows about what happened to his blockmate",
@@ -79,6 +81,7 @@
       "name": "Dating neophyte ng Bagwis (anonymous)",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "street",
       "anonymous": true,
       "hidden": true,
       "dialogue": [
@@ -113,6 +116,7 @@
       "name": "Paolo Guevarra, president ng Bagwis Fraternity",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "office",
       "dialogue": [
         {
           "angle": "Ask for the fraternity's side",
@@ -148,6 +152,7 @@
       "name": "Joy Santiago, public information officer, San Gabriel District Hospital",
       "reliability": "HIGH",
       "interviewSlots": 2,
+      "backdrop": "clinic",
       "exclusive": true,
       "dialogue": [
         {

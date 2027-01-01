@@ -42,6 +42,8 @@ export interface DraftNpc {
   exclusive: boolean | undefined;
   anonymous: boolean | undefined;
   hidden: boolean | undefined;
+  /** Where the interview takes place (T-032); '' means not set (the newsroom). */
+  backdrop: string;
   dialogue: DraftChoice[];
 }
 
@@ -141,6 +143,7 @@ export function newNpc(draft: ScenarioDraft): DraftNpc {
     exclusive: undefined,
     anonymous: undefined,
     hidden: undefined,
+    backdrop: '',
     dialogue: [],
   };
 }
@@ -281,6 +284,7 @@ export function draftFromScenario(scenario: Scenario): ScenarioDraft {
       exclusive: npc.exclusive,
       anonymous: npc.anonymous,
       hidden: npc.hidden,
+      backdrop: npc.backdrop ?? '',
       dialogue: npc.dialogue.map((choice, j) => ({
         key: choiceKeys.get(npc.id)?.[j] ?? newKey('choice'),
         angle: choice.angle,
@@ -390,6 +394,7 @@ export function draftToJson(draft: ScenarioDraft): Record<string, unknown> {
         exclusive: npc.exclusive,
         anonymous: npc.anonymous,
         hidden: npc.hidden,
+        backdrop: npc.backdrop === '' ? undefined : npc.backdrop,
         dialogue: npc.dialogue.map((choice) =>
           compact({
             angle: choice.angle,

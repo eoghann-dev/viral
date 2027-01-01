@@ -17,6 +17,23 @@ export type Stance = (typeof STANCES)[number];
 export const EXPRESSIONS = ['neutral', 'happy', 'nervous', 'defensive'] as const;
 export type Expression = (typeof EXPRESSIONS)[number];
 
+/**
+ * Where a source is interviewed (T-032): a simple location drawn behind them.
+ * Presentation only, never scored; missing means the newsroom.
+ */
+export const BACKDROPS = [
+  'newsroom',
+  'classroom',
+  'office',
+  'gym',
+  'street',
+  'store',
+  'home',
+  'clinic',
+  'field',
+] as const;
+export type Backdrop = (typeof BACKDROPS)[number];
+
 /** A dialogue choice, named by its NPC and its index in that NPC's `dialogue`. */
 export interface ChoiceRef {
   readonly npcId: string;
@@ -58,6 +75,8 @@ export interface NPC {
   readonly anonymous?: boolean;
   /** Not in the newsroom until a dialogue choice reveals them (T-021). */
   readonly hidden?: boolean;
+  /** Where the interview takes place (T-032); missing means the newsroom. */
+  readonly backdrop?: Backdrop;
   readonly dialogue: readonly DialogueChoice[];
 }
 

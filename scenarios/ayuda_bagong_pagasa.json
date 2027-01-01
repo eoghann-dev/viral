@@ -12,6 +12,7 @@
       "name": "Bong Villar, admin ng Facebook page 'San Gabriel Updates'",
       "reliability": "LOW",
       "interviewSlots": 2,
+      "backdrop": "home",
       "dialogue": [
         {
           "angle": "Ask what his post is based on",
@@ -55,6 +56,7 @@
       "name": "Aling Carmen, may-ari ng sari-sari store (anonymous)",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "store",
       "anonymous": true,
       "hidden": true,
       "dialogue": [
@@ -93,6 +95,7 @@
       "name": "Ernesto 'Ernie' Salazar, barangay tanod",
       "reliability": "LOW",
       "interviewSlots": 2,
+      "backdrop": "street",
       "hidden": true,
       "dialogue": [
         {
@@ -118,6 +121,7 @@
       "name": "Kapitan Danilo Pascual, barangay captain",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "office",
       "dialogue": [
         {
           "angle": "Ask for his side on the viral post",
@@ -153,6 +157,7 @@
       "name": "Nanay Rosing Abad, evacuee",
       "reliability": "MEDIUM",
       "interviewSlots": 2,
+      "backdrop": "gym",
       "dialogue": [
         {
           "angle": "Ask whether her family received a food pack",
@@ -185,6 +190,7 @@
       "name": "Liza Manalo, municipal social worker (MSWDO)",
       "reliability": "HIGH",
       "interviewSlots": 2,
+      "backdrop": "office",
       "exclusive": true,
       "dialogue": [
         {
