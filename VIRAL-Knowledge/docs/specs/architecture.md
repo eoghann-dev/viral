@@ -5,7 +5,7 @@
 - **ScenarioLoader:** Parses JSON into `Scenario`, `NPC`, `Claim`, `Document`, and `PublishOption` objects.
 - **InterviewSystem:** Enforces question/interview budgets, updates trust, unlocks claims from dialogue choices, and reveals hidden sources, documents, and questions (T-021).
 - **VerificationEngine:** Pure TypeScript function of a claim and gathered evidence returning the computed verification state.
-- **PublishScorer:** Pure TypeScript function of a submitted front page and scenario returning a score breakdown, including penalties and secondary categories.
+- **PublishScorer:** Pure TypeScript function of a submitted front page and scenario returning a score breakdown, including penalties and secondary categories. `gradeOf(breakdown)` (`engine/src/publish/grade.ts`, T-034) turns a breakdown into the editor's grade: A, B, C, D, or Retracted.
 - **RoundController:** Owns round timer and local game state; later coordinates host-client state synchronization.
 - **Scenario editor:** Web form that exports JSON for the loader and imports the rules engine to preview claim states while authoring.
 - **Browser client:** Three.js (WebGL) renders the top-down low-poly newsroom from glTF models made in Blender; HTML/CSS presents interviews, evidence, documents, publishing, results, and settings. Placeholder newsroom art is acceptable while the rules engine is being validated. Packaged as a PWA so single-player works offline after the first load.

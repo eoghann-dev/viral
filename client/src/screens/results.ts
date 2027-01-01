@@ -1,13 +1,17 @@
 import type {
   ClaimScore,
   FrontPage,
+  Grade,
+  GradeResult,
   PlayerEvidence,
   Retraction,
   Scenario,
   ScoreBreakdown,
   SecondaryScores,
 } from '@viral/engine';
-import { SECONDARY_SCORING } from '@viral/engine';
+import { gradeOf, SECONDARY_SCORING } from '@viral/engine';
+import { appearanceFor, type Expression } from '../art/cast';
+import { renderPortrait } from '../art/portrait';
 import { renderBadge } from '../ui/claims';
 import { leadSource, renderMasthead, renderPhoto } from '../ui/newspaper';
 
@@ -27,13 +31,17 @@ export const TRUTH_LABEL = { TRUE: 'True', FALSE: 'False', CONTESTED: 'Still con
 /**
  * Results/Debrief (F10, F12), as two pages side by side: on the left, the
  * front page as it printed (masthead, headline, the lead source's caricature,
- * the story, and each published claim with an editor's stamp); on the right,
- * the score: the total, claim points, each retraction with its reason, the
- * four secondary scores with how they were earned, and claim by claim the
- * evidence state, ground truth, how it was published, points, and penalty.
+ * the story, each published claim with an editor's stamp, and the editor's
+ * grade stamped across it, T-034); on the right, the editor with the grade and
+ * the total, and behind "Read the editor's notes" the score: claim points,
+ * each retraction with its reason, the four secondary scores with how they
+ * were earned, and claim by claim the evidence state, ground truth, how it
+ * was published, points, and penalty. The results sequence
+ * (ui/resultsSequence.ts) plays over this finished page.
  */
 export function renderResults(view: ResultsView): HTMLElement {
   const { scenario, page, breakdown } = view;
+  const graded = gradeOf(breakdown);
   const claimText = (id: string) => scenario.claims.find((c) => c.id === id)?.text ?? id;
 
   const screen = document.createElement('section');
@@ -85,7 +93,7 @@ export function renderResults(view: ResultsView): HTMLElement {
   const body = document.createElement('div');
   body.className = 'np-body';
   body.append(lead, edition);
-  sheet.append(renderMasthead(scenario), body);
+  sheet.append(renderMasthead(scenario), body, renderGradeStamp(graded));
 
   // Right: the score.
   const card = document.createElement('section');
@@ -97,11 +105,28 @@ export function renderResults(view: ResultsView): HTMLElement {
   const scoreTitle = document.createElement('h2');
   scoreTitle.id = 'score-title';
   scoreTitle.textContent = "The editor's verdict";
+  // The editor, with the grade and the total (which counts up in the sequence).
+  const verdict = document.createElement('div');
+  verdict.className = 'verdict';
+  const editor = document.createElement('figure');
+  editor.className = 'verdict-editor';
+  editor.append(renderPortrait(appearanceFor('editor'), EDITOR_FACE[graded.grade]));
+  const verdictText = document.createElement('div');
+  const gradeLine = document.createElement('p');
+  gradeLine.className = `verdict-grade grade-${graded.grade.toLowerCase()}`;
+  gradeLine.textContent = gradeWords(graded);
   const total = document.createElement('p');
   total.className = 'score-total';
   const totalNumber = document.createElement('strong');
+  totalNumber.className = 'score-count';
+  totalNumber.setAttribute('aria-hidden', 'true');
   totalNumber.textContent = String(breakdown.total);
-  total.append(totalNumber, ' points');
+  const totalText = document.createElement('span');
+  totalText.className = 'visually-hidden';
+  totalText.textContent = String(breakdown.total);
+  total.append(totalNumber, totalText, ' points');
+  verdictText.append(gradeLine, total);
+  verdict.append(editor, verdictText);
 
   const score = table(['', 'How it was earned', 'Points']);
   score.table.classList.add('score-table');
@@ -174,9 +199,66 @@ export function renderResults(view: ResultsView): HTMLElement {
   actions.className = 'nav';
   actions.append(again, menu);
 
-  card.append(eyebrow, scoreTitle, total, score.table, claimsHeading, claims, actions);
+  // The full breakdown, unchanged, behind the editor's notes.
+  const notes = document.createElement('div');
+  notes.className = 'editor-notes';
+  notes.id = 'editor-notes';
+  notes.hidden = true;
+  notes.append(score.table, claimsHeading, claims);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'secondary notes-toggle';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', notes.id);
+  toggle.textContent = "Read the editor's notes";
+  toggle.addEventListener('click', () => {
+    notes.hidden = !notes.hidden;
+    toggle.setAttribute('aria-expanded', String(!notes.hidden));
+    toggle.textContent = notes.hidden ? "Read the editor's notes" : "Hide the editor's notes";
+  });
+
+  card.append(eyebrow, scoreTitle, verdict, toggle, notes, actions);
   screen.append(sheet, card);
   return screen;
+}
+
+/** The editor's face for each grade. */
+const EDITOR_FACE: Readonly<Record<Grade, Expression>> = {
+  A: 'happy',
+  B: 'happy',
+  C: 'neutral',
+  D: 'nervous',
+  RETRACTED: 'defensive',
+};
+
+const GRADE_NOTE: Readonly<Record<Grade, string>> = {
+  A: 'Front-page material.',
+  B: 'Solid work.',
+  C: 'It needed more checking.',
+  D: 'Not ready to print.',
+  RETRACTED: 'The paper had to print a correction.',
+};
+
+/** The grade in words: the letter, how much of this page's best it earned, the editor's note. */
+export function gradeWords(graded: GradeResult): string {
+  const share = `${Math.round(graded.share * 100)}% of the best this page could score`;
+  return graded.grade === 'RETRACTED'
+    ? `Retracted. ${GRADE_NOTE.RETRACTED}`
+    : `Grade ${graded.grade}: ${share}. ${GRADE_NOTE[graded.grade]}`;
+}
+
+/** The editor's grade, stamped across a front page (T-034). */
+export function renderGradeStamp(graded: GradeResult): HTMLElement {
+  const stamp = document.createElement('span');
+  stamp.className = `grade-stamp grade-${graded.grade.toLowerCase()}`;
+  const label = document.createElement('span');
+  label.className = 'grade-stamp-label';
+  label.textContent = graded.grade === 'RETRACTED' ? "Editor's verdict" : "Editor's grade";
+  const letter = document.createElement('span');
+  letter.className = 'grade-stamp-letter';
+  letter.textContent = graded.grade === 'RETRACTED' ? 'Retracted' : graded.grade;
+  stamp.append(label, ' ', letter);
+  return stamp;
 }
 
 /** The story as paragraphs (blank lines split them); a placeholder when empty. */
