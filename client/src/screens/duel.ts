@@ -3,9 +3,15 @@
  * screen, waiting after filing, the head-to-head reveal, and the end of a duel
  * when the opponent leaves.
  */
-import type { Decision, Scenario, SecondaryDecision } from '@viral/engine';
+import { gradeOf, type Decision, type Scenario, type SecondaryDecision } from '@viral/engine';
 import type { OpponentStatus, RevealedPage } from '@viral/server/protocol';
-import { renderStamp, retractionReason, storyParagraphs, TRUTH_LABEL } from './results';
+import {
+  renderGradeStamp,
+  renderStamp,
+  retractionReason,
+  storyParagraphs,
+  TRUTH_LABEL,
+} from './results';
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -281,6 +287,8 @@ function renderSide(scenario: Scenario, side: RevealedPage, label: string): HTML
   }
   const { page, breakdown } = side;
   total.append(el('strong', undefined, String(breakdown.total)), ' points');
+  // The same grade as singleplayer, from the same scored result (T-034).
+  total.append(' ', renderGradeStamp(gradeOf(breakdown)));
   const headline = el('h2', 'np-headline duel-page-headline', breakdown.headline);
   const story = el('div', 'np-story');
   for (const paragraph of storyParagraphs(page.story)) story.append(el('p', undefined, paragraph));

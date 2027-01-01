@@ -100,6 +100,14 @@ export {
 } from './round/hud';
 export { ethicsWarnings, SAFE_RISKS, type EthicsWarning } from './publish/ethics';
 export {
+  bestTotal,
+  GRADE_BANDS,
+  GRADES,
+  gradeOf,
+  type Grade,
+  type GradeResult,
+} from './publish/grade';
+export {
   claimDecisionPoints,
   decisions,
   decisiveDecision,

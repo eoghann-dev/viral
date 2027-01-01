@@ -44,7 +44,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-031 | Source expressions per reply                       | Done        | T-025        | 2027-01-01 |
 | T-032 | Interview as a scene                               | Done        | T-030, T-031 | 2027-01-01 |
 | T-033 | Red-string Fact-Check Board                        | Done        | T-027        | 2027-01-01 |
-| T-034 | Results sequence: press, grade, count-up           | Todo        | T-026, T-027 |            |
+| T-034 | Results sequence: press, grade, count-up           | In Progress | T-026, T-027 |            |
 | T-035 | Rumour feed during the round                       | Todo        | T-030        |            |
 | T-036 | Reader reactions after publishing                  | Todo        | T-034, T-035 |            |
 | T-037 | Diegetic HUD: wall clock, notepad, stars           | Todo        | T-030        |            |
@@ -614,6 +614,8 @@ Rules for every ticket in this phase:
 - [ ] The editor caricature stamps the grade on the page, then the total counts up.
 - [ ] The full breakdown and claim-by-claim debrief are behind "Read the editor's notes" and unchanged in content.
 - [ ] The whole sequence is skippable, and a duel's reveal uses the same grade for both pages.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Bands: Retracted on any retraction, else A ≥ 85%, B ≥ 70%, C ≥ 50%, D below, of the page's own best total (docs/specs/decisions.md, Editor's grade and the results sequence); tests in `engine/src/publish/grade.test.ts`. Checked in the browser at 1366 and 390: watched beat by beat, skipped with a key, and with reduced motion. The duel's reveal stamp was checked in a render, not in a played duel.
 
 ---
 

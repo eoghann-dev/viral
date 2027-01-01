@@ -1914,7 +1914,7 @@ button:disabled {
 
 @media (max-width: 64rem) {
   .results {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1945,6 +1945,31 @@ button:disabled {
 .score-card table {
   width: 100%;
   font-size: 0.9rem;
+}
+
+/* A phone: the score table fits its card (it used to run past it). */
+@media (max-width: 34rem) {
+  .score-card table {
+    table-layout: fixed;
+    font-size: 0.85rem;
+  }
+
+  .score-card th,
+  .score-card td {
+    padding: 0.45rem 0.35rem;
+  }
+
+  .score-card thead th:first-child {
+    width: 34%;
+  }
+
+  .score-card thead th:last-child {
+    width: 4.2rem;
+  }
+
+  .score-card tbody th {
+    white-space: normal;
+  }
 }
 
 .score-card h3 {
@@ -3857,9 +3882,8 @@ body {
     animation: board-swing 0.6s ease-out both;
   }
 
-  /* Publish and Results: the front page drops onto the desk. */
-  .screen-enter.publish .newspaper,
-  .screen-enter.results .newspaper {
+  /* Publish: the front page drops onto the desk (Results has its own sequence, T-034). */
+  .screen-enter.publish .newspaper {
     animation: page-drop 0.42s cubic-bezier(0.3, 0.7, 0.4, 1) both;
   }
 
@@ -4041,4 +4065,245 @@ body {
 
 .screen > p.muted {
   color: var(--on-world-muted);
+}
+
+/* Results sequence (T-034): the press, the page spinning in, the editor's
+   grade stamp, and the count-up. Skippable; none of it with reduced motion
+   (ui/resultsSequence.ts shows the end at once). */
+
+.results .results-page {
+  position: relative;
+}
+
+.grade-stamp {
+  position: absolute;
+  top: 5.2rem;
+  right: 1.4rem;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  padding: 0.3rem 0.9rem 0.45rem;
+  border: 5px double currentcolor;
+  border-radius: 6px;
+  color: var(--corroborated-ink);
+  mix-blend-mode: multiply;
+  font-family: var(--font-headline);
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+.grade-stamp-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+}
+
+.grade-stamp-letter {
+  font-size: 3.6rem;
+  font-weight: 700;
+}
+
+@media (max-width: 34rem) {
+  .results-page .grade-stamp {
+    top: 6.5rem;
+    right: 0.75rem;
+  }
+
+  .results-page .grade-stamp-letter {
+    font-size: 2.6rem;
+  }
+}
+
+.grade-stamp.grade-c {
+  color: var(--unverified-ink);
+}
+
+.grade-stamp.grade-d,
+.grade-stamp.grade-retracted {
+  color: var(--pen);
+}
+
+.grade-stamp.grade-retracted .grade-stamp-letter {
+  font-size: 2.4rem;
+  letter-spacing: 0.06em;
+}
+
+/* In a duel's reveal: the same stamp, smaller, beside each total. */
+.score-total .grade-stamp {
+  position: static;
+  display: inline-grid;
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.5rem 0.25rem;
+  vertical-align: middle;
+  transform: rotate(-6deg);
+}
+
+.score-total .grade-stamp-letter {
+  font-size: 1.8rem;
+}
+
+.score-total .grade-stamp.grade-retracted .grade-stamp-letter {
+  font-size: 1.1rem;
+}
+
+.verdict {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.verdict-editor {
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--newsprint);
+  aspect-ratio: 1;
+}
+
+.verdict-editor .portrait {
+  width: 130%;
+  margin: -6% 0 0 -15%;
+}
+
+.verdict-grade {
+  margin: 0 0 0.3rem;
+  font-weight: 700;
+}
+
+.verdict .score-total {
+  margin: 0;
+}
+
+.notes-toggle {
+  margin: 0.25rem 0 1rem;
+}
+
+.editor-notes {
+  margin-bottom: 1rem;
+}
+
+.press-moment {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: rgb(12 16 30 / 82%);
+}
+
+.press-art {
+  width: min(26rem, 80vw);
+  overflow: hidden;
+}
+
+.press-caption {
+  margin: 0;
+  color: var(--on-world);
+  font-family: var(--font-headline);
+  font-size: 1.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.results-skip {
+  position: fixed;
+  inset: 0;
+  z-index: 61;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 1.5rem;
+  cursor: pointer;
+}
+
+.results-skip-hint {
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-typewriter);
+  font-size: 0.85rem;
+}
+
+/* Until their beat, the page, the stamp, and the total wait. */
+.results.seq-press .results-page,
+.results.seq-press .score-card,
+.results.seq-running:not(.seq-stamp) .grade-stamp,
+.results.seq-running:not(.seq-count) .verdict .score-total {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press-moment .roller {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: roller-turn 0.5s linear infinite;
+  }
+
+  .press-moment .roller-b {
+    animation-direction: reverse;
+  }
+
+  .press-sheet {
+    animation: sheet-run 1s linear infinite;
+  }
+
+  .results.seq-land .results-page {
+    animation: page-spin 0.75s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  .results.seq-land .score-card {
+    animation: paper-fade 0.4s ease-out 0.35s both;
+  }
+
+  .results.seq-stamp .grade-stamp {
+    animation: grade-slam 0.32s cubic-bezier(0.5, 0, 0.75, 0) both;
+  }
+}
+
+@keyframes roller-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sheet-run {
+  to {
+    transform: translateX(560px);
+  }
+}
+
+@keyframes page-spin {
+  0% {
+    opacity: 0;
+    transform: scale(0.15) rotate(-540deg);
+  }
+
+  80% {
+    opacity: 1;
+    transform: scale(1.04) rotate(4deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes grade-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-4deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: rotate(-12deg);
+  }
 }

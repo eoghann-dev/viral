@@ -29,6 +29,7 @@ import { RANDOM, renderExit, renderMainMenu, renderSingleplayer } from './screen
 import { progressText, renderNewsroom } from './screens/newsroom';
 import { renderPublish } from './screens/publish';
 import { renderResults } from './screens/results';
+import { playResultsSequence } from './ui/resultsSequence';
 import { updateClocks } from './ui/clock';
 import { renderRoundLayout, type HudActions, type HudPlace } from './ui/hud';
 import { resetStamps } from './ui/claims';
@@ -89,6 +90,8 @@ export class Game {
   private screenKey = '';
   /** Each heard claim's state as last announced, to slam a stamp when it changes (T-027). */
   private claimStates = new Map<string, ClaimState>();
+  /** Skips a results sequence still playing (T-034), when the screen changes. */
+  private endSequence: (() => void) | undefined;
   /** The last red string tied on the board (T-033), to explain its result. */
   private lastString:
     | {
@@ -545,16 +548,20 @@ export class Game {
     const evidence = evidenceOf(this.round);
     this.endRound();
     sound.play('print');
-    this.show(
-      renderResults({
-        scenario: this.full,
-        evidence,
-        page: draft,
-        breakdown: result.breakdown,
-        onPlayAgain: () => this.restart(() => this.showBrief()),
-        onMainMenu: () => this.restart(() => this.showMenu()),
-      }),
-    );
+    const screen = renderResults({
+      scenario: this.full,
+      evidence,
+      page: draft,
+      breakdown: result.breakdown,
+      onPlayAgain: () => this.restart(() => this.showBrief()),
+      onMainMenu: () => this.restart(() => this.showMenu()),
+    });
+    this.show(screen);
+    // The press, the page landing, the grade stamp, and the count-up (T-034).
+    this.endSequence = playResultsSequence(screen, {
+      total: result.breakdown.total,
+      onStamp: () => sound.play('stamp'),
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -622,6 +629,8 @@ export class Game {
   }
 
   private show(screen: HTMLElement, refresh?: () => void): void {
+    this.endSequence?.();
+    this.endSequence = undefined;
     this.refresh = refresh;
     this.redraw = undefined;
     this.onNewsroom = false;
