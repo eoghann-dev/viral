@@ -43,7 +43,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-030 | Paper you hold, a colourful world                  | Done        | T-025        | 2027-01-01 |
 | T-031 | Source expressions per reply                       | Done        | T-025        | 2027-01-01 |
 | T-032 | Interview as a scene                               | Done        | T-030, T-031 | 2027-01-01 |
-| T-033 | Red-string Fact-Check Board                        | In Progress | T-027        |            |
+| T-033 | Red-string Fact-Check Board                        | Done        | T-027        | 2027-01-01 |
 | T-034 | Results sequence: press, grade, count-up           | Todo        | T-026, T-027 |            |
 | T-035 | Rumour feed during the round                       | Todo        | T-030        |            |
 | T-036 | Reader reactions after publishing                  | Todo        | T-034, T-035 |            |
@@ -593,13 +593,13 @@ Rules for every ticket in this phase:
 **Read first:** docs/specs/requirements.md (F5, F7); docs/specs/decisions.md (Neutral sources)
 
 **Acceptance criteria**
-- [ ] Sources on the board are polaroids of their caricatures and documents are clipped papers; each claim card lists who said it.
-- [ ] Dragging a red string from one testimony to another on the same claim cross-references them through the engine; the result stamps the claim (T-027) or explains in one line why it did not count (same source, LOW plus LOW, neutral).
-- [ ] A keyboard and touch path does the same thing (select one testimony, then the other) without dragging.
-- [ ] Strings stay drawn between linked testimonies; the rule paragraph above the board moves to the tutorial and a "?" help note.
-- [ ] Engine behaviour is unchanged: the existing cross-reference tests pass untouched.
+- [x] Sources on the board are polaroids of their caricatures and documents are clipped papers; each claim card lists who said it.
+- [x] Dragging a red string from one testimony to another on the same claim cross-references them through the engine; the result stamps the claim (T-027) or explains in one line why it did not count (same source, LOW plus LOW, neutral).
+- [x] A keyboard and touch path does the same thing (select one testimony, then the other) without dragging.
+- [x] Strings stay drawn between linked testimonies; the rule paragraph above the board moves to the tutorial and a "?" help note.
+- [x] Engine behaviour is unchanged: the existing cross-reference tests pass untouched.
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). The engine links every heard source of a claim at once, so a string ties them all and the strings are drawn between every linked testimony (docs/specs/decisions.md, Red-string Fact-Check Board). No file under `engine/` or `server/` changed. Checked in the browser at 1366 and 390 with a test scenario for every outcome (same person, document, other claim, LOW plus LOW, already tied, neutral, corroborated) by drag, keyboard, and tap, and in a real round (Ana and Ramon); the duel was not played.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). The engine links every heard source of a claim at once, so a string ties them all and the strings are drawn between every linked testimony (docs/specs/decisions.md, Red-string Fact-Check Board). No file under `engine/` or `server/` changed. Checked in the browser at 1366 and 390 with a test scenario for every outcome (same person, document, other claim, LOW plus LOW, already tied, neutral, corroborated) by drag, keyboard, and tap, and in a real round (Ana and Ramon); the duel was not played. The user played it and confirmed the board works (2027-01-01).
 
 ---
 
