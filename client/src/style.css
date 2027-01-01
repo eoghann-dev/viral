@@ -4902,3 +4902,293 @@ body {
   width: 1.9rem;
   height: 1.45rem;
 }
+
+/* ---------------------------------------------------------------------------
+   Press pass (T-039): a laminated card pinned beside the classifieds ad, with
+   the reporter's rank, stories filed, and badges. Earned badges are inked
+   stamps; the rest are faint dashed outlines, so earned differs in shape as
+   well as colour. */
+
+.main-menu.has-pass {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  align-items: center;
+  gap: 0 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.press-pass {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 4px rgb(255 255 255 / 45%),
+    4px 6px 12px rgb(29 20 12 / 35%);
+  color: var(--ink);
+  font-size: 0.9rem;
+  transform: rotate(1.5deg);
+}
+
+/* The lanyard slot. */
+.press-pass::before {
+  position: absolute;
+  top: 0.45rem;
+  left: 50%;
+  width: 2.4rem;
+  height: 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--desk);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.pass-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  margin-top: 1.25rem;
+  padding: 0.3rem 0.8rem;
+  background: var(--pen);
+  color: var(--paper);
+}
+
+.pass-band h2 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pass-paper {
+  font-family: var(--font-masthead);
+  font-size: 0.95rem;
+}
+
+.pass-body {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.8rem 0.25rem;
+}
+
+.pass-photo {
+  flex: none;
+  overflow: hidden;
+  width: 4.2rem;
+  border: 1px solid var(--rule);
+  background: var(--paper-grey);
+}
+
+.pass-photo .portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pass-facts {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.pass-facts dt {
+  margin-top: 0.3rem;
+  color: var(--ink-soft);
+  font-family: var(--font-typewriter);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.pass-facts dt:first-child {
+  margin-top: 0;
+}
+
+.pass-facts dd {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.pass-name-empty {
+  color: var(--ink-soft);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.pass-rename,
+.pass-name-form button {
+  padding: 0 0.3rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--typed-paper);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.pass-rename:hover,
+.pass-name-form button:hover {
+  border-color: var(--ink);
+}
+
+.pass-name-form input {
+  width: 100%;
+  max-width: 9rem;
+  font: inherit;
+  font-weight: 400;
+}
+
+.pass-name-form .errors {
+  display: block;
+  color: var(--pen);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.pass-next {
+  margin: 0.35rem 0.8rem 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.pass-badges-title {
+  margin: 0.6rem 0.8rem 0.3rem;
+  font-family: var(--font-headline);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pass-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0 0.8rem 0.9rem;
+  list-style: none;
+}
+
+.pass-badge {
+  padding: 0.05rem 0.35rem;
+  border: 1.5px dashed var(--ink-faded);
+  border-radius: 3px;
+  color: var(--ink-soft);
+  font-family: var(--font-headline);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.pass-badge.earned {
+  border: 2px solid var(--pen);
+  background: rgb(158 43 28 / 8%);
+  color: var(--pen);
+  font-weight: 700;
+}
+
+.pass-badge.earned::before {
+  content: '\2605\00a0';
+}
+
+/* Narrow screens: the pass goes under the ad. */
+@media (width <= 52rem) {
+  .main-menu.has-pass {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 0 1.5rem;
+  }
+
+  .main-menu.has-pass .press-pass {
+    justify-self: center;
+    width: min(20rem, 88%);
+  }
+}
+
+/* What the page did for the press pass, on Results after the grade. */
+.career-note {
+  margin: 1rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--pen);
+  background: var(--paper);
+}
+
+.career-note h3 {
+  margin: 0 0 0.3rem;
+  border: 0;
+  font-family: var(--font-headline);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.career-note p,
+.career-badges {
+  margin: 0.25rem 0;
+}
+
+.career-badges {
+  padding-left: 1.1rem;
+}
+
+.career-promoted.stamp {
+  color: var(--pen);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+.career-progress {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.results.seq-running .career-note {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .results.seq-done .career-note {
+    animation: paper-fade 0.3s ease-out both;
+  }
+
+  .results.seq-done .career-promoted {
+    animation: career-slam 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.2s both;
+  }
+}
+
+@keyframes career-slam {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.6);
+  }
+}
+
+/* Settings: resetting the career. */
+.career-confirm {
+  flex-basis: 100%;
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.danger {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--pen);
+  color: var(--paper);
+}
+
+.danger:hover {
+  background: #7e2216;
+}
+
+.career-status:empty {
+  display: none;
+}

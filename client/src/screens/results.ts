@@ -1,6 +1,7 @@
 import type {
   ClaimScore,
   FrontPage,
+  CareerUpdate,
   Grade,
   GradeResult,
   PlayerEvidence,
@@ -9,11 +10,12 @@ import type {
   ScoreBreakdown,
   SecondaryScores,
 } from '@viral/engine';
-import { gradeOf, readerReactions, SECONDARY_SCORING } from '@viral/engine';
+import { BADGES, gradeOf, RANK_TITLES, readerReactions, SECONDARY_SCORING } from '@viral/engine';
 import { appearanceFor, type Expression } from '../art/cast';
 import { renderPortrait } from '../art/portrait';
 import { renderBadge } from '../ui/claims';
 import { renderReactions } from '../ui/feed';
+import { nextRankText } from '../ui/pressPass';
 import { leadSource, renderMasthead, renderPhoto } from '../ui/newspaper';
 
 export interface ResultsView {
@@ -24,6 +26,8 @@ export interface ResultsView {
   readonly breakdown: ScoreBreakdown;
   readonly onPlayAgain: () => void;
   readonly onMainMenu: () => void;
+  /** What filing did to the press pass (T-039): singleplayer only. */
+  readonly career?: CareerUpdate;
 }
 
 const SIDE_LABEL = { TRUE: 'true', FALSE: 'false' } as const;
@@ -220,7 +224,8 @@ export function renderResults(view: ResultsView): HTMLElement {
 
   // The readers react to the printed page (T-036), after the grade.
   const reactions = renderReactions(scenario, readerReactions(scenario, page, breakdown));
-  card.append(eyebrow, scoreTitle, verdict, reactions, toggle, notes, actions);
+  const career = view.career ? [renderCareerNote(view.career)] : [];
+  card.append(eyebrow, scoreTitle, verdict, ...career, reactions, toggle, notes, actions);
   screen.append(sheet, card);
   return screen;
 }
@@ -389,4 +394,54 @@ export function retractionReason(retraction: Retraction, scenario: Scenario): st
             .join(', ')} only mentioned it without confirming, which is not backing`
         : 'you published as fact a claim backed only by one low-reliability source';
   }
+}
+
+/**
+ * What the page did for the press pass (T-039), after the grade: a promotion
+ * and any new badges are announced; otherwise the stories filed and what the
+ * next rank needs. A second tutorial page says it does not count again.
+ */
+export function renderCareerNote(update: CareerUpdate): HTMLElement {
+  const note = document.createElement('section');
+  note.className = 'career-note';
+  note.setAttribute('aria-labelledby', 'career-note-title');
+  const title = document.createElement('h3');
+  title.id = 'career-note-title';
+  title.textContent = 'Press pass';
+  note.append(title);
+  const line = (text: string, className?: string) => {
+    const p = document.createElement('p');
+    if (className) p.className = className;
+    p.textContent = text;
+    note.append(p);
+    return p;
+  };
+  if (!update.counted) {
+    line('The tutorial already counts on your press pass, so this page does not change it.');
+    return note;
+  }
+  const promoted = update.rankAfter !== update.rankBefore;
+  if (promoted) {
+    const stamp = line(`Promoted: ${RANK_TITLES[update.rankAfter]}`, 'career-promoted stamp');
+    stamp.setAttribute('data-rank', update.rankAfter);
+  }
+  if (update.newBadges.length > 0) {
+    const list = document.createElement('ul');
+    list.className = 'career-badges';
+    for (const id of update.newBadges) {
+      const item = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = `New badge: ${BADGES[id].title}.`;
+      item.append(name, ` ${BADGES[id].rule}`);
+      list.append(item);
+    }
+    note.append(list);
+  }
+  const stories = update.career.stories;
+  line(
+    `${stories} ${stories === 1 ? 'story' : 'stories'} filed. ${nextRankText(update.career)}`,
+    'career-progress',
+  );
+  if (!promoted && update.newBadges.length === 0) note.classList.add('career-quiet');
+  return note;
 }

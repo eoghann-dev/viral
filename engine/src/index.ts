@@ -101,6 +101,26 @@ export {
 export { ethicsWarnings, SAFE_RISKS, type EthicsWarning } from './publish/ethics';
 export { elapsedSeconds, postsBy, shareCount, SHARES } from './round/feed';
 export {
+  BADGE_IDS,
+  BADGES,
+  badgesFor,
+  careerFrom,
+  fileStory,
+  FILED_EARLY_SHARE,
+  NEW_CAREER,
+  nextRank,
+  RANK_THRESHOLDS,
+  RANK_TITLES,
+  rankOf,
+  RANKS,
+  THREE_SOURCES,
+  type BadgeId,
+  type Career,
+  type CareerUpdate,
+  type FiledStory,
+  type Rank,
+} from './career/career';
+export {
   CORRECTION_AUTHOR,
   CORRECTION_TEXT,
   GENERIC_AUTHORS,

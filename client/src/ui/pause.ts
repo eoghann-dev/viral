@@ -27,6 +27,8 @@ export interface PauseView {
   };
   /** Closes the dialog (and resumes the round, if any). */
   readonly onClose: () => void;
+  /** Outside a round only: the press pass can be reset, after a confirmation (T-039). */
+  readonly career?: { readonly onReset: () => void };
 }
 
 /**
@@ -84,6 +86,7 @@ export function openPauseDialog(view: PauseView): HTMLDialogElement {
     textSpeedSetting(view.textSpeed),
     soundSetting(),
   );
+  if (view.career && !view.round) dialog.append(careerSetting(view.career.onReset));
   if (!view.round) dialog.append(button('Close', 'primary', close));
 
   // Esc fires `cancel` on a modal dialog: treat it as Resume/Close.
@@ -246,4 +249,46 @@ function button(text: string, className: string, onClick: () => void): HTMLButto
   element.textContent = text;
   element.addEventListener('click', onClick);
   return element;
+}
+
+/**
+ * Reset the career (T-039): a first button asks, a second confirms, and the
+ * answer is said in words. Nothing is cleared until the second press.
+ */
+function careerSetting(onReset: () => void): HTMLFieldSetElement {
+  const fieldset = document.createElement('fieldset');
+  fieldset.className = 'setting career-setting';
+  const legend = document.createElement('legend');
+  legend.textContent = 'Reporter career';
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.textContent = 'Your rank, stories filed, and badges are saved on this device.';
+  const status = document.createElement('p');
+  status.className = 'career-status';
+  status.setAttribute('role', 'status');
+  const row = document.createElement('div');
+  row.className = 'pause-actions';
+  const ask = () => {
+    const confirm = document.createElement('p');
+    confirm.className = 'career-confirm';
+    confirm.textContent =
+      'Reset your press pass? This clears your rank, stories filed, and badges. It cannot be undone.';
+    const yes = button('Yes, reset my career', 'danger', () => {
+      onReset();
+      status.textContent = 'Career reset. Your press pass starts again as an Intern.';
+      showStart();
+      row.querySelector('button')?.focus();
+    });
+    const no = button('Keep it', 'secondary', () => {
+      status.textContent = '';
+      showStart();
+      row.querySelector('button')?.focus();
+    });
+    row.replaceChildren(confirm, yes, no);
+    no.focus();
+  };
+  const showStart = () => row.replaceChildren(button('Reset career…', 'secondary', ask));
+  showStart();
+  fieldset.append(legend, note, row, status);
+  return fieldset;
 }

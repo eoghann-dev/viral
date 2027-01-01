@@ -221,7 +221,8 @@ export class MultiplayerFlow {
   }
 }
 
-function readName(): string {
+/** The saved reporter name, shared by the duel lobby and the press pass (T-039). */
+export function readName(): string {
   try {
     return normalizeName(localStorage.getItem(NAME_KEY)) ?? '';
   } catch {
@@ -229,7 +230,7 @@ function readName(): string {
   }
 }
 
-function saveName(name: string): void {
+export function saveName(name: string): void {
   try {
     localStorage.setItem(NAME_KEY, name);
   } catch {
