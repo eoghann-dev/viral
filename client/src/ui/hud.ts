@@ -131,6 +131,7 @@ export function renderRoundLayout(
   for (const claim of hud.claims) {
     const item = document.createElement('li');
     item.className = 'claim';
+    item.dataset.claimId = claim.claimId; // where a slammed stamp lands (T-027)
     const text = document.createElement('span');
     text.textContent = claim.text;
     item.append(renderBadge(claim.state, { place: 'hud', claimId: claim.claimId }), text);

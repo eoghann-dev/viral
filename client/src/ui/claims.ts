@@ -1,5 +1,4 @@
 import type { ClaimState } from '@viral/engine';
-import { sound } from '../audio/sound';
 
 /** F13 wording and colour per state (research/tables/tbl03_claim_state_vocabulary.md). */
 const BADGES: Record<Exclude<ClaimState, 'UNHEARD'>, string> = {
@@ -36,10 +35,7 @@ export function renderBadge(
   badge.textContent = state === 'UNHEARD' ? 'Unheard' : BADGES[state];
   if (at) {
     const key = `${at.place}:${at.claimId}`;
-    if (shown.get(key) !== state) {
-      badge.classList.add('badge-stamp');
-      sound.play('stamp'); // one thud per redraw, timed to the stamp landing (T-026)
-    }
+    if (shown.get(key) !== state) badge.classList.add('badge-stamp');
     shown.set(key, state);
   }
   return badge;
