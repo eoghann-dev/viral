@@ -42,7 +42,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-029 | Deadline pressure in the last two minutes          | Done        | T-026        | 2027-01-01 |
 | T-030 | Paper you hold, a colourful world                  | Done        | T-025        | 2027-01-01 |
 | T-031 | Source expressions per reply                       | Done        | T-025        | 2027-01-01 |
-| T-032 | Interview as a scene                               | In Progress | T-030, T-031 |            |
+| T-032 | Interview as a scene                               | Done        | T-030, T-031 | 2027-01-01 |
 | T-033 | Red-string Fact-Check Board                        | Todo        | T-027        |            |
 | T-034 | Results sequence: press, grade, count-up           | Todo        | T-026, T-027 |            |
 | T-035 | Rumour feed during the round                       | Todo        | T-030        |            |
@@ -577,13 +577,13 @@ Rules for every ticket in this phase:
 **Read first:** docs/specs/requirements.md (F2, F3, F11, NFR 5); docs/specs/decisions.md (Ethics warnings)
 
 **Acceptance criteria**
-- [ ] The interview shows the source large in front of a simple location backdrop (for example classroom, office, gym), not in a framed card; the scenario can name the backdrop per source, with a default.
-- [ ] The reply appears in a speech bubble beside the source; the questions are notepad lines or cards the player taps.
-- [ ] decisions.md records when a question's risk is shown. Recommended: only after it is asked (a ⚠ mark on the asked line with a one-line reason), so the player still judges the question first.
-- [ ] Questions left for this source and in the round are visible in the scene; leaving the interview is an in-scene control ("Thank them and leave").
-- [ ] It stacks cleanly at 390 wide.
+- [x] The interview shows the source large in front of a simple location backdrop (for example classroom, office, gym), not in a framed card; the scenario can name the backdrop per source, with a default.
+- [x] The reply appears in a speech bubble beside the source; the questions are notepad lines or cards the player taps.
+- [x] decisions.md records when a question's risk is shown. Recommended: only after it is asked (a ⚠ mark on the asked line with a one-line reason), so the player still judges the question first.
+- [x] Questions left for this source and in the round are visible in the scene; leaving the interview is an in-scene control ("Thank them and leave").
+- [x] It stacks cleanly at 390 wide.
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Risk is shown only after a question is asked, as recommended (docs/specs/decisions.md, Interview as a scene). Checked in the browser at 1366 and 390 (Ana on the street, Coach Dante in the gym in the tutorial, all nine backdrops); the duel's exclusive stamp and notice were checked in the stylesheet, not played.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Risk is shown only after a question is asked, as recommended (docs/specs/decisions.md, Interview as a scene). Checked in the browser at 1366 and 390 (Ana on the street, Coach Dante in the gym in the tutorial, all nine backdrops); the duel's exclusive stamp and notice were checked in the stylesheet, not played. The user played it and confirmed the scenes (2027-01-01).
 
 ---
 
