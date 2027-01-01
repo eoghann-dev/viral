@@ -41,7 +41,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-028 | Typewriter dialogue and paper transitions          | Done        | T-025        | 2027-01-01 |
 | T-029 | Deadline pressure in the last two minutes          | Done        | T-026        | 2027-01-01 |
 | T-030 | Paper you hold, a colourful world                  | Done        | T-025        | 2027-01-01 |
-| T-031 | Source expressions per reply                       | In Progress | T-025        |            |
+| T-031 | Source expressions per reply                       | Done        | T-025        | 2027-01-01 |
 | T-032 | Interview as a scene                               | Todo        | T-030, T-031 |            |
 | T-033 | Red-string Fact-Check Board                        | Todo        | T-027        |            |
 | T-034 | Results sequence: press, grade, count-up           | Todo        | T-026, T-027 |            |
@@ -561,13 +561,13 @@ Rules for every ticket in this phase:
 **Read first:** research/tables/tbl02_scenario_schema_fields.md; docs/specs/architecture.md (Data Model, InterviewSystem); docs/specs/decisions.md (Newspaper UI and ink caricatures)
 
 **Acceptance criteria**
-- [ ] The scenario schema lets each dialogue choice set the source's expression for its reply: `neutral`, `happy`, `nervous`, or `defensive`; missing means `neutral`, so old scenarios load unchanged.
-- [ ] The ScenarioLoader rejects an unknown expression with a clear error (test).
-- [ ] The ink caricature draws all four expressions from the same appearance (eyes, brows, mouth), and the interview shows the reply's expression.
-- [ ] The editor has an expression picker per choice, and its export round-trips (test).
-- [ ] Every shipped scenario sets at least one non-neutral expression per source.
+- [x] The scenario schema lets each dialogue choice set the source's expression for its reply: `neutral`, `happy`, `nervous`, or `defensive`; missing means `neutral`, so old scenarios load unchanged.
+- [x] The ScenarioLoader rejects an unknown expression with a clear error (test).
+- [x] The ink caricature draws all four expressions from the same appearance (eyes, brows, mouth), and the interview shows the reply's expression.
+- [x] The editor has an expression picker per choice, and its export round-trips (test).
+- [x] Every shipped scenario sets at least one non-neutral expression per source.
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Every reply in the nine shipped scenarios now sets an expression; missing means neutral, which replaces the client's old guess from trust and risk (docs/specs/decisions.md, Source expressions per reply).
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Every reply in the nine shipped scenarios now sets an expression; missing means neutral, which replaces the client's old guess from trust and risk (docs/specs/decisions.md, Source expressions per reply). The user played it and confirmed the faces (2027-01-01).
 
 ---
 
