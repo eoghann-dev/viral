@@ -45,7 +45,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-032 | Interview as a scene                               | Done        | T-030, T-031 | 2027-01-01 |
 | T-033 | Red-string Fact-Check Board                        | Done        | T-027        | 2027-01-01 |
 | T-034 | Results sequence: press, grade, count-up           | Done        | T-026, T-027 | 2027-01-01 |
-| T-035 | Rumour feed during the round                       | Todo        | T-030        |            |
+| T-035 | Rumour feed during the round                       | In Progress | T-030        |            |
 | T-036 | Reader reactions after publishing                  | Todo        | T-034, T-035 |            |
 | T-037 | Diegetic HUD: wall clock, notepad, stars           | Todo        | T-030        |            |
 | T-038 | Desk objects replace the screen tabs               | Todo        | T-037        |            |
@@ -630,6 +630,8 @@ Rules for every ticket in this phase:
 - [ ] A small phone or feed in the room shows posts at their times and a share count that climbs with the clock; a scenario without posts shows only the count.
 - [ ] Every shipped scenario, the tutorial included, has at least four posts.
 - [ ] In a duel both players see the same posts at the same times.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Flavour only, recorded in docs/specs/decisions.md (Rumour feed during the round). Tests: `engine/src/round/feed.test.ts` (posts by time, share count), `engine/src/scenario/loader.test.ts` (validation), `engine/src/scenario/expressions.test.ts` (four or more posts per shipped scenario), `engine/src/round/view.test.ts` (the duel view carries the whole feed), and `editor/src/draft.test.ts` (authoring and round-trip). Checked in the browser at 1366 and 390, with reduced motion, in the tutorial, without WebGL, in the editor, and in a duel on a local match server: after the host spent 45 s on a records request, both players still saw the same posts.
 
 ---
 

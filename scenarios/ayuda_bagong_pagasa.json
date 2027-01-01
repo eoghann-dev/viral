@@ -365,5 +365,32 @@
       "headline": "Ayuda, ibinenta ng tanod; evacuees, nagrereklamong walang natanggap",
       "claimIds": ["claim_sold", "claim_tanod", "claim_shortage"]
     }
+  ],
+  "rumours": [
+    {
+      "at": 0,
+      "author": "San Gabriel Updates",
+      "text": "IBINENTA NI KAPITAN ANG AYUDA! ₱350 isang kahon sa tindahan! Share niyo!"
+    },
+    {
+      "at": 80,
+      "author": "@bagong.pagasa",
+      "text": "Wala pa kaming natanggap sa evacuation center. Lugaw lang ulit ngayong gabi."
+    },
+    {
+      "at": 190,
+      "author": "San Gabriel Updates",
+      "text": "5,000 shares na! Ang kapal ng mukha ng mga nasa barangay."
+    },
+    {
+      "at": 310,
+      "author": "@liza.volunteer",
+      "text": "May listahan at pirma ang bawat pamilya. Sino ba talaga ang naglabas ng mga kahon?"
+    },
+    {
+      "at": 430,
+      "author": "@nanay.rosing",
+      "text": "Ayokong magbintang. Gusto ko lang malaman kung saan napunta ang para sa amin."
+    }
   ]
 }

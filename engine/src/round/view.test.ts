@@ -56,6 +56,12 @@ function* playthrough(scenario: Scenario): Generator<RoundState> {
 }
 
 describe.each(SCENARIOS.map((s) => [s.id, s] as const))('playerView on %s', (_, scenario) => {
+  it('carries the whole rumour feed at every step, so both duel players see the same posts (T-035)', () => {
+    for (const round of playthrough(scenario)) {
+      expect(playerView(scenario, round).scenario.rumours).toEqual(scenario.rumours);
+    }
+  });
+
   it('gives the same HUD and claim states as the full scenario at every step', () => {
     for (const round of playthrough(scenario)) {
       const view = playerView(scenario, round);

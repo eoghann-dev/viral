@@ -1,6 +1,6 @@
 /**
- * Source expressions (T-031): every shipped scenario shows each source with
- * at least one face that is not neutral, so the interview reads as a scene.
+ * Shipped scenario content: source expressions (T-031), each source with
+ * at least one face that is not neutral; and the rumour feed (T-035).
  */
 import ayuda from '@viral/scenarios/ayuda_bagong_pagasa.json';
 import fire from '@viral/scenarios/fire_talahiban.json';
@@ -29,6 +29,17 @@ describe('Shipped scenarios: source expressions (T-031)', () => {
           npc.id,
         ).toBe(true);
       }
+    },
+  );
+});
+
+describe('Shipped scenarios: rumour feed (T-035)', () => {
+  it.each(SHIPPED.map((scenario) => [scenario.id, scenario] as const))(
+    '%s has at least four posts, all within the round',
+    (_id, scenario) => {
+      const posts = scenario.rumours ?? [];
+      expect(posts.length).toBeGreaterThanOrEqual(4);
+      for (const post of posts) expect(post.at).toBeLessThanOrEqual(scenario.deadlineSeconds);
     },
   );
 });

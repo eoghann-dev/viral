@@ -93,6 +93,8 @@ describe('Editor preview on scenarios/mvp.json', () => {
   it('reports a document the deadline leaves no time for', () => {
     const { draft, keys } = setup();
     draft.deadlineSeconds = '60';
+    // Posts after a 60-second deadline would be invalid (T-035); this test is about documents.
+    draft.rumours = [];
     const selection = emptySelection();
     selection.documents.add(keys.labLog).add(keys.liftNotice);
     const { rejections, states } = preview(draft, selection);

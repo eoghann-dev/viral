@@ -316,5 +316,32 @@
       "headline": "Walang patay: baril ng tiyuhin, aksidenteng pumutok sa klase; seguridad sa gate, sinisilip",
       "claimIds": ["claim_accidental", "claim_security"]
     }
+  ],
+  "rumours": [
+    {
+      "at": 0,
+      "author": "Sta. Elena Parents' GC",
+      "text": "MAY NAMARIL SA SCHOOL! Tatlo raw ang patay! Sunduin na ang mga anak niyo!"
+    },
+    {
+      "at": 50,
+      "author": "@nanay.glenda",
+      "text": "Hindi sumasagot ang school. Nanginginig ako, nasa Grade 9 ang anak ko."
+    },
+    {
+      "at": 140,
+      "author": "Sta. Elena Parents' GC",
+      "text": "Binu-bully daw ang bata kaya naghiganti? Sino ang nagsabi niyan?"
+    },
+    {
+      "at": 260,
+      "author": "@gr11.student",
+      "text": "Please po, huwag i-share ang video ng kaklase namin. Takot na takot siya."
+    },
+    {
+      "at": 380,
+      "author": "Sta. Elena Updates",
+      "text": "Hintayin natin ang pahayag ng pulis at ng paaralan bago mag-share."
+    }
   ]
 }

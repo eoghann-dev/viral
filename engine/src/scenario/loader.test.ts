@@ -247,6 +247,49 @@ describe('ScenarioLoader: backdrops (T-032)', () => {
   });
 });
 
+describe('ScenarioLoader: rumour feed (T-035)', () => {
+  it('keeps posts with their time, text, and author, and leaves the feed out when missing', () => {
+    expect(loadScenario(validInput())).not.toHaveProperty('rumours');
+    const input = {
+      ...validInput(),
+      rumours: [
+        { at: 0, text: 'It is all over the group chat.', author: '@gc' },
+        { at: 300, text: 'At the deadline.' },
+      ],
+    };
+    expect(loadScenario(input).rumours).toEqual([
+      { at: 0, text: 'It is all over the group chat.', author: '@gc' },
+      { at: 300, text: 'At the deadline.' },
+    ]);
+  });
+
+  it('rejects a post after the deadline, an empty or long text, and a bad author', () => {
+    const input = {
+      ...validInput(),
+      rumours: [
+        { at: 301, text: 'Too late.' },
+        { at: -1, text: 'Too early.' },
+        { at: 10, text: '' },
+        { at: 10, text: 'x'.repeat(201) },
+        { at: 10, text: 'Fine.', author: '' },
+        { at: 1.5, text: 'Half a second.' },
+      ],
+    };
+    expect(issuesOf(input)).toEqual([
+      { path: 'rumours[0].at', message: 'must be 0–300 (got 301)' },
+      { path: 'rumours[1].at', message: 'must be 0–300 (got -1)' },
+      { path: 'rumours[2].text', message: 'must not be empty' },
+      { path: 'rumours[3].text', message: 'must be at most 200 characters (got 201)' },
+      { path: 'rumours[4].author', message: 'must be a non-empty string' },
+      { path: 'rumours[5].at', message: 'must be an integer' },
+    ]);
+  });
+
+  it('rejects a feed that is not a list', () => {
+    expect(issuesOf({ ...validInput(), rumours: 'posts' }).map((i) => i.path)).toEqual(['rumours']);
+  });
+});
+
 describe('ScenarioLoader: references', () => {
   it('rejects a claim id unlocked by dialogue but not defined', () => {
     const input = validInput();

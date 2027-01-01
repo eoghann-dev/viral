@@ -339,5 +339,32 @@
       "headline": "Tuyong damo at lighter, hindi engkanto: ang totoo sa sunog sa Purok 4",
       "claimIds": ["claim_children", "claim_neglect"]
     }
+  ],
+  "rumours": [
+    {
+      "at": 0,
+      "author": "Purok 4 Updates",
+      "text": "DWENDE daw ang nagsusunog sa talahiban! Huwag na kayong lumapit sa punso!"
+    },
+    {
+      "at": 60,
+      "author": "@aling.cora",
+      "text": "Kaya pala may maliliit na bakas sa abo. Nakakatakot 😨"
+    },
+    {
+      "at": 150,
+      "author": "Purok 4 Updates",
+      "text": "May nakakita raw ng mga batang may lighter bago ang sunog? Sino ang may alam?"
+    },
+    {
+      "at": 240,
+      "author": "@tito.ben",
+      "text": "Ilang beses na naming nireklamo ang talahiban na yan. Walang pumupunta."
+    },
+    {
+      "at": 340,
+      "author": "Purok 4 Updates",
+      "text": "Paorasyon na raw ang punso mamaya. Naka-5,000 shares na ang post natin!"
+    }
   ]
 }

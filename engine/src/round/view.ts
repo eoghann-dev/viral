@@ -134,6 +134,7 @@ export function playerView(scenario: Scenario, round: RoundState): PlayerView {
       ...(scenario.documentRequestSeconds !== undefined
         ? { documentRequestSeconds: scenario.documentRequestSeconds }
         : {}),
+      ...(scenario.rumours ? { rumours: scenario.rumours } : {}),
       npcs,
       documents,
       claims,

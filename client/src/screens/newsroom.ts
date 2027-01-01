@@ -1,8 +1,11 @@
 import type { HudSummary, NpcStatus, ScenarioView } from '@viral/engine';
+import { renderFeed } from '../ui/feed';
 
 export interface NewsroomView {
   readonly scenario: ScenarioView;
   readonly hud: HudSummary;
+  /** Seconds into the round, for the rumour feed (T-035). */
+  readonly elapsed: number;
   readonly onInterview: (npcId: string) => void;
   /** Extra words per source, e.g. a duel's "exclusive" tag (T-019). */
   readonly sourceNotes?: ReadonlyMap<string, string> | undefined;
@@ -16,7 +19,8 @@ export interface NewsroomView {
 
 /**
  * Newsroom: the hub of the round (fig08). The 3D room (T-015) when the browser
- * can draw it; otherwise a list of the sources and the records desk.
+ * can draw it; otherwise a list of the sources and the records desk. A phone
+ * beside the room shows the rumour feed (T-035).
  */
 export function renderNewsroom(view: NewsroomView): HTMLElement {
   const screen = document.createElement('section');
@@ -37,23 +41,27 @@ export function renderNewsroom(view: NewsroomView): HTMLElement {
   tipText.textContent = view.scenario.tip;
   tip.append(tipLabel, tipText);
 
+  const phone = renderFeed(view.scenario, view.elapsed);
   screen.append(title, tip);
   if (!view.mountRoom) {
-    screen.append(...renderNewsroomList(view));
+    screen.append(phone, ...renderNewsroomList(view));
     return screen;
   }
   screen.classList.add('newsroom-3d');
+  const row = document.createElement('div');
+  row.className = 'room-row';
   const host = document.createElement('div');
   host.className = 'room-host';
+  row.append(host, phone);
   const hint = document.createElement('p');
   hint.className = 'muted room-hint';
   hint.textContent = 'Click a source to interview them, or the records desk to request documents.';
-  screen.append(host, hint);
+  screen.append(row, hint);
   view.mountRoom(host, () => {
     screen.classList.remove('newsroom-3d');
-    host.remove();
+    row.remove();
     hint.remove();
-    screen.append(...renderNewsroomList(view));
+    screen.append(phone, ...renderNewsroomList(view));
   });
   return screen;
 }

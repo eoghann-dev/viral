@@ -82,6 +82,15 @@ export interface DraftOption {
   claimKeys: string[];
 }
 
+/** A rumour post (T-035): seconds into the round, an optional author, the text. */
+export interface DraftRumour {
+  readonly key: string;
+  at: string;
+  /** '' means none. */
+  author: string;
+  text: string;
+}
+
 export interface ScenarioDraft {
   id: string;
   title: string;
@@ -97,6 +106,8 @@ export interface ScenarioDraft {
   documents: DraftDocument[];
   claims: DraftClaim[];
   publishOptions: DraftOption[];
+  /** The rumour feed (T-035); none means the feed shows only the share count. */
+  rumours: DraftRumour[];
 }
 
 let nextKey = 0;
@@ -122,6 +133,7 @@ export function emptyDraft(): ScenarioDraft {
     documents: [],
     claims: [],
     publishOptions: [],
+    rumours: [],
   };
 }
 
@@ -191,6 +203,15 @@ export function newEvidence(): DraftEvidence {
 
 export function newOption(): DraftOption {
   return { key: newKey('option'), headline: '', claimKeys: [] };
+}
+
+/** A new post, a minute after the last one (or at the start), never after the deadline. */
+export function newRumour(draft: ScenarioDraft): DraftRumour {
+  const times = draft.rumours.map((r) => Number(r.at)).filter(Number.isFinite);
+  const next = times.length === 0 ? 0 : Math.max(...times) + 60;
+  const deadline = Number(draft.deadlineSeconds);
+  const at = Number.isInteger(deadline) && deadline > 0 ? Math.min(next, deadline) : next;
+  return { key: newKey('rumour'), at: String(at), author: '', text: '' };
 }
 
 // ---------------------------------------------------------------------------
@@ -326,6 +347,12 @@ export function draftFromScenario(scenario: Scenario): ScenarioDraft {
       headline: option.headline,
       claimKeys: option.claimIds.map(claimKey),
     })),
+    rumours: (scenario.rumours ?? []).map((post) => ({
+      key: newKey('rumour'),
+      at: String(post.at),
+      author: post.author ?? '',
+      text: post.text,
+    })),
   };
 }
 
@@ -443,6 +470,16 @@ export function draftToJson(draft: ScenarioDraft): Record<string, unknown> {
       headline: option.headline,
       claimIds: option.claimKeys.map(claimId),
     })),
+    rumours:
+      draft.rumours.length === 0
+        ? undefined
+        : draft.rumours.map((post) =>
+            compact({
+              at: numberField(post.at) ?? '',
+              author: post.author === '' ? undefined : post.author,
+              text: post.text,
+            }),
+          ),
   });
 }
 

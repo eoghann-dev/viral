@@ -313,5 +313,32 @@
       "headline": "Ligtas ang estudyante; ina, nagreklamong pinaghintay ng pulis",
       "claimIds": ["claim_home", "claim_police_wait"]
     }
+  ],
+  "rumours": [
+    {
+      "at": 0,
+      "author": "SGSU Confessions",
+      "text": "INGAT GIRLS! May puting van na nandudukot malapit sa dorm. Si Andrea, hindi na nakauwi!"
+    },
+    {
+      "at": 60,
+      "author": "@sgsu.freshie",
+      "text": "Natatakot na kaming lumabas ng dorm. May nakakita ba talaga ng van?"
+    },
+    {
+      "at": 160,
+      "author": "SGSU Confessions",
+      "text": "Ang daming nag-comment na nakakita rin daw sila. Stay safe everyone 🙏"
+    },
+    {
+      "at": 280,
+      "author": "@dorm.b.resident",
+      "text": "Parang nakita ko na yung picture ng van sa ibang post dati... 2019 ba yun?"
+    },
+    {
+      "at": 390,
+      "author": "@andrea.s.friend",
+      "text": "Sana okay lang siya. Please huwag muna mag-share ng hindi sigurado."
+    }
   ]
 }

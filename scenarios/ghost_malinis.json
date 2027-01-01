@@ -326,5 +326,32 @@
       "headline": "Hindi ghost, pero bitin: kalsada ng bayaw ni Mayor, 30% tapos, 90% bayad; bidding, sinisilip ng COA",
       "claimIds": ["claim_overpaid", "claim_kinship", "claim_rigged"]
     }
+  ],
+  "rumours": [
+    {
+      "at": 0,
+      "author": "Konsehal Rodel (page)",
+      "text": "GHOST PROJECT! ₱4.8M sa kalsada ng Malinis, pero puro putik. Nasaan ang pera?"
+    },
+    {
+      "at": 70,
+      "author": "@malinis.farmers",
+      "text": "May semento naman sa may tulay ah. Pero pagtawid mo, putik na ulit."
+    },
+    {
+      "at": 170,
+      "author": "Bayan Natin News",
+      "text": "Kumakalat ang picture ng kalsadang walang semento. Saang bahagi ba ito kinunan?"
+    },
+    {
+      "at": 280,
+      "author": "@isko.dc",
+      "text": "Kahit sino pa ang may kasalanan, kailangan na namin ang kalsada bago mag-ani."
+    },
+    {
+      "at": 390,
+      "author": "Bayan Natin News",
+      "text": "Sabi ng iba, kamag-anak daw ng mayor ang contractor. May dokumento ba?"
+    }
   ]
 }
