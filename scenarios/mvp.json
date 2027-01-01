@@ -19,14 +19,16 @@
           "reply": "They took down the boil-water notice on the 12th. But the health office truck only came to test the tank on the 15th. I watched them.",
           "trustDelta": 0,
           "unlocks": ["claim_lifted_early"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Push her to name the official who ordered it",
           "reply": "I... people say it was the captain himself. But please, do not put my name on this. My husband works for the barangay.",
           "trustDelta": -1,
           "unlocks": ["claim_lifted_early"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "nervous"
         }
       ]
     },
@@ -42,14 +44,16 @@
           "reply": "I drove the health office crew to the tank on the 15th. That was the first test since the scare. The notice was already gone by then.",
           "trustDelta": 1,
           "unlocks": ["claim_lifted_early"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         },
         {
           "angle": "Ask whether he trusts the water now",
           "reply": "My family still boils it. I would wait for the lab results.",
           "trustDelta": 0,
           "unlocks": ["claim_water_safe"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         }
       ]
     }

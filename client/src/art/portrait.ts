@@ -178,34 +178,47 @@ function hairFront(look: Appearance): string {
 
 function face(look: Appearance, expression: Expression, withNose = true): string {
   const ink = COLORS.ink;
+  // Under a cap or helmet brim the brows drop, and the eyes a little, so the
+  // brows still show (T-031): they carry most of an expression.
+  const hat = look.headwear !== 'none';
+  const browsDown = hat ? 5 : 0;
+  const eyesDown = hat ? 3 : 0;
   const brows: Record<Expression, string> = {
     neutral: 'M76 92 L92 91 M108 91 L124 92',
-    smile: 'M76 90 Q84 86 92 89 M108 89 Q116 86 124 90',
-    worried: 'M76 90 L92 94 M108 94 L124 90',
-    annoyed: 'M76 88 L92 94 M108 94 L124 88',
+    happy: 'M76 90 Q84 86 92 89 M108 89 Q116 86 124 90',
+    // Raised in the middle: worried.
+    nervous: 'M76 94 L92 88 M108 88 L124 94',
+    // Pulled down in the middle: guarded, cross.
+    defensive: 'M76 88 L92 94 M108 94 L124 88',
   };
   const mouths: Record<Expression, string> = {
     neutral: `<path d="M90 133 Q100 137 110 133" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,
-    smile: `<path d="M86 128 Q100 146 114 128 Z" fill="${shade(COLORS.brick, -0.2)}"/>`,
-    worried: `<path d="M90 137 Q100 129 110 137" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,
-    annoyed: `<path d="M89 135 L111 133" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`,
+    happy: `<path d="M86 128 Q100 146 114 128 Z" fill="${shade(COLORS.brick, -0.2)}"/>`,
+    nervous: `<path d="M88 137 Q94 131 100 135 Q106 139 112 133" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,
+    defensive: `<path d="M89 135 L111 133" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`,
   };
-  const eyeY = expression === 'smile' ? 103 : 104;
-  const eyes =
-    expression === 'smile'
-      ? `<path d="M78 105 Q84 99 90 105 M110 105 Q116 99 122 105" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`
-      : `<ellipse cx="84" cy="${eyeY}" rx="5" ry="6" fill="${ink}"/><ellipse cx="116" cy="${eyeY}" rx="5" ry="6" fill="${ink}"/><circle cx="86" cy="${eyeY - 2}" r="1.6" fill="${COLORS.paper}"/><circle cx="118" cy="${eyeY - 2}" r="1.6" fill="${COLORS.paper}"/>`;
+  const pupils = (dx: number, rx: number, ry: number, cy = 104) =>
+    `<ellipse cx="${84 + dx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${ink}"/><ellipse cx="${116 + dx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${ink}"/><circle cx="${86 + dx}" cy="${cy - 2}" r="1.6" fill="${COLORS.paper}"/><circle cx="${118 + dx}" cy="${cy - 2}" r="1.6" fill="${COLORS.paper}"/>`;
+  const eyes: Record<Expression, string> = {
+    neutral: pupils(0, 5, 6),
+    // Closed and curved up: a grin.
+    happy: `<path d="M78 105 Q84 99 90 105 M110 105 Q116 99 122 105" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`,
+    // Smaller, glancing away.
+    nervous: pupils(-3, 4, 5.5),
+    // Narrowed under a heavy lid.
+    defensive: `${pupils(0, 5, 3.5, 106)}<path d="M77 102 L91 103 M109 103 L123 102" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`,
+  };
   const cheeks =
-    expression === 'smile'
+    expression === 'happy'
       ? `<ellipse cx="74" cy="120" rx="8" ry="4.5" fill="${COLORS.brick}" opacity="0.3"/><ellipse cx="126" cy="120" rx="8" ry="4.5" fill="${COLORS.brick}" opacity="0.3"/>`
       : '';
   const sweat =
-    expression === 'worried'
-      ? `<path d="M138 84 Q134 92 138 96 Q142 92 138 84 Z" fill="#9fd0e0"/>`
+    expression === 'nervous'
+      ? `<path d="M138 ${84 + browsDown} Q134 ${92 + browsDown} 138 ${96 + browsDown} Q142 ${92 + browsDown} 138 ${84 + browsDown} Z" fill="#9fd0e0"/>`
       : '';
   return [
-    `<path d="${brows[expression]}" fill="none" stroke="${shade(look.hair, -0.1)}" stroke-width="4" stroke-linecap="round"/>`,
-    eyes,
+    `<path d="${brows[expression]}" transform="translate(0 ${browsDown})" fill="none" stroke="${shade(look.hair, -0.1)}" stroke-width="4" stroke-linecap="round"/>`,
+    `<g transform="translate(0 ${eyesDown})">${eyes[expression]}</g>`,
     withNose
       ? `<path d="M100 108 Q96 120 101 122" fill="none" stroke="${shade(look.skin, -0.3)}" stroke-width="3" stroke-linecap="round"/>`
       : '',

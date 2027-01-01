@@ -18,7 +18,8 @@
           "reply": "Panoorin mo! Binilog ko 'yung kanin, tumatalbog! Tapos sinunog ko, amoy plastik! Plastic rice 'yan, pare. Dalawang milyon na ang views, ibig sabihin, alam ng tao na totoo.",
           "trustDelta": 1,
           "unlocks": ["claim_plastic"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         },
         {
           "angle": "Ask who gave him the rice sample",
@@ -26,6 +27,7 @@
           "trustDelta": 0,
           "unlocks": ["claim_rival"],
           "risk": "low",
+          "expression": "neutral",
           "reveals": {
             "npcs": ["npc_rudy"]
           }
@@ -36,6 +38,7 @@
           "trustDelta": -1,
           "unlocks": ["claim_plastic"],
           "risk": "low",
+          "expression": "defensive",
           "reveals": {
             "choices": [
               {
@@ -58,21 +61,24 @@
           "reply": "Totoong bigas 'yan! Lumang stock lang, galing sa bodega ko sa likod. Nabasa noong bumaha noong Agosto, pero pinatuyo ko naman sa araw. Hindi ko akalaing masisira pala. Pero plastik? Saan naman ako kukuha ng plastik na bigas?",
           "trustDelta": 1,
           "unlocks": ["claim_plastic", "claim_spoiled"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         },
         {
           "angle": "Ask about the vendor at Stall 14",
           "reply": "Si Rudy? Matagal na kaming magkaaway sa presyo. Noong nagbaba ako ng presyo noong isang buwan, ayan, biglang may video. Hindi ako magtataka kung siya ang may pakana nito.",
           "trustDelta": 0,
           "unlocks": ["claim_rival"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         },
         {
           "angle": "Push her to admit on record that she knowingly sold spoiled rice",
           "reply": "Hindi ko alam na sira na! Bakit ako ang ginagawang kriminal? Kinuha na ng city health ang lahat ng sako ko. Wala na akong kita, may tatlo pa akong anak na pinapaaral.",
           "trustDelta": -2,
           "unlocks": ["claim_spoiled"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "nervous"
         }
       ]
     },
@@ -88,14 +94,16 @@
           "reply": "Oo, ako ang nagpadala. Bilang concerned citizen lang! May suki akong nagreklamo, amoy-luma at may itim-itim daw ang bigas na nabili niya kay Linda. Hindi ko sinabing plastik; si Jomar ang nagsabi no'n sa video niya.",
           "trustDelta": 1,
           "unlocks": ["claim_rival", "claim_spoiled"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask whether he gains from her stall closing",
           "reply": "Siyempre, mas marami ang bumibili sa akin ngayon. Pero hindi ko 'yon ginusto, ha. Negosyo lang 'to. Hindi ko kasalanan kung sira ang paninda niya.",
           "trustDelta": -1,
           "unlocks": ["claim_rival"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         }
       ]
     },
@@ -111,6 +119,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_sick"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "documents": ["doc_healthcenter"]
           }
@@ -120,14 +129,16 @@
           "reply": "Medyo dilaw, may itim-itim, amoy kulob. Noong niluto, malagkit at mabaho. Akala ko nga plastik dahil sa video, pero ngayon iniisip ko, baka sira lang. Hindi ko talaga alam.",
           "trustDelta": 0,
           "unlocks": ["claim_spoiled", "claim_plastic"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Ask to photograph her sick child for the story",
           "reply": "Huwag na po. Magaling na siya, at ayokong pagtawanan siya sa school dahil nasa diyaryo siya. Kuwento na lang po namin ang isulat n'yo.",
           "trustDelta": -2,
           "unlocks": ["claim_sick"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "nervous"
         }
       ]
     },
@@ -144,6 +155,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_plastic", "claim_spoiled"],
           "risk": "low",
+          "expression": "neutral",
           "reveals": {
             "documents": ["doc_lab"]
           }
@@ -153,7 +165,8 @@
           "reply": "Oo, puwedeng sumakit ang tiyan dahil sa amag. Pero hindi ko masasabi kung 'yon nga ang dahilan ng pagkakasakit ng isang partikular na pamilya nang hindi nakikita ang record nila. Trabaho na 'yon ng health center.",
           "trustDelta": 0,
           "unlocks": ["claim_sick"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Ask whether the bounce and burn tests prove plastic",
@@ -161,6 +174,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_plastic"],
           "risk": "low",
+          "expression": "happy",
           "hidden": true
         }
       ]

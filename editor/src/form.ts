@@ -3,7 +3,7 @@
  * carries `data-path`, the ScenarioLoader path of the field it edits (e.g.
  * `npcs[0].dialogue[1].angle`), so loader issues can be shown beside it.
  */
-import { RELIABILITIES, STANCES, TRUTH_STATUSES, type Stance } from '@viral/engine';
+import { EXPRESSIONS, RELIABILITIES, STANCES, TRUTH_STATUSES, type Stance } from '@viral/engine';
 import {
   newChoice,
   newClaim,
@@ -19,6 +19,12 @@ import {
   type DraftClaim,
   type ScenarioDraft,
 } from './draft';
+
+/** Expression picker (T-031): not set (shown as neutral), or one of the four. */
+const EXPRESSION_CHOICES: readonly (readonly [string, string])[] = [
+  ['', 'Not set (neutral)'],
+  ...EXPRESSIONS.map((e): readonly [string, string] => [e, e[0]!.toUpperCase() + e.slice(1)]),
+];
 
 export interface FormHandlers {
   /** A value changed; re-validate. */
@@ -165,6 +171,14 @@ function npcSection(draft: ScenarioDraft, on: FormHandlers): HTMLElement {
             list: 'risk-levels',
             hint: 'Anything but "low" raises an ethics warning.',
           }),
+          selectField(
+            'Expression for the reply',
+            `${choicePath}.expression`,
+            EXPRESSION_CHOICES,
+            choice,
+            'expression',
+            on,
+          ),
         ),
         claimChecklist(
           'Unlocks claims',

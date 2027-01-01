@@ -18,7 +18,8 @@
           "reply": "Pagdating ko pa lang, ramdam ko na. May punso sa likod ng talahiban, iho. Mga dwende 'yan. Nagagalit sila kapag ginagalaw ang tirahan nila, kaya naglalaro sila ng apoy. Kinausap ko na sila kagabi.",
           "trustDelta": 1,
           "unlocks": ["claim_dwende"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         },
         {
           "angle": "Hingan siya ng ebidensya na dwende nga ang may gawa",
@@ -26,6 +27,7 @@
           "trustDelta": -1,
           "unlocks": ["claim_dwende"],
           "risk": "low",
+          "expression": "defensive",
           "reveals": {
             "choices": [
               {
@@ -50,6 +52,7 @@
           "trustDelta": 0,
           "unlocks": ["claim_children"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "npcs": ["npc_nena"]
           }
@@ -59,14 +62,16 @@
           "reply": "Ay, hindi ko na sasabihin 'yan. Mga bata pa 'yan, mga sampung taong gulang. Kilala ko ang mga magulang nila. Basta mga bata 'yon, hindi dwende. Huwag n'yo silang ilagay sa diyaryo, please.",
           "trustDelta": -2,
           "unlocks": ["claim_children"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "defensive"
         },
         {
           "angle": "Itanong kung ano ang ginawa ng barangay sa talahiban",
           "reply": "Wala! Ilang beses na naming nireklamo 'yang talahiban, kasi tag-init na at ang taas na ng damo. Nagpirmahan pa kami ng sulat. Wala namang pumunta para maglinis.",
           "trustDelta": 1,
           "unlocks": ["claim_neglect"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         }
       ]
     },
@@ -82,14 +87,16 @@
           "reply": "Nasa kanto ako, nagtitinda. May tatlong batang pumasok sa talahiban, may hawak na lighter. Sinigawan ko pa nga, 'Huwag kayong maglaro diyan!' Maya-maya, umuusok na.",
           "trustDelta": 1,
           "unlocks": ["claim_children"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Itanong kung matagal na bang ganyan ang talahiban",
           "reply": "Naku, mula pa Pebrero 'yan hindi natatabas. Hanggang baywang na ang damo, tuyong-tuyo pa.",
           "trustDelta": 0,
           "unlocks": ["claim_neglect"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         }
       ]
     },
@@ -104,21 +111,24 @@
           "reply": "Hindi totoong pinabayaan namin! Naglabas kami ng memo noong Marso para linisin 'yan. Kulang lang talaga kami sa tao at sa budget. Hindi naman puwedeng ako mismo ang magtabas.",
           "trustDelta": 0,
           "unlocks": ["claim_neglect"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         },
         {
           "angle": "Itanong kung may mga batang naglalaro sa lugar",
           "reply": "May mga batang madalas maglaro diyan tuwing hapon, oo. Ayoko sanang isipin na sila, pero kinausap na namin ang ilang magulang. Mas madali kasing sisihin ang dwende kaysa sa mga anak natin.",
           "trustDelta": 1,
           "unlocks": ["claim_children"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Itanong kung naniniwala siya sa dwende",
           "reply": "Hay naku. Personally, hindi ko masabi. Pero pinapa-orasyon na namin 'yung punso para lang matahimik ang mga tao. Ang dami nang nagpo-post sa Facebook.",
           "trustDelta": 0,
           "unlocks": ["claim_dwende"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         }
       ]
     },
@@ -135,6 +145,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_children"],
           "risk": "low",
+          "expression": "neutral",
           "reveals": {
             "documents": ["doc_evidence_log"]
           }
@@ -144,7 +155,8 @@
           "reply": "Dalawang bagay: linisin ang talahiban bago ang tag-init, at kausapin ang mga magulang tungkol sa lighter at posporo. Tuwing summer, ganito ang nangyayari sa mga probinsya. Hindi dwende ang problema, kundi tuyong damo at walang bantay.",
           "trustDelta": 0,
           "unlocks": ["claim_neglect"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Itanong ang tungkol sa maliliit na bakas ng paa sa abo",
@@ -152,6 +164,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_children"],
           "risk": "low",
+          "expression": "happy",
           "hidden": true
         }
       ]

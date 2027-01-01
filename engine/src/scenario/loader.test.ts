@@ -182,6 +182,38 @@ describe('ScenarioLoader: invalid values', () => {
   });
 });
 
+describe('ScenarioLoader: expressions (T-031)', () => {
+  it('keeps each of the four expressions on a dialogue choice', () => {
+    for (const expression of ['neutral', 'happy', 'nervous', 'defensive'] as const) {
+      const input = validInput();
+      Object.assign(input.npcs[0]!.dialogue[0]!, { expression });
+      expect(loadScenario(input).npcs[0]!.dialogue[0]!.expression).toBe(expression);
+    }
+  });
+
+  it('leaves the expression out when a choice has none, so old scenarios load unchanged', () => {
+    const choice = loadScenario(validInput()).npcs[0]!.dialogue[0]!;
+    expect(choice).not.toHaveProperty('expression');
+  });
+
+  it('rejects an unknown expression, naming the field and the allowed values', () => {
+    const input = validInput();
+    Object.assign(input.npcs[0]!.dialogue[0]!, { expression: 'angry' });
+    expect(issuesOf(input)).toEqual([
+      {
+        path: 'npcs[0].dialogue[0].expression',
+        message: 'must be one of neutral, happy, nervous, defensive (got "angry")',
+      },
+    ]);
+  });
+
+  it('rejects an expression that is not a string', () => {
+    const input = validInput();
+    Object.assign(input.npcs[0]!.dialogue[0]!, { expression: 2 });
+    expect(issuesOf(input).map((issue) => issue.path)).toEqual(['npcs[0].dialogue[0].expression']);
+  });
+});
+
 describe('ScenarioLoader: references', () => {
   it('rejects a claim id unlocked by dialogue but not defined', () => {
     const input = validInput();

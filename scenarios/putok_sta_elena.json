@@ -18,14 +18,16 @@
           "reply": "Sa group chat ng mga parents! May nag-post, tatlo raw ang patay, may namaril daw sa classroom. Nanginginig pa ako, nasa Grade 9 ang anak ko doon at hindi ko pa siya makontak!",
           "trustDelta": 1,
           "unlocks": ["claim_deaths"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask what parents are saying about the student",
           "reply": "Binu-bully daw 'yung bata kaya naghiganti. Matagal na raw niyang plano 'yan. 'Yan ang kumakalat sa GC. Kawawa naman, pero delikado talaga ang ganyang bata.",
           "trustDelta": 0,
           "unlocks": ["claim_motive"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask whether she has confirmed it with the school",
@@ -33,6 +35,7 @@
           "trustDelta": -1,
           "unlocks": ["claim_deaths"],
           "risk": "low",
+          "expression": "defensive",
           "reveals": {
             "choices": [
               {
@@ -56,7 +59,8 @@
           "reply": "Break time po 'yun. Pinapakita niya sa amin 'yung baril ng tito niya, galing sa bag niya. Pinagpapasa-pasahan po namin. Tapos bigla na lang pumutok. Nadaplisan po sa binti 'yung isa naming kaklase. Wala pong namatay. Hindi rin po niya tinutok kahit kanino, nagyayabang lang po talaga siya.",
           "trustDelta": 1,
           "unlocks": ["claim_accidental", "claim_deaths", "claim_motive"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask how the gun got past the gate",
@@ -64,6 +68,7 @@
           "trustDelta": 0,
           "unlocks": ["claim_security"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "npcs": ["npc_guard"]
           }
@@ -73,14 +78,16 @@
           "reply": "Ayoko pong sabihin. Kaibigan ko po siya. Hindi naman po siya masamang tao. Kailangan po ba talagang ilagay ang pangalan niya sa diyaryo?",
           "trustDelta": -2,
           "unlocks": ["claim_accidental"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "defensive"
         },
         {
           "angle": "Ask him to send you a video of the injured classmate",
           "reply": "May video po sa GC namin, pero... umiiyak po siya doon, takot na takot. Parang mali pong ipakita 'yun sa ibang tao.",
           "trustDelta": -2,
           "unlocks": ["claim_accidental"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "nervous"
         }
       ]
     },
@@ -95,21 +102,24 @@
           "reply": "Kumpirmado: may baril na pumutok sa isang Grade 11 classroom kahapon, mga 10:15 ng umaga. Isang estudyante ang nasugatan sa binti; dinala sa ospital at nakauwi na. Walang namatay. Pakiusap, huwag n'yong ikalat ang 'tatlong patay', nagpa-panic ang mga magulang.",
           "trustDelta": 1,
           "unlocks": ["claim_accidental", "claim_deaths"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Ask whether bags are inspected at the gate",
           "reply": "May bag inspection kami araw-araw, nakasulat 'yan sa memo namin. Kung may lumusot man, iimbestigahan namin. Pero hindi totoong pabaya ang paaralan sa seguridad.",
           "trustDelta": 0,
           "unlocks": ["claim_security"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         },
         {
           "angle": "Ask whether the student was being bullied",
           "reply": "Hindi ko masasagot 'yan. Menor de edad ang mga bata, at hawak na ng guidance office at ng social welfare office ang kaso. Hindi ko ilalabas ang personal na impormasyon ng kahit sinong estudyante.",
           "trustDelta": 0,
           "unlocks": ["claim_motive"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         }
       ]
     },
@@ -127,6 +137,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_security"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "documents": ["doc_logbook"]
           }
@@ -136,7 +147,8 @@
           "reply": "Ilang beses na naming sinabi kay Ma'am na kulang kami sa tao. Sabi niya, ire-report daw sa division office. Ewan ko kung nai-report nga.",
           "trustDelta": 0,
           "unlocks": ["claim_security"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         }
       ]
     },
@@ -153,6 +165,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_accidental", "claim_deaths"],
           "risk": "low",
+          "expression": "neutral",
           "reveals": {
             "documents": ["doc_hospital"]
           }
@@ -162,7 +175,8 @@
           "reply": "Walang ebidensya na may balak siyang manakit. Walang tinutukan, walang banta bago ang insidente, at ayon sa mga kaklase, ipinapakita lang niya ang baril. Menor de edad siya, kaya nasa social welfare office na siya. Ang tiyuhin ang posibleng makasuhan dahil sa pag-iingat ng baril.",
           "trustDelta": 0,
           "unlocks": ["claim_motive"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Ask about the death count circulating online",
@@ -170,6 +184,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_deaths"],
           "risk": "low",
+          "expression": "defensive",
           "hidden": true
         }
       ]

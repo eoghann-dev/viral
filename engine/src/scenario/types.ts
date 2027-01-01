@@ -13,6 +13,10 @@ export type TruthStatus = (typeof TRUTH_STATUSES)[number];
 export const STANCES = ['support', 'contradict', 'neutral'] as const;
 export type Stance = (typeof STANCES)[number];
 
+/** How a source looks while giving a reply (T-031); presentation only, never scored. */
+export const EXPRESSIONS = ['neutral', 'happy', 'nervous', 'defensive'] as const;
+export type Expression = (typeof EXPRESSIONS)[number];
+
 /** A dialogue choice, named by its NPC and its index in that NPC's `dialogue`. */
 export interface ChoiceRef {
   readonly npcId: string;
@@ -39,6 +43,8 @@ export interface DialogueChoice {
   readonly hidden?: boolean;
   /** Sources, documents, and questions this choice reveals when asked (T-021). */
   readonly reveals?: Reveals;
+  /** The source's expression for this reply (T-031); missing means neutral. */
+  readonly expression?: Expression;
 }
 
 export interface NPC {

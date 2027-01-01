@@ -18,7 +18,8 @@
           "reply": "May nag-message sa page: may puting van daw na umaaligid sa dorm, tapos nawala si Andrea kinagabihan. Nilagyan ko ng picture ng van para mas ma-share. Ingat lang ang mga girls, 'yon lang naman ang gusto ko.",
           "trustDelta": 1,
           "unlocks": ["claim_kidnap"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         },
         {
           "angle": "Ask where the van photo came from",
@@ -26,6 +27,7 @@
           "trustDelta": -1,
           "unlocks": ["claim_hoax"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "documents": ["doc_factcheck"]
           }
@@ -36,6 +38,7 @@
           "trustDelta": 0,
           "unlocks": ["claim_kidnap"],
           "risk": "low",
+          "expression": "defensive",
           "reveals": {
             "choices": [
               {
@@ -59,6 +62,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_home", "claim_kidnap"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "npcs": ["npc_tony"]
           }
@@ -68,14 +72,16 @@
           "reply": "Wala po akong nakitang van. Nabasa ko lang din sa Confessions page. Natakot tuloy lahat ng girls sa dorm; may mga hindi na lumalabas kahit sa canteen.",
           "trustDelta": 0,
           "unlocks": ["claim_kidnap"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask her to show you Andrea's private messages",
           "reply": "Ha? Hindi ko po ipapakita 'yun. Personal na buhay niya 'yun. Kung ayaw niyang sabihin sa iba, wala po akong karapatang ipakita.",
           "trustDelta": -2,
           "unlocks": ["claim_home"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "defensive"
         }
       ]
     },
@@ -92,6 +98,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_home", "claim_kidnap"],
           "risk": "low",
+          "expression": "neutral",
           "reveals": {
             "documents": ["doc_cctv"]
           }
@@ -101,7 +108,8 @@
           "reply": "Puting van? Ang van lang na dumadaan dito, 'yung naghahatid ng tubig tuwing Martes. Bente anyos na ako dito, ngayon lang ako nakarinig ng ganyang kuwento.",
           "trustDelta": 0,
           "unlocks": ["claim_kidnap"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         }
       ]
     },
@@ -116,21 +124,24 @@
           "reply": "Sabado ng umaga, hindi na siya sumasagot. Pumunta ako sa presinto, pero sabi sa akin ng nasa desk, hintayin daw muna ang 24 oras. Kaya nag-post na lang ako sa Facebook. Doon na kumalat 'yung tungkol sa van.",
           "trustDelta": 1,
           "unlocks": ["claim_police_wait", "claim_kidnap"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask whether Andrea has family outside San Gabriel",
           "reply": "Ang lolo niya, nasa Samar. Na-ospital siya noong Biyernes... sinabi ko 'yon kay Andrea sa phone. Diyos ko, hindi ko naisip na uuwi siya nang mag-isa! Baka doon siya pumunta.",
           "trustDelta": 1,
           "unlocks": ["claim_home"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask whether Andrea had problems at home that made her run away",
           "reply": "Ano'ng ibig mong sabihin? Wala kaming problema sa bahay! Hindi naglayas ang anak ko. Bakit parang siya pa ang sinisisi n'yo?",
           "trustDelta": -2,
           "unlocks": ["claim_home"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "defensive"
         }
       ]
     },
@@ -147,6 +158,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_home", "claim_kidnap"],
           "risk": "low",
+          "expression": "happy",
           "reveals": {
             "documents": ["doc_manifest"]
           }
@@ -156,7 +168,8 @@
           "reply": "Walang 24-hour rule sa PNP; dapat agad tinatanggap ang report ng nawawalang tao. Naka-record sa blotter na 10:15 ng umaga ng Sabado namin tinanggap ang report. Kung may nagsabi sa kanya ng ganoon, aalamin namin kung sino.",
           "trustDelta": 0,
           "unlocks": ["claim_police_wait"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         },
         {
           "angle": "Ask about the white van reports",
@@ -164,6 +177,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_kidnap", "claim_hoax"],
           "risk": "low",
+          "expression": "neutral",
           "hidden": true
         }
       ]

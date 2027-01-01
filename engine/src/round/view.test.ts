@@ -123,6 +123,13 @@ describe.each(SCENARIOS.map((s) => [s.id, s] as const))('playerView on %s', (_, 
         }
         npc.dialogue.forEach((choice, index) => {
           if (!wasAsked(round.interview, npc.id, index)) expect(json).not.toContain(choice.reply);
+          // The source's expression (T-031) comes with the reply, once asked.
+          const seen = view.scenario.npcs.find((n) => n.id === npc.id)?.dialogue[index];
+          if (seen) {
+            expect(seen.expression).toBe(
+              wasAsked(round.interview, npc.id, index) ? choice.expression : undefined,
+            );
+          }
           if (!isChoiceAvailable(scenario, round.interview, npc.id, index)) {
             expect(json).not.toContain(choice.angle);
           }
