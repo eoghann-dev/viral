@@ -303,5 +303,32 @@
       "headline": "Lab: hindi plastik kundi sirang bigas; karibal na tindero, itinuturong nagpakalat ng video",
       "claimIds": ["claim_spoiled", "claim_rival"]
     }
+  ],
+  "rumours": [
+    {
+      "at": 0,
+      "author": "Kusinero TV",
+      "text": "PLASTIC RICE SA PALENGKE! Tumatalbog ang kanin! Panoorin bago kayo bumili!"
+    },
+    {
+      "at": 70,
+      "author": "@suki.ng.palengke",
+      "text": "Kaya pala amoy kulob ang nabili ko. Itatapon ko na lahat!"
+    },
+    {
+      "at": 170,
+      "author": "Kusinero TV",
+      "text": "2 million views na! Salamat sa pag-share, mga ka-Kusinero!"
+    },
+    {
+      "at": 290,
+      "author": "@tindera.stall12",
+      "text": "Totoong bigas ang binebenta namin. Bakit kami ang pinagbibintangan?"
+    },
+    {
+      "at": 400,
+      "author": "@nanay.jenny",
+      "text": "Sumakit ang tiyan ng mga anak ko. Sana may mag-test talaga ng bigas na yan."
+    }
   ]
 }

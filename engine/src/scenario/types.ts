@@ -113,6 +113,22 @@ export interface Claim extends ClaimView {
   readonly verificationRequired: boolean;
 }
 
+/**
+ * A post in the rumour feed during the round (T-035): flavour only, it never
+ * changes the score. `at` is seconds into the round.
+ */
+export interface Rumour {
+  readonly at: number;
+  readonly text: string;
+  /** Who posted it, e.g. a page or a handle; shown above the text. */
+  readonly author?: string;
+}
+
+/** The longest a rumour post's text may be (the feed is a small phone). */
+export const RUMOUR_MAX_LENGTH = 200;
+/** The longest a rumour post's author may be. */
+export const RUMOUR_AUTHOR_MAX_LENGTH = 40;
+
 export interface PublishOption {
   readonly headline: string;
   readonly claimIds: readonly string[];
@@ -135,6 +151,8 @@ export interface ScenarioView {
   readonly documents: readonly Document[];
   readonly claims: readonly ClaimView[];
   readonly publishOptions: readonly PublishOption[];
+  /** The rumour feed (T-035); public flavour, so a duel's view carries it whole. */
+  readonly rumours?: readonly Rumour[];
 }
 
 export interface Scenario extends ScenarioView {

@@ -296,5 +296,32 @@
       "headline": "Freshman, na-ospital matapos ang aktibidad na walang abiso; hazing, iniimbestigahan",
       "claimIds": ["claim_hospital", "claim_hazing", "claim_permit"]
     }
+  ],
+  "rumours": [
+    {
+      "at": 0,
+      "author": "@sgsu.freedomwall",
+      "text": "PATAY NA RAW ang freshman na na-hazing ng Bagwis! Pinagtatakpan lang!"
+    },
+    {
+      "at": 70,
+      "author": "@blockmate.ivan",
+      "text": "Please po, huwag nang i-share ang mga picture. Hindi pa handa ang pamilya niya."
+    },
+    {
+      "at": 180,
+      "author": "@sgsu.freedomwall",
+      "text": "Sabi ng kakilala ng pinsan ko, nurse sa ospital... basta totoo raw."
+    },
+    {
+      "at": 300,
+      "author": "SGSU Student Council",
+      "text": "We are aware of the posts. Please wait for the official statement."
+    },
+    {
+      "at": 420,
+      "author": "@frat.watch",
+      "text": "Team-building daw? Sa resort, hatinggabi? Sino ang maniniwala?"
+    }
   ]
 }

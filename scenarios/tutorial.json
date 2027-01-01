@@ -108,5 +108,32 @@
   "publishOptions": [
     { "headline": "Fun run moved to Saturday after rain", "claimIds": ["claim_moved"] },
     { "headline": "School fun run cancelled", "claimIds": ["claim_cancelled"] }
+  ],
+  "rumours": [
+    {
+      "at": 0,
+      "author": "Grade 10 GC",
+      "text": "FUN RUN CANCELLED!!! field is flooded daw 😭"
+    },
+    {
+      "at": 90,
+      "author": "@mikaaa",
+      "text": "wait is this real?? someone posted a screenshot of a screenshot lol"
+    },
+    {
+      "at": 210,
+      "author": "Grade 10 GC",
+      "text": "my mom already said I can sleep in on Saturday hahaha"
+    },
+    {
+      "at": 330,
+      "author": "@runclub.sta",
+      "text": "Anyone asked Coach Dante? He always posts the schedule."
+    },
+    {
+      "at": 460,
+      "author": "Grade 10 GC",
+      "text": "ok so is it cancelled or moved?? nobody knows 🤔"
+    }
   ]
 }

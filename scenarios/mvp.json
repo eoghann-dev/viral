@@ -132,5 +132,32 @@
       "headline": "Residents still boil water as safety questions linger",
       "claimIds": ["claim_water_safe"]
     }
+  ],
+  "rumours": [
+    {
+      "at": 0,
+      "author": "@purok3.residents",
+      "text": "They say the water is fine to drink now? Then why does ours still smell of rust."
+    },
+    {
+      "at": 45,
+      "author": "Barangay Watch",
+      "text": "The boil-water notice is gone. Has anyone actually seen the test results?"
+    },
+    {
+      "at": 110,
+      "author": "@ate.lorna",
+      "text": "Still boiling mine. Not taking chances with a baby in the house."
+    },
+    {
+      "at": 170,
+      "author": "Barangay Watch",
+      "text": "Shares are climbing: people are asking who ordered the notice taken down."
+    },
+    {
+      "at": 240,
+      "author": "@kuya.jun",
+      "text": "Someone wait for the lab results before you post \"safe\" please."
+    }
   ]
 }

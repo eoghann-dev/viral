@@ -3,6 +3,7 @@ import {
   crossReference,
   ethicsWarnings,
   evidenceOf,
+  elapsedSeconds,
   hudSummary,
   requestDocument,
   resolveContradiction,
@@ -31,6 +32,7 @@ import { renderPublish } from './screens/publish';
 import { renderResults } from './screens/results';
 import { playResultsSequence } from './ui/resultsSequence';
 import { updateClocks } from './ui/clock';
+import { updateFeeds } from './ui/feed';
 import { renderRoundLayout, type HudActions, type HudPlace } from './ui/hud';
 import { resetStamps } from './ui/claims';
 import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from './ui/graphics';
@@ -136,6 +138,11 @@ export class Game {
         rematch?: RematchState;
         readonly stopListening: () => void;
         over: boolean;
+        /**
+         * When the server started both clocks, in this browser's Date.now()
+         * (T-035): the rumour feed runs on it, so both players see the same posts.
+         */
+        readonly startedAt: number;
       }
     | undefined;
   private graphics: GraphicsQuality = loadGraphics();
@@ -278,6 +285,7 @@ export class Game {
       renderNewsroom({
         scenario: this.scenario,
         hud: hudSummary(this.scenario, this.round),
+        elapsed: this.feedSeconds(),
         sourceNotes: this.sourceNotes(),
         onInterview: (npcId) => this.showInterview(npcId),
         onDesk: () => this.showDesk(),
@@ -650,6 +658,7 @@ export class Game {
       this.round = tick(this.round, 1);
       if (this.refresh) this.refresh();
       else updateClocks(this.root, this.round.timeRemaining);
+      updateFeeds(this.root, this.scenario, this.feedSeconds());
       // In a duel the dialog does not stop the clock, but it does silence the pressure.
       if (!this.paused) this.pressure.second(this.round.timeRemaining, this.place === 'publish');
       if (this.onNewsroom) this.room?.setWarmth(warmth(this.round.timeRemaining));
@@ -772,6 +781,7 @@ export class Game {
       opponentFiled: false,
       stopListening: link.listen((message) => this.onDuelMessage(message)),
       over: false,
+      startedAt: Date.now() - (start.scenario.deadlineSeconds - start.round.timeRemaining) * 1000,
     };
     this.setTitle();
     // Both clocks started on the server: the brief shows the tip while it runs.
@@ -779,6 +789,19 @@ export class Game {
     sound.setAmbience(true);
     this.startClock();
     this.show(renderBrief(this.scenario, () => this.showNewsroom()));
+  }
+
+  /**
+   * Seconds into the round for the rumour feed (T-035). Alone, the round's
+   * clock, so time spent on a question or a records request spreads the
+   * rumour too. In a duel, the seconds since the server started both clocks:
+   * each player's clock also loses what that player spends, and the feed must
+   * be the same for both.
+   */
+  private feedSeconds(): number {
+    if (!this.duel) return elapsedSeconds(this.scenario, this.round.timeRemaining);
+    const seconds = Math.floor((Date.now() - this.duel.startedAt) / 1000);
+    return Math.min(this.scenario.deadlineSeconds, Math.max(0, seconds));
   }
 
   /** In a duel, each exclusive source's tag: open, yours, or taken (T-019). */

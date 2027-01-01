@@ -18,6 +18,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | `documents` | array of `Document` | Yes | Documents that can be requested or discovered. | `[ { "id": "doc_advisor", "...": "..." } ]` |
 | `claims` | array of `Claim` | Yes | Claims that can be unlocked, verified, and published. | `[ { "id": "claim_lifted", "...": "..." } ]` |
 | `publishOptions` | array of `PublishOption` | Yes | Selectable front-page framings and their claim sets. | `[ { "headline": "Advisory lifted, says official", "claimIds": ["claim_lifted"] } ]` |
+| `rumours` | array of posts | No | The rumour feed shown on a phone in the newsroom during the round (added in T-035). Each post has `at` (integer seconds into the round, 0 to `deadlineSeconds`), `text` (non-empty, at most 200 characters), and an optional `author` (non-empty, at most 40 characters). Missing means the feed shows only the share count. Flavour only: it never changes the score. | `[ { "at": 45, "author": "Barangay Watch", "text": "Has anyone seen the test results?" } ]` |
 
 ## 2.2 NPC
 

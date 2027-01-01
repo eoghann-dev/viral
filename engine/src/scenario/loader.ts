@@ -8,6 +8,8 @@
  */
 import {
   BACKDROPS,
+  RUMOUR_AUTHOR_MAX_LENGTH,
+  RUMOUR_MAX_LENGTH,
   EXPRESSIONS,
   RELIABILITIES,
   STANCES,
@@ -20,6 +22,7 @@ import {
   type NPC,
   type PublishOption,
   type Reveals,
+  type Rumour,
   type Scenario,
   type Stance,
 } from './types';
@@ -227,12 +230,13 @@ function withOptional<T extends object, K extends string, V>(
 
 function readScenario(r: Reader, input: unknown): Scenario {
   const obj = r.object(input, '');
+  const deadlineSeconds = r.integer(obj, 'deadlineSeconds', '', 1);
   const scenario = {
     id: r.string(obj, 'id', ''),
     title: r.string(obj, 'title', ''),
     brief: r.string(obj, 'brief', ''),
     tip: r.string(obj, 'tip', ''),
-    deadlineSeconds: r.integer(obj, 'deadlineSeconds', '', 1),
+    deadlineSeconds,
     interviewBudget: r.integer(obj, 'interviewBudget', '', 1),
     npcs: r.array(obj, 'npcs', '', (item, path) => readNpc(r, item, path)),
     documents: r.array(obj, 'documents', '', (item, path) => readDocument(r, item, path)),
@@ -243,13 +247,45 @@ function readScenario(r: Reader, input: unknown): Scenario {
   };
   return withOptional(
     withOptional(
-      scenario,
-      'documentRequestSeconds',
-      r.optionalInteger(obj, 'documentRequestSeconds', '', 0),
+      withOptional(
+        scenario,
+        'documentRequestSeconds',
+        r.optionalInteger(obj, 'documentRequestSeconds', '', 0),
+      ),
+      'accuracyThreshold',
+      r.optionalNumber(obj, 'accuracyThreshold', ''),
     ),
-    'accuracyThreshold',
-    r.optionalNumber(obj, 'accuracyThreshold', ''),
+    'rumours',
+    obj['rumours'] === undefined
+      ? undefined
+      : r.array(obj, 'rumours', '', (item, path) => readRumour(r, item, path, deadlineSeconds)),
   );
+}
+
+/** A rumour post (T-035): a time within the round and a short text. */
+function readRumour(r: Reader, input: unknown, path: string, deadline: number): Rumour {
+  const obj = r.object(input, path);
+  const text = r.string(obj, 'text', path);
+  if (text.length > RUMOUR_MAX_LENGTH) {
+    r.fail(
+      fieldPath(path, 'text'),
+      `must be at most ${RUMOUR_MAX_LENGTH} characters (got ${text.length})`,
+    );
+  }
+  const rumour = { at: r.integer(obj, 'at', path, 0, Math.max(0, deadline)), text };
+  const author = obj['author'];
+  if (author === undefined) return rumour;
+  if (typeof author !== 'string' || author.trim() === '') {
+    r.fail(fieldPath(path, 'author'), 'must be a non-empty string');
+    return rumour;
+  }
+  if (author.length > RUMOUR_AUTHOR_MAX_LENGTH) {
+    r.fail(
+      fieldPath(path, 'author'),
+      `must be at most ${RUMOUR_AUTHOR_MAX_LENGTH} characters (got ${author.length})`,
+    );
+  }
+  return { ...rumour, author };
 }
 
 function readNpc(r: Reader, input: unknown, path: string): NPC {

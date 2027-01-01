@@ -18,6 +18,7 @@ import {
   newEvidence,
   newNpc,
   newOption,
+  newRumour,
   removeChoice,
   removeClaim,
   removeSource,
@@ -75,6 +76,7 @@ export function renderForm(draft: ScenarioDraft, on: FormHandlers): HTMLFormElem
     documentSection(draft, on),
     claimSection(draft, on),
     optionSection(draft, on),
+    rumourSection(draft, on),
   );
   return form;
 }
@@ -425,6 +427,41 @@ function optionSection(draft: ScenarioDraft, on: FormHandlers): HTMLElement {
     addButton('Add publish option', () => {
       draft.publishOptions.push(newOption());
       on.restructured(`publishOptions[${draft.publishOptions.length - 1}].headline`);
+    }),
+  );
+  return section;
+}
+
+function rumourSection(draft: ScenarioDraft, on: FormHandlers): HTMLElement {
+  const section = sectionElement(
+    'Rumour feed',
+    'Posts on the phone in the newsroom during the round, each at a time into the round. Flavour only: they never change the score.',
+    'rumours',
+  );
+  draft.rumours.forEach((post, i) => {
+    const path = `rumours[${i}]`;
+    const card = itemCard(`Post ${i + 1}`, path, `Remove post ${i + 1}`, () => {
+      draft.rumours.splice(i, 1);
+      on.restructured();
+    });
+    card.append(
+      grid(
+        textField('Seconds into the round', `${path}.at`, post, 'at', on, { numeric: true }),
+        textField('Posted by (optional)', `${path}.author`, post, 'author', on, {
+          hint: 'A page or a handle, such as @sangabriel.updates.',
+        }),
+      ),
+      textField('Post', `${path}.text`, post, 'text', on, {
+        multiline: true,
+        hint: 'At most 200 characters.',
+      }),
+    );
+    section.append(card);
+  });
+  section.append(
+    addButton('Add post', () => {
+      draft.rumours.push(newRumour(draft));
+      on.restructured(`rumours[${draft.rumours.length - 1}].text`);
     }),
   );
   return section;

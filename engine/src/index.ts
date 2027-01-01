@@ -99,6 +99,7 @@ export {
   type NpcStatus,
 } from './round/hud';
 export { ethicsWarnings, SAFE_RISKS, type EthicsWarning } from './publish/ethics';
+export { elapsedSeconds, postsBy, shareCount, SHARES } from './round/feed';
 export {
   bestTotal,
   GRADE_BANDS,

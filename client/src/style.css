@@ -4307,3 +4307,176 @@ body {
     transform: rotate(-12deg);
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Rumour feed (T-035): a phone beside the room, a world object (dark body),
+   its screen lit. Flavour only: it shows how far the tip has spread. */
+
+.room-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  gap: 1rem;
+}
+
+.room-row .room-host {
+  width: 100%;
+}
+
+.rumour-phone {
+  display: flex;
+  flex-direction: column;
+  /* As tall as the room beside it: its own content never sets the height. */
+  contain: size;
+  min-height: 16rem;
+  padding: 1.1rem 0.5rem 0.9rem;
+  border: 2px solid #0b0d12;
+  border-radius: 1.6rem;
+  background: #1c2029;
+  box-shadow:
+    inset 0 0 0 2px #394050,
+    0 0.5rem 1.25rem rgb(0 0 0 / 0.35);
+  color: #1d2330;
+}
+
+/* The speaker slot. */
+.rumour-phone::before {
+  content: '';
+  align-self: center;
+  width: 3rem;
+  height: 0.3rem;
+  margin-bottom: 0.6rem;
+  border-radius: 1rem;
+  background: #394050;
+}
+
+.feed-head {
+  padding: 0.55rem 0.7rem 0.5rem;
+  border-radius: 0.9rem 0.9rem 0 0;
+  background: #9e2b1c;
+  color: #fff;
+}
+
+.rumour-phone .feed-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.feed-shares {
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+}
+
+.share-count {
+  font-family: var(--font-headline);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.feed-posts {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0.5rem;
+  overflow-y: auto;
+  list-style: none;
+  background: #e9edf3;
+}
+
+.feed-posts:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: -3px;
+}
+
+.feed-empty {
+  margin: 0;
+  padding: 0.75rem;
+  background: #e9edf3;
+  color: #4a5366;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* The screen's bottom corners, whichever of the two is last. */
+.feed-posts:has(+ .feed-empty[hidden]),
+.feed-empty {
+  border-radius: 0 0 0.9rem 0.9rem;
+}
+
+.feed-post {
+  margin: 0 0 0.45rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.6rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+
+.feed-post p {
+  margin: 0;
+}
+
+.feed-author {
+  color: #4a5366;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.feed-text {
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feed-post.fresh {
+    animation: post-in 0.4s ease-out;
+  }
+
+  .rumour-phone.buzz {
+    animation: phone-buzz 0.45s linear;
+  }
+}
+
+@keyframes post-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6rem);
+  }
+}
+
+@keyframes phone-buzz {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translateX(-2px) rotate(-0.6deg);
+  }
+  40%,
+  80% {
+    transform: translateX(2px) rotate(0.6deg);
+  }
+}
+
+/* The list form of the newsroom (no 3D room): the phone on its own, short. */
+.newsroom:not(.newsroom-3d) > .rumour-phone {
+  contain: none;
+  height: 13rem;
+  max-width: 22rem;
+  margin: 0 0 1.25rem;
+}
+
+@media (max-width: 52rem) {
+  .room-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room-row .rumour-phone {
+    contain: none;
+    height: 16rem;
+    width: min(100%, 22rem);
+    justify-self: center;
+  }
+}

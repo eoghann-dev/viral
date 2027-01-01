@@ -22,6 +22,7 @@ import {
   newEvidence,
   newNpc,
   newOption,
+  newRumour,
   removeClaim,
   removeSource,
   toggleKey,
@@ -199,6 +200,46 @@ describe('Editor backdrops (T-032)', () => {
       if (!exported.ok) throw new Error(JSON.stringify(exported.issues));
       const backdrops = (s: typeof scenario) => s.npcs.map((npc) => npc.backdrop);
       expect(backdrops(parseScenario(exported.text))).toEqual(backdrops(scenario));
+    }
+  });
+});
+
+describe('Editor rumour feed (T-035)', () => {
+  it('exports authored posts, leaves an empty author out, and omits an empty feed', () => {
+    const draft = authoredDraft();
+    expect(draftToJson(draft)).not.toHaveProperty('rumours');
+    const first = newRumour(draft);
+    Object.assign(first, { text: 'Cancelled?!', author: '@gc' });
+    draft.rumours.push(first);
+    const second = newRumour(draft);
+    second.text = 'Everyone is sharing it.';
+    draft.rumours.push(second);
+    expect(second.at).toBe('60');
+    draft.rumours.push(Object.assign(newRumour(draft), { at: '280', text: 'Near the deadline.' }));
+    expect(newRumour(draft).at).toBe(draft.deadlineSeconds);
+    draft.rumours.pop();
+    const exported = exportScenario(draft);
+    if (!exported.ok) throw new Error(JSON.stringify(exported.issues));
+    expect(parseScenario(exported.text).rumours).toEqual([
+      { at: 0, text: 'Cancelled?!', author: '@gc' },
+      { at: 60, text: 'Everyone is sharing it.' },
+    ]);
+  });
+
+  it('reports a post after the deadline at its path', () => {
+    const draft = authoredDraft();
+    const post = newRumour(draft);
+    Object.assign(post, { at: '999', text: 'Late.' });
+    draft.rumours.push(post);
+    expect(draftIssues(draft).map((issue) => issue.path)).toContain('rumours[0].at');
+  });
+
+  it('round-trips the feed of every shipped scenario', () => {
+    for (const file of SHIPPED) {
+      const scenario = loadScenario(file);
+      const exported = exportScenario(draftFromScenario(scenario));
+      if (!exported.ok) throw new Error(JSON.stringify(exported.issues));
+      expect(parseScenario(exported.text).rumours).toEqual(scenario.rumours);
     }
   });
 });
