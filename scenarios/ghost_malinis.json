@@ -18,7 +18,8 @@
           "reply": "Ghost project 'yan, pare! ₱4.8 million ang budget ng farm-to-market road sa Malinis, pero pumunta ka doon, wala kang makikitang kalsada. Puro putik. Ibinulsa lang 'yan ni Mayor. Ilagay n'yo 'yan sa front page!",
           "trustDelta": 1,
           "unlocks": ["claim_ghost"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         },
         {
           "angle": "Ask who won the contract",
@@ -26,6 +27,7 @@
           "trustDelta": 0,
           "unlocks": ["claim_kinship", "claim_rigged"],
           "risk": "low",
+          "expression": "happy",
           "reveals": {
             "documents": ["doc_registration"]
           }
@@ -36,6 +38,7 @@
           "trustDelta": -1,
           "unlocks": ["claim_ghost"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "choices": [
               {
@@ -58,21 +61,24 @@
           "reply": "May ginawa naman, iho. May semento mula sa highway hanggang sa tulay, mga isang kilometro siguro. Pero pagtawid mo ng tulay, putik na ulit hanggang sa palayan. Mula Hunyo, wala nang trabahador na bumalik.",
           "trustDelta": 1,
           "unlocks": ["claim_ghost", "claim_overpaid"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Ask how the unfinished road affects the farmers",
           "reply": "Tuwing umuulan, hindi makadaan ang kuliglig. Pasan-pasan namin ang sako ng palay hanggang sa tulay. Minsan nabubulok na lang. Sabi ng mga taga-munisipyo, bayad na raw ang contractor, pero ang kalsada, bitin pa rin.",
           "trustDelta": 1,
           "unlocks": ["claim_overpaid"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Pressure him to say on record that the mayor stole the money",
           "reply": "Hoy, wala akong sinabing ganyan! Ang alam ko lang, hindi tapos ang kalsada. Huwag n'yo akong idamay sa pulitika, may loan pa ako sa kooperatiba ng munisipyo.",
           "trustDelta": -2,
           "unlocks": ["claim_overpaid"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "defensive"
         }
       ]
     },
@@ -89,6 +95,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_overpaid"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "documents": ["doc_voucher"]
           }
@@ -98,14 +105,16 @@
           "reply": "Sa papel, malinis. Naka-post sa PhilGEPS, may BAC resolution. Pero isa lang ang nag-submit ng bid, at alam ng lahat kung kanino ang kumpanya. Hindi ko masasabing niluto, pero hindi rin ako magtataka.",
           "trustDelta": 0,
           "unlocks": ["claim_rigged"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Ask him to go on record with his name",
           "reply": "Hindi puwede, pare. May dalawa akong anak na nag-aaral. Kapag lumabas ang pangalan ko, bukas wala na akong trabaho. Kung hindi n'yo ako kayang protektahan, tapos na ang usapan natin.",
           "trustDelta": -2,
           "unlocks": ["claim_overpaid"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "nervous"
         }
       ]
     },
@@ -120,21 +129,24 @@
           "reply": "Ghost project? Sino'ng nagsabi n'yan, si Konsehal? Puntahan n'yo, may 1.2 kilometrong semento doon. Natigil lang kami dahil sa tag-ulan at kulang ang supply ng semento. Tatapusin namin 'yan bago mag-Disyembre.",
           "trustDelta": 1,
           "unlocks": ["claim_ghost", "claim_overpaid"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         },
         {
           "angle": "Ask about his relationship with the mayor",
           "reply": "Oo, bayaw ko si Mayor. Kapatid niya ang asawa ko, hindi ko itinatago 'yan. Pero dumaan kami sa public bidding, may BAC resolution. Kung kami lang ang nag-bid, kasalanan ba namin na walang ibang interesado?",
           "trustDelta": 0,
           "unlocks": ["claim_kinship", "claim_rigged"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         },
         {
           "angle": "Ask how much he paid to win the contract",
           "reply": "Bastos ka, ah! Wala akong binayaran kahit kanino. Tapos na ang interview na 'to. Kausapin mo na lang ang abogado ko.",
           "trustDelta": -2,
           "unlocks": ["claim_rigged"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "defensive"
         }
       ]
     },
@@ -151,6 +163,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_overpaid", "claim_ghost"],
           "risk": "low",
+          "expression": "neutral",
           "reveals": {
             "documents": ["doc_aom"]
           }
@@ -160,7 +173,8 @@
           "reply": "Kasama 'yan sa sinisilip namin. Isa lang ang bidder, at kung kamag-anak nga ng mayor ang may-ari, may tanong 'yan sa ilalim ng procurement law. Pero hindi pa tapos ang review. Huwag n'yo munang isulat na niluto; wala pa kaming finding.",
           "trustDelta": 0,
           "unlocks": ["claim_rigged", "claim_kinship"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Ask about the viral photo of the empty road",
@@ -168,6 +182,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_ghost"],
           "risk": "low",
+          "expression": "happy",
           "hidden": true
         }
       ]

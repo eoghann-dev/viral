@@ -18,7 +18,8 @@
           "reply": "May nagpadala sa akin ng picture: mga kahon ng DSWD family food pack na naka-display sa isang tindahan, ₱350 isa! Sino pa ba ang may hawak ng relief goods sa barangay? Si Kapitan! Kaya ayun, ipinost ko.",
           "trustDelta": 1,
           "unlocks": ["claim_sold", "claim_captain"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         },
         {
           "angle": "Ask whether he asked the captain for his side",
@@ -26,6 +27,7 @@
           "trustDelta": -1,
           "unlocks": ["claim_captain"],
           "risk": "low",
+          "expression": "defensive",
           "reveals": {
             "choices": [
               {
@@ -41,6 +43,7 @@
           "trustDelta": 0,
           "unlocks": ["claim_sold"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "npcs": ["npc_carmen"]
           }
@@ -61,6 +64,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_sold", "claim_tanod", "claim_captain"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "npcs": ["npc_salazar"],
             "documents": ["doc_receipt"]
@@ -71,14 +75,16 @@
           "reply": "Nakita ko 'yung tatak ng DSWD... Oo na, alam ko. Pero akala ko talaga sobra na. Ibabalik ko na lahat ng hindi pa nabebenta, promise.",
           "trustDelta": 0,
           "unlocks": ["claim_sold"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Warn her she could be charged unless she names everyone involved",
           "reply": "Ay, Diyos ko, huwag naman! Wala akong ibang alam, si Ernie lang. Bakit ako ang tinatakot n'yo? Ako na nga ang nagsasabi ng totoo.",
           "trustDelta": -2,
           "unlocks": ["claim_tanod"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "nervous"
         }
       ]
     },
@@ -94,14 +100,16 @@
           "reply": "Sige na, ako 'yon. Pero sobra naman talaga 'yon! Lahat ng nasa listahan, nabigyan na. Nabubulok lang sa bodega. Walang alam si Kap dito, ako lang.",
           "trustDelta": 1,
           "unlocks": ["claim_tanod", "claim_sold", "claim_captain", "claim_shortage"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         },
         {
           "angle": "Ask why he didn't report the extra packs",
           "reply": "Ewan ko... Gipit lang ako, pare. Nasira ang bubong ng bahay namin sa bagyo, may sakit pa ang nanay ko. Alam kong mali. Hindi ko na itatanggi.",
           "trustDelta": 0,
           "unlocks": ["claim_tanod"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         }
       ]
     },
@@ -117,6 +125,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_captain", "claim_tanod"],
           "risk": "low",
+          "expression": "defensive",
           "reveals": {
             "documents": ["doc_cctv"]
           }
@@ -126,14 +135,16 @@
           "reply": "Oo. Kumpleto ang listahan, may pirma ang bawat pamilya. Kung may nagsasabing wala silang natanggap, baka hindi sila rehistrado sa evacuation center.",
           "trustDelta": 0,
           "unlocks": ["claim_shortage"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Ask whether he will file charges against the tanod",
           "reply": "Nagsampa na kami ng reklamo sa pulis kaninang umaga. Suspendido na rin siya. Hindi ko pagtatakpan kahit sino, kahit tauhan ko pa.",
           "trustDelta": 1,
           "unlocks": ["claim_tanod"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         }
       ]
     },
@@ -148,21 +159,24 @@
           "reply": "Wala, iho. Tatlong araw kami sa evacuation center, lugaw lang ang kinakain namin. Pinapirma pa kami sa listahan, pero ubos na raw ang food pack. Hindi lang kami; marami pa kaming ganoon.",
           "trustDelta": 1,
           "unlocks": ["claim_shortage"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask what she heard about who sold the goods",
           "reply": "Sabi-sabi lang sa evacuation center, si Kap daw. Pero ewan ko, wala naman akong nakita. Ayokong magbintang ng hindi ko alam.",
           "trustDelta": 0,
           "unlocks": ["claim_captain"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Ask to photograph her hungry children for the front page",
           "reply": "Ay, huwag na. Nakakahiya. Ayoko ng picture ng mga anak ko na ganito ang itsura. Isulat n'yo na lang ang kuwento namin.",
           "trustDelta": -2,
           "unlocks": ["claim_shortage"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "nervous"
         }
       ]
     },
@@ -178,7 +192,8 @@
           "reply": "Limandaang family food pack ang na-deliver namin sa Bagong Pag-asa. Ayon sa liquidation ng barangay, 460 ang naipamigay. Ang 40, hindi maipaliwanag, at 'yon ang nakita sa tindahan. May kopya ng bodega inventory sa records.",
           "trustDelta": 1,
           "unlocks": ["claim_sold"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         },
         {
           "angle": "Ask whether evacuees really went without food packs",
@@ -186,6 +201,7 @@
           "trustDelta": 0,
           "unlocks": ["claim_shortage"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "documents": ["doc_hotline"]
           }
@@ -196,6 +212,7 @@
           "trustDelta": 0,
           "unlocks": ["claim_captain"],
           "risk": "low",
+          "expression": "neutral",
           "hidden": true
         }
       ]

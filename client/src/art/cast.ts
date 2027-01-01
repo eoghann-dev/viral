@@ -1,6 +1,8 @@
+import type { DialogueChoice, Expression } from '@viral/engine';
+
 /**
- * How each character looks (presentation only; the scenario schema has no art
- * fields). One appearance drives both the 2D interview portrait and the 3D
+ * How each character looks (presentation only; the scenario schema sets no art
+ * beyond each reply's expression, T-031). One appearance drives both the 2D interview portrait and the 3D
  * figure, so a source looks the same everywhere. Placeholder art drawn in code;
  * the team's own art can replace it per character later.
  */
@@ -31,7 +33,8 @@ export type Outfit = 'shirt' | 'polo' | 'blazer' | 'uniform' | 'apron';
 export type Headwear = 'none' | 'cap' | 'helmet';
 export type Accessory = 'none' | 'amulet' | 'necklace' | 'badge' | 'earrings';
 export type FacialHair = 'none' | 'mustache' | 'beard';
-export type Expression = 'neutral' | 'smile' | 'worried' | 'annoyed';
+/** The four expressions (T-031), shared with the scenario schema. */
+export type { Expression };
 
 export interface Appearance {
   readonly skin: string;
@@ -455,13 +458,12 @@ export function appearanceFor(npcId: string): Appearance {
   };
 }
 
-/** The face to show after a reply: pleased, put out, or uneasy (a risky question). */
+/**
+ * The face to show with a reply: the one the scenario sets for it (T-031).
+ * Missing means neutral, so old scenarios load and look as authored.
+ */
 export function expressionAfter(
-  choice: { trustDelta: number; risk: string } | undefined,
+  choice: Pick<DialogueChoice, 'expression'> | undefined,
 ): Expression {
-  if (!choice) return 'neutral';
-  if (choice.risk.toLowerCase() !== 'low') return 'worried';
-  if (choice.trustDelta > 0) return 'smile';
-  if (choice.trustDelta < 0) return 'annoyed';
-  return 'neutral';
+  return choice?.expression ?? 'neutral';
 }

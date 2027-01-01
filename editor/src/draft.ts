@@ -29,6 +29,8 @@ export interface DraftChoice {
   hidden: boolean | undefined;
   /** Keys of the NPCs, documents, and dialogue choices this choice reveals (T-021). */
   reveals: string[];
+  /** The source's expression for the reply (T-031); '' means not set. */
+  expression: string;
 }
 
 export interface DraftNpc {
@@ -153,6 +155,7 @@ export function newChoice(): DraftChoice {
     risk: 'low',
     hidden: undefined,
     reveals: [],
+    expression: '',
   };
 }
 
@@ -287,6 +290,7 @@ export function draftFromScenario(scenario: Scenario): ScenarioDraft {
         risk: choice.risk,
         hidden: choice.hidden,
         reveals: revealKeys(choice),
+        expression: choice.expression ?? '',
       })),
     })),
     documents: scenario.documents.map((doc) => ({
@@ -395,6 +399,7 @@ export function draftToJson(draft: ScenarioDraft): Record<string, unknown> {
             risk: choice.risk,
             hidden: choice.hidden,
             reveals: reveals(choice),
+            expression: choice.expression === '' ? undefined : choice.expression,
           }),
         ),
       }),

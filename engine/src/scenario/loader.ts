@@ -7,6 +7,7 @@
  * a `ScenarioValidationError`, or `validateScenario` returns the issues.
  */
 import {
+  EXPRESSIONS,
   RELIABILITIES,
   STANCES,
   TRUTH_STATUSES,
@@ -280,11 +281,17 @@ function readDialogue(r: Reader, input: unknown, path: string): DialogueChoice {
     risk: r.string(obj, 'risk', path),
   };
   return withOptional(
-    withOptional(choice, 'hidden', r.optionalBoolean(obj, 'hidden', path)),
-    'reveals',
-    obj['reveals'] === undefined
+    withOptional(
+      withOptional(choice, 'hidden', r.optionalBoolean(obj, 'hidden', path)),
+      'reveals',
+      obj['reveals'] === undefined
+        ? undefined
+        : readReveals(r, obj['reveals'], fieldPath(path, 'reveals')),
+    ),
+    'expression',
+    obj['expression'] === undefined
       ? undefined
-      : readReveals(r, obj['reveals'], fieldPath(path, 'reveals')),
+      : r.checkOneOf(obj['expression'], fieldPath(path, 'expression'), EXPRESSIONS),
   );
 }
 

@@ -84,6 +84,7 @@ export function playerView(scenario: Scenario, round: RoundState): PlayerView {
           risk: choice.risk,
           ...hidden,
           ...(choice.reveals ? { reveals: choice.reveals } : {}),
+          ...(choice.expression ? { expression: choice.expression } : {}),
         };
       }),
     }));

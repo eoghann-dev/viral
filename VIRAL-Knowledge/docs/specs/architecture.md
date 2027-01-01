@@ -34,7 +34,7 @@ Root scripts: `dev` / `dev:client`, `dev:editor`, `build` (client and editor), `
 ## Data Model
 
 - **Scenario:** NPCs, documents, claims, and publish options.
-- **NPC:** id, name, reliability (`LOW`/`MEDIUM`/`HIGH`), interview slots, optional `exclusive` (1v1) and `anonymous` (speaks only on condition of anonymity; relying on them alone raises an ethics warning) flags, and dialogue choices with angle, reply, trust delta, unlocked claims, and risk (any value other than `low` raises an ethics warning when the choice was asked).
+- **NPC:** id, name, reliability (`LOW`/`MEDIUM`/`HIGH`), interview slots, optional `exclusive` (1v1) and `anonymous` (speaks only on condition of anonymity; relying on them alone raises an ethics warning) flags, and dialogue choices with angle, reply, trust delta, unlocked claims, risk (any value other than `low` raises an ethics warning when the choice was asked), and an optional `expression` for the reply (`neutral`/`happy`/`nervous`/`defensive`; missing means neutral; presentation only, T-031).
 - **Document:** id, title, text, strength (1-3), and stance map.
 - **Claim:** id, text, ground-truth status (`TRUE`/`FALSE`/`CONTESTED`), evidence references (source id, stance, strength), and verification-required flag.
 - **PublishOption:** headline and claim ids.

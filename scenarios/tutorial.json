@@ -18,14 +18,16 @@
           "reply": "It's cancelled! Everyone in the group chat is saying so. Someone posted that the field is flooded.",
           "trustDelta": 1,
           "unlocks": ["claim_cancelled"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         },
         {
           "angle": "Ask where the news came from",
           "reply": "Honestly? A screenshot of a screenshot. Coach Dante was talking about moving it to Saturday, I think. Ask him.",
           "trustDelta": 0,
           "unlocks": ["claim_moved"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         }
       ]
     },
@@ -40,14 +42,16 @@
           "reply": "It's not cancelled. The field is too wet this week, so we moved it to Saturday, seven in the morning.",
           "trustDelta": 1,
           "unlocks": ["claim_moved"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         },
         {
           "angle": "Ask who made the decision",
           "reply": "The principal signed off on it. There's a memo; the records desk should have a copy.",
           "trustDelta": 0,
           "unlocks": [],
-          "risk": "low"
+          "risk": "low",
+          "expression": "neutral"
         }
       ]
     },
@@ -62,7 +66,8 @@
           "reply": "The fun run moves to Saturday at 7 a.m. because of the rain. Nothing is cancelled. The memo went out this morning.",
           "trustDelta": 1,
           "unlocks": ["claim_moved"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         }
       ]
     }

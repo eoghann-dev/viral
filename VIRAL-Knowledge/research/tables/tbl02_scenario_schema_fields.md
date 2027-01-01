@@ -43,6 +43,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | `risk` | string | Yes | Risk marker used for ethics warnings and scenario balancing (e.g., low, medium, high). | `"medium"` |
 | `hidden` | boolean | No | The question is not offered until another dialogue choice reveals it (`reveals.choices`); the loader rejects a hidden choice that nothing reveals (added in T-021). | `true` |
 | `reveals` | object | No | What asking this choice reveals (added in T-021): `npcs` (NPC ids), `documents` (document ids), and `choices` (`{ "npcId", "choiceIndex" }`, a question of this or another NPC), each optional. Every target must exist and be `hidden`. | `{ "npcs": ["npc_nena"], "choices": [{ "npcId": "npc_jasmine", "choiceIndex": 2 }] }` |
+| `expression` | string | No | The source's face while giving this reply (added in T-031): `neutral`, `happy`, `nervous`, or `defensive`. Missing means `neutral`, so older scenarios load unchanged; any other value is rejected. Presentation only: it never changes trust, claims, or the score. | `"nervous"` |
 
 ## 2.3 Document
 

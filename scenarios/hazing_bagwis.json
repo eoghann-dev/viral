@@ -18,7 +18,8 @@
           "reply": "Patay na raw 'yung bata, pare! Pinagtatakpan lang ng Bagwis. Dalawampu raw ang pumalo sa kanya. Matagal na naming alam na ganyan sila. Isulat mo 'yan!",
           "trustDelta": 1,
           "unlocks": ["claim_dead", "claim_hazing"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "happy"
         },
         {
           "angle": "Ask how he knows the freshman died",
@@ -26,6 +27,7 @@
           "trustDelta": -1,
           "unlocks": ["claim_dead"],
           "risk": "low",
+          "expression": "defensive",
           "reveals": {
             "choices": [
               {
@@ -48,7 +50,8 @@
           "reply": "Sabado po ng gabi, nag-text si Carlo na may 'final rites' daw sila sa isang resort sa labas ng bayan. Linggo ng madaling-araw, nasa ER na siya. Buhay po siya, nakausap ko pa ang kuya niya. Pero hindi raw siya makalakad sa dami ng pasa sa hita.",
           "trustDelta": 1,
           "unlocks": ["claim_hospital", "claim_dead", "claim_hazing"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask whether the freshman ever talked about the fraternity",
@@ -56,6 +59,7 @@
           "trustDelta": 0,
           "unlocks": ["claim_hazing"],
           "risk": "low",
+          "expression": "nervous",
           "reveals": {
             "npcs": ["npc_neophyte"]
           }
@@ -65,7 +69,8 @@
           "reply": "Hindi ko po ibibigay 'yan. Ayaw ni Carlo na kumalat ang picture niya. Pati pamilya niya, hindi pa handang magsalita. Ang hirap na nga ng pinagdadaanan nila.",
           "trustDelta": -2,
           "unlocks": ["claim_hospital"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "defensive"
         }
       ]
     },
@@ -82,21 +87,24 @@
           "reply": "Huwag n'yo po akong papangalanan, takot ako sa kanila. Kasama ako hanggang hatinggabi, tapos tumakas ako. Pinalo kami ng paddle, isa-isa. Si Carlo ang pinakamaraming palo dahil hindi raw siya umiiyak. Hindi po outing 'yon.",
           "trustDelta": 1,
           "unlocks": ["claim_hazing"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask whether the university was told about the activity",
           "reply": "Wala pong alam ang school. Sabi ng masters, sikreto lang daw, kasi kapag nalaman, sususpendihin ang frat. Pinapatay pa namin ang phone pagdating sa resort.",
           "trustDelta": 0,
           "unlocks": ["claim_permit"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "nervous"
         },
         {
           "angle": "Ask him to name the members who hit them",
           "reply": "Ayoko po. Kapag lumabas ang mga pangalan galing sa akin, malalaman nilang ako. Sa pulis na lang po ako magsasalita kapag handa na ako.",
           "trustDelta": -2,
           "unlocks": ["claim_hazing"],
-          "risk": "high"
+          "risk": "high",
+          "expression": "nervous"
         }
       ]
     },
@@ -112,6 +120,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_hazing", "claim_hospital"],
           "risk": "low",
+          "expression": "defensive",
           "reveals": {
             "documents": ["doc_resort"]
           }
@@ -121,14 +130,16 @@
           "reply": "Hindi naman kailangan; outing lang 'yon, hindi initiation. Hindi ko hawak ang lahat ng papeles sa Office of Student Affairs. Tanungin n'yo na lang sila.",
           "trustDelta": 0,
           "unlocks": ["claim_permit"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         },
         {
           "angle": "Ask to talk to the members who were at the resort",
           "reply": "Hindi na kailangan. Ang abogado na namin ang sasagot sa susunod n'yong tanong. Tapos na tayo.",
           "trustDelta": -1,
           "unlocks": ["claim_hazing"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         }
       ]
     },
@@ -145,6 +156,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_hospital", "claim_dead"],
           "risk": "low",
+          "expression": "neutral",
           "reveals": {
             "documents": ["doc_medicolegal"]
           }
@@ -154,7 +166,8 @@
           "reply": "Hindi ako ang doktor, at hindi ko puwedeng ilabas 'yan. Ang masasabi ko lang, sinusunod namin ang protocol: kapag kahina-hinala ang pinsala, ipinapaalam namin sa pulis. Sila na ang magsasabi kung ano ang nangyari.",
           "trustDelta": 0,
           "unlocks": ["claim_hazing"],
-          "risk": "low"
+          "risk": "low",
+          "expression": "defensive"
         },
         {
           "angle": "Ask whether the patient is alive",
@@ -162,6 +175,7 @@
           "trustDelta": 1,
           "unlocks": ["claim_dead"],
           "risk": "low",
+          "expression": "nervous",
           "hidden": true
         }
       ]

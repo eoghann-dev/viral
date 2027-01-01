@@ -1,5 +1,13 @@
 import { loadScenario, parseScenario } from '@viral/engine';
+import ayuda from '@viral/scenarios/ayuda_bagong_pagasa.json';
+import fire from '@viral/scenarios/fire_talahiban.json';
+import ghost from '@viral/scenarios/ghost_malinis.json';
+import hazing from '@viral/scenarios/hazing_bagwis.json';
+import missing from '@viral/scenarios/missing_dorm.json';
 import mvp from '@viral/scenarios/mvp.json';
+import rice from '@viral/scenarios/plastic_rice.json';
+import putok from '@viral/scenarios/putok_sta_elena.json';
+import tutorial from '@viral/scenarios/tutorial.json';
 import { describe, expect, it } from 'vitest';
 import {
   draftFromScenario,
@@ -45,6 +53,9 @@ function authoredDraft(): ScenarioDraft {
   draft.publishOptions.push(option);
   return draft;
 }
+
+/** Every scenario the game ships, the tutorial included. */
+const SHIPPED = [mvp, tutorial, fire, ghost, putok, ayuda, missing, rice, hazing];
 
 describe('Editor round trip on scenarios/mvp.json', () => {
   it('import → export → ScenarioLoader gives an equal Scenario', () => {
@@ -139,6 +150,34 @@ describe('Editor validation and export', () => {
     expect(draftToJson(draft)['npcs']).toEqual([
       expect.objectContaining({ exclusive: false, anonymous: true }),
     ]);
+  });
+});
+
+describe('Editor expressions (T-031)', () => {
+  it('exports each expression picked for a reply, and leaves an unset one out', () => {
+    const draft = authoredDraft();
+    const choice = draft.npcs[0]!.dialogue[0]!;
+    expect(choice.expression).toBe('');
+    expect(draftToJson(draft)['npcs']).toEqual([
+      expect.objectContaining({ dialogue: [expect.not.objectContaining({ expression: '' })] }),
+    ]);
+    for (const expression of ['neutral', 'happy', 'nervous', 'defensive'] as const) {
+      choice.expression = expression;
+      const exported = exportScenario(draft);
+      if (!exported.ok) throw new Error(JSON.stringify(exported.issues));
+      expect(parseScenario(exported.text).npcs[0]!.dialogue[0]!.expression).toBe(expression);
+    }
+  });
+
+  it('round-trips the expression of every reply in every shipped scenario', () => {
+    for (const file of SHIPPED) {
+      const scenario = loadScenario(file);
+      const exported = exportScenario(draftFromScenario(scenario));
+      if (!exported.ok) throw new Error(JSON.stringify(exported.issues));
+      const expressions = (s: typeof scenario) =>
+        s.npcs.map((npc) => npc.dialogue.map((choice) => choice.expression));
+      expect(expressions(parseScenario(exported.text))).toEqual(expressions(scenario));
+    }
   });
 });
 
