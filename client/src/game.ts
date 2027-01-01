@@ -34,6 +34,7 @@ import { renderRoundLayout, type HudActions, type HudPlace } from './ui/hud';
 import { resetStamps } from './ui/claims';
 import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from './ui/graphics';
 import { openPauseDialog } from './ui/pause';
+import { sound } from './audio/sound';
 import type { NewsroomScene } from './scene/newsroomScene';
 import { renderTutorialNote, TUTORIAL_ID, tutorialNote } from './tutorial';
 import { MultiplayerFlow, type DuelLink, type DuelStart } from './multiplayer';
@@ -231,6 +232,7 @@ export class Game {
     this.show(
       renderBrief(this.scenario, () => {
         this.inRound = true;
+        sound.setAmbience(true);
         this.startClock();
         this.showNewsroom();
       }),
@@ -359,6 +361,7 @@ export class Game {
   /** Shows the reply and what it revealed (after a local or a duel question). */
   private afterAsk(npcId: string, choiceIndex: number, reply: string, revealed: Revealed): void {
     this.lastReplies.set(npcId, { choiceIndex, reply });
+    sound.play('typewriter', { length: reply.length });
     this.lastReveal = { npcId, revealed };
     this.newQuestions.delete(`${npcId}#${choiceIndex}`);
     for (const c of revealed.choices) this.newQuestions.add(`${c.npcId}#${c.choiceIndex}`);
@@ -394,6 +397,7 @@ export class Game {
   private showDocument(documentId: string, from: 'desk' | 'board'): void {
     const doc = this.scenario.documents.find((d) => d.id === documentId);
     if (!doc || !this.round.documents.includes(documentId)) return;
+    sound.play('folder');
     this.showInRound('viewer', () =>
       renderDocumentViewer({
         scenario: this.scenario,
@@ -416,6 +420,7 @@ export class Game {
           const result = crossReference(this.scenario, this.round, claimId);
           if (!result.ok) return;
           this.round = result.state;
+          sound.play('pin');
           this.showBoard({ claimId, claimState: result.claimState });
         },
         onResolve: (claimId, side) => {
@@ -423,6 +428,7 @@ export class Game {
           const result = resolveContradiction(this.scenario, this.round, claimId, side);
           if (!result.ok) return;
           this.round = result.state;
+          sound.play('pin');
           this.showBoard();
         },
         onOpenDocument: (documentId) => this.showDocument(documentId, 'board'),
@@ -481,6 +487,7 @@ export class Game {
     }
     const evidence = evidenceOf(this.round);
     this.endRound();
+    sound.play('print');
     this.show(
       renderResults({
         scenario: this.full,
@@ -571,6 +578,7 @@ export class Game {
     if (this.duel) {
       // The duel clock is the server's: the dialog does not stop it.
       this.paused = true;
+      sound.setAmbience(false);
       openPauseDialog({
         graphics: this.graphicsSetting(),
         round: {
@@ -582,11 +590,15 @@ export class Game {
             this.leaveDuel();
           },
         },
-        onClose: () => (this.paused = false),
+        onClose: () => {
+          this.paused = false;
+          if (this.inRound) sound.setAmbience(true);
+        },
       });
       return;
     }
     this.paused = true;
+    sound.setAmbience(false);
     this.stopClock();
     updateClocks(this.root, this.round.timeRemaining, true);
     openPauseDialog({
@@ -610,11 +622,13 @@ export class Game {
     if (!this.paused) return;
     this.paused = false;
     updateClocks(this.root, this.round.timeRemaining);
+    if (this.inRound) sound.setAmbience(true);
     if (this.inRound && this.round.timeRemaining > 0) this.startClock();
   }
 
   private endRound(): void {
     this.inRound = false;
+    sound.setAmbience(false);
     this.stopClock();
   }
 
@@ -657,6 +671,7 @@ export class Game {
     this.setTitle();
     // Both clocks started on the server: the brief shows the tip while it runs.
     this.inRound = true;
+    sound.setAmbience(true);
     this.startClock();
     this.show(renderBrief(this.scenario, () => this.showNewsroom()));
   }
@@ -715,8 +730,10 @@ export class Game {
           case 'request-document':
             return this.showDocument(outcome.documentId, 'desk');
           case 'cross-reference':
+            sound.play('pin');
             return this.showBoard({ claimId: outcome.claimId, claimState: outcome.claimState });
           case 'resolve':
+            sound.play('pin');
             return this.showBoard();
         }
         return;
@@ -742,6 +759,7 @@ export class Game {
       case 'time-up':
         return this.duelDone('time-up');
       case 'filed':
+        sound.play('print');
         return this.duelDone('filed');
       case 'opponent-filed':
         duel.opponentFiled = true;

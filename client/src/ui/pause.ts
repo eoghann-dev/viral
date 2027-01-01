@@ -1,5 +1,7 @@
 import { formatTime } from './clock';
 import type { GraphicsQuality } from './graphics';
+import { sound } from '../audio/sound';
+import type { SoundSettings } from '../audio/settings';
 
 export interface PauseView {
   /** Present while a round is running: the dialog then pauses it. */
@@ -70,7 +72,7 @@ export function openPauseDialog(view: PauseView): HTMLDialogElement {
 
   const settingsHeading = document.createElement('h3');
   settingsHeading.textContent = view.round ? 'Settings' : 'Game settings';
-  dialog.append(settingsHeading, graphicsSetting(view.graphics));
+  dialog.append(settingsHeading, graphicsSetting(view.graphics), soundSetting());
   if (!view.round) dialog.append(button('Close', 'primary', close));
 
   // Esc fires `cancel` on a modal dialog: treat it as Resume/Close.
@@ -117,6 +119,70 @@ function graphicsSetting(graphics: PauseView['graphics']): HTMLFieldSetElement {
     note.textContent = ` ${hint}`;
     text.append(name, note);
     row.append(input, text);
+    fieldset.append(row);
+  }
+  return fieldset;
+}
+
+const VOLUMES: readonly [keyof Omit<SoundSettings, 'muted'>, string][] = [
+  ['master', 'Master volume'],
+  ['effects', 'Effects'],
+  ['ambience', 'Newsroom ambience'],
+];
+
+/** Sound (T-026): a mute toggle and three volume sliders, saved as they change. */
+function soundSetting(): HTMLFieldSetElement {
+  const fieldset = document.createElement('fieldset');
+  fieldset.className = 'setting setting-sound';
+  const legend = document.createElement('legend');
+  legend.textContent = 'Sound';
+  fieldset.append(legend);
+
+  const muteRow = document.createElement('div');
+  muteRow.className = 'setting-option';
+  const mute = document.createElement('input');
+  mute.type = 'checkbox';
+  mute.id = 'sound-muted';
+  mute.checked = sound.current.muted;
+  mute.addEventListener('change', () => sound.update({ ...sound.current, muted: mute.checked }));
+  const muteLabel = document.createElement('label');
+  muteLabel.htmlFor = mute.id;
+  const muteName = document.createElement('strong');
+  muteName.textContent = 'Mute';
+  muteLabel.append(muteName);
+  muteRow.append(mute, muteLabel);
+  fieldset.append(muteRow);
+
+  for (const [key, label] of VOLUMES) {
+    const id = `sound-${key}`;
+    const row = document.createElement('div');
+    row.className = 'setting-volume';
+    const text = document.createElement('label');
+    text.htmlFor = id;
+    text.textContent = label;
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.id = id;
+    slider.min = '0';
+    slider.max = '100';
+    slider.step = '5';
+    slider.value = String(Math.round(sound.current[key] * 100));
+    const value = document.createElement('output');
+    value.htmlFor.add(id);
+    const show = () => {
+      value.textContent = `${slider.value}%`;
+      slider.setAttribute('aria-valuetext', `${slider.value} percent`);
+    };
+    show();
+    slider.addEventListener('input', () => {
+      show();
+      sound.update({ ...sound.current, [key]: Number(slider.value) / 100 });
+    });
+    // A sample at the new level once the slider is let go.
+    slider.addEventListener('change', () => {
+      if (key !== 'ambience') sound.play('pin');
+    });
+    row.append(text, slider, value);
     fieldset.append(row);
   }
   return fieldset;

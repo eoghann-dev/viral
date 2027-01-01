@@ -36,6 +36,20 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-023 | Newspaper UI: front-page Publish and Results       | Done        | T-015        | 2026-12-30 |
 | T-024 | Newspaper look for the other screens               | Done        | T-023        | 2026-12-30 |
 | T-025 | Main menu, Singleplayer, tutorial, sepia palette   | Done        | T-024        | 2026-12-30 |
+| T-026 | Sound effects, ambience, and volume                | In Progress | T-025        |            |
+| T-027 | Stamp slam and new-lead cards                      | Todo        | T-025        |            |
+| T-028 | Typewriter dialogue and paper transitions          | Todo        | T-025        |            |
+| T-029 | Deadline pressure in the last two minutes          | Todo        | T-026        |            |
+| T-030 | Paper you hold, a colourful world                  | Todo        | T-025        |            |
+| T-031 | Source expressions per reply                       | Todo        | T-025        |            |
+| T-032 | Interview as a scene                               | Todo        | T-030, T-031 |            |
+| T-033 | Red-string Fact-Check Board                        | Todo        | T-027        |            |
+| T-034 | Results sequence: press, grade, count-up           | Todo        | T-026, T-027 |            |
+| T-035 | Rumour feed during the round                       | Todo        | T-030        |            |
+| T-036 | Reader reactions after publishing                  | Todo        | T-034, T-035 |            |
+| T-037 | Diegetic HUD: wall clock, notepad, stars           | Todo        | T-030        |            |
+| T-038 | Desk objects replace the screen tabs               | Todo        | T-037        |            |
+| T-039 | Reporter career: press pass and badges             | Todo        | T-034        |            |
 
 ---
 
@@ -447,3 +461,208 @@ Requested by the user (2026-12-30): a main menu modelled on a circled newspaper 
 - [x] Engine tests play the tutorial to a documented story and show the rumour costs a retraction; all scenarios play through with no console errors.
 
 **Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above).
+
+---
+
+## Game-feel phase (T-026 to T-039)
+
+Requested by the user (2027-01-01) after a design review: the round reads as a styled website, not a game. These tickets add sound, motion, reactions, and in-world controls. They do not change the claim rules or the scorer except where a ticket says so.
+
+Rules for every ticket in this phase:
+
+- Every animation respects `prefers-reduced-motion` (it is shortened or replaced by a fade) and can be skipped by a click or key press.
+- Keyboard use and accessible labels stay at least as good as before; an in-world control always has a keyboard path and a text label for screen readers.
+- The Low graphics setting stays at a steady 60 fps on the lab PC; all assets are bundled, so the game still plays offline (NFR 6).
+- The ethics and verification feedback (warnings, claim-by-claim ground truth) stays visible; it moves into the scene, it is not removed.
+- All scenarios, the tutorial, and a 1v1 duel play through with no console errors.
+
+---
+
+## T-026 · Sound effects, ambience, and volume
+
+**Blocked by:** T-025
+**Read first:** docs/specs/requirements.md (NFR 3, NFR 6); docs/specs/decisions.md (Offline play)
+
+**Acceptance criteria**
+- [ ] Sounds play for: typing dialogue, a claim stamp landing, opening a folder, pinning to the board, sending to print, and a button press; a quiet newsroom ambience loops during a round.
+- [ ] Every sound is free to use (CC0 or self-made), its source and licence recorded in a credits file, and it is cached by the service worker so it plays offline.
+- [ ] Settings has Master, Effects, and Ambience volume and a Mute toggle, saved between visits; Pause silences the ambience.
+- [ ] No sound plays before the player's first click (browser autoplay rules) and no console errors appear when audio is blocked.
+- [ ] The total added download stays under 1 MB.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Sounds are synthesized in code (docs/specs/decisions.md, Sound); awaiting a listening check in the browser before Done.
+
+---
+
+## T-027 · Stamp slam and new-lead cards
+
+**Blocked by:** T-025
+**Read first:** docs/specs/requirements.md (F13); docs/specs/decisions.md (One palette, desk HUD, and claim stamps; Choices that unlock dialogue, NPCs, and documents)
+
+**Acceptance criteria**
+- [ ] When a claim's state changes, a large stamp slams down over the claim in the centre of the screen (with a short shake and the stamp sound if T-026 is done), then shrinks into the sidebar.
+- [ ] When a reply reveals a source, a document, or a follow-up question, a "New lead" card slides in showing what was unlocked (the source's caricature, the folder, or the question) and is dismissed by click or key.
+- [ ] Several changes from one action queue one after another instead of overlapping.
+- [ ] The claim-state colours and names are unchanged (F13).
+
+---
+
+## T-028 · Typewriter dialogue and paper transitions
+
+**Blocked by:** T-025
+**Read first:** docs/specs/decisions.md (Newspaper look for every screen)
+
+**Acceptance criteria**
+- [ ] NPC replies type out letter by letter, pausing briefly at sentence ends; a click or key shows the whole reply at once; question choices appear only after the reply is shown.
+- [ ] Screen reader users get the full reply at once (a live region), not letter by letter.
+- [ ] Moving between screens uses paper motion instead of an instant swap: the memo slides in, folders open, the corkboard swings in, the front page drops onto the desk.
+- [ ] A Text speed setting (Slow, Normal, Instant) is saved between visits.
+
+---
+
+## T-029 · Deadline pressure in the last two minutes
+
+**Blocked by:** T-026
+**Read first:** docs/specs/requirements.md (F12); docs/specs/architecture.md (RoundController)
+
+**Acceptance criteria**
+- [ ] Below 2:00 the deadline turns red and pulses, a clock tick starts and gets faster, and the newsroom lighting warms.
+- [ ] At 1:00 and 0:30 the editor's note shows a short shout from the editor ("Where's my copy?"), unless the player is on the Publish screen.
+- [ ] The effects stop on Pause and on Publish; the timer itself and its rules are unchanged (engine tests still pass untouched).
+- [ ] In a duel the same cues follow the server's clock.
+
+---
+
+## T-030 · Paper you hold, a colourful world
+
+**Blocked by:** T-025
+**Read first:** PROJECT.md (Constraints); docs/specs/requirements.md (NFR 5, F13); assets/moodboard.png
+
+**Acceptance criteria**
+- [ ] decisions.md records the rule: things the player holds (memo, folders, notepad, index cards, front page) stay sepia paper; the world (room, backgrounds, clothing) uses the saturated colours of the palette. NFR 5 is updated to match.
+- [ ] The palette stays within 5–8 scene colours plus one interaction accent, listed in decisions.md with their values; claim-state colours are unchanged.
+- [ ] The page behind the round screens is the newsroom world (wall, desk, or room colour), not a paper texture, so paper UI stands out against it.
+- [ ] Text on paper and on the world meets WCAG AA contrast (4.5:1 for body text).
+- [ ] Before/after screenshots at 1366 and 390 wide are saved under `assets/audit/`.
+
+---
+
+## T-031 · Source expressions per reply
+
+**Blocked by:** T-025
+**Read first:** research/tables/tbl02_scenario_schema_fields.md; docs/specs/architecture.md (Data Model, InterviewSystem); docs/specs/decisions.md (Newspaper UI and ink caricatures)
+
+**Acceptance criteria**
+- [ ] The scenario schema lets each dialogue choice set the source's expression for its reply: `neutral`, `happy`, `nervous`, or `defensive`; missing means `neutral`, so old scenarios load unchanged.
+- [ ] The ScenarioLoader rejects an unknown expression with a clear error (test).
+- [ ] The ink caricature draws all four expressions from the same appearance (eyes, brows, mouth), and the interview shows the reply's expression.
+- [ ] The editor has an expression picker per choice, and its export round-trips (test).
+- [ ] Every shipped scenario sets at least one non-neutral expression per source.
+
+---
+
+## T-032 · Interview as a scene
+
+**Blocked by:** T-030, T-031
+**Read first:** docs/specs/requirements.md (F2, F3, F11, NFR 5); docs/specs/decisions.md (Ethics warnings)
+
+**Acceptance criteria**
+- [ ] The interview shows the source large in front of a simple location backdrop (for example classroom, office, gym), not in a framed card; the scenario can name the backdrop per source, with a default.
+- [ ] The reply appears in a speech bubble beside the source; the questions are notepad lines or cards the player taps.
+- [ ] decisions.md records when a question's risk is shown. Recommended: only after it is asked (a ⚠ mark on the asked line with a one-line reason), so the player still judges the question first.
+- [ ] Questions left for this source and in the round are visible in the scene; leaving the interview is an in-scene control ("Thank them and leave").
+- [ ] It stacks cleanly at 390 wide.
+
+---
+
+## T-033 · Red-string Fact-Check Board
+
+**Blocked by:** T-027
+**Read first:** docs/specs/requirements.md (F5, F7); docs/specs/decisions.md (Neutral sources)
+
+**Acceptance criteria**
+- [ ] Sources on the board are polaroids of their caricatures and documents are clipped papers; each claim card lists who said it.
+- [ ] Dragging a red string from one testimony to another on the same claim cross-references them through the engine; the result stamps the claim (T-027) or explains in one line why it did not count (same source, LOW plus LOW, neutral).
+- [ ] A keyboard and touch path does the same thing (select one testimony, then the other) without dragging.
+- [ ] Strings stay drawn between linked testimonies; the rule paragraph above the board moves to the tutorial and a "?" help note.
+- [ ] Engine behaviour is unchanged: the existing cross-reference tests pass untouched.
+
+---
+
+## T-034 · Results sequence: press, grade, count-up
+
+**Blocked by:** T-026, T-027
+**Read first:** docs/specs/requirements.md (F9, F10); docs/specs/architecture.md (Scorer)
+
+**Acceptance criteria**
+- [ ] After filing, a short printing-press moment plays, then the front page spins in and lands.
+- [ ] The engine gives a letter grade from a score result (A, B, C, D, or Retracted when any retraction applies), with the bands recorded in decisions.md and unit tests for each band and for a retraction.
+- [ ] The editor caricature stamps the grade on the page, then the total counts up.
+- [ ] The full breakdown and claim-by-claim debrief are behind "Read the editor's notes" and unchanged in content.
+- [ ] The whole sequence is skippable, and a duel's reveal uses the same grade for both pages.
+
+---
+
+## T-035 · Rumour feed during the round
+
+**Blocked by:** T-030
+**Read first:** research/tables/tbl02_scenario_schema_fields.md; docs/specs/requirements.md (F1, NFR 1)
+
+**Acceptance criteria**
+- [ ] decisions.md records that the feed is flavour only and does not change the score (a scored spread would be a separate ticket and a requirements change).
+- [ ] The scenario schema has optional rumour posts, each with a time into the round and short text; the ScenarioLoader validates them (test), and the editor can author them.
+- [ ] A small phone or feed in the room shows posts at their times and a share count that climbs with the clock; a scenario without posts shows only the count.
+- [ ] Every shipped scenario, the tutorial included, has at least four posts.
+- [ ] In a duel both players see the same posts at the same times.
+
+---
+
+## T-036 · Reader reactions after publishing
+
+**Blocked by:** T-034, T-035
+**Read first:** docs/specs/requirements.md (F9, F10); docs/specs/architecture.md (Scorer)
+
+**Acceptance criteria**
+- [ ] After the grade, the feed reacts to the published page: posts chosen by the engine from each claim's outcome (published true, published false, retracted, both sides, left out).
+- [ ] Scenarios may write their own reaction lines per claim and outcome; otherwise generic lines are used. The ScenarioLoader validates them (test).
+- [ ] The pick is deterministic for the same page (engine test), so a replay and a duel show the same reactions.
+- [ ] A retraction always produces at least one visible "Correction" reaction, so the lesson is not hidden.
+
+---
+
+## T-037 · Diegetic HUD: wall clock, notepad, stars
+
+**Blocked by:** T-030
+**Read first:** docs/specs/requirements.md (F12, F13); docs/specs/decisions.md (One palette, desk HUD, and claim stamps)
+
+**Acceptance criteria**
+- [ ] The deadline is a clock face with the digital time beside it; the question budget is notepad pages torn off as questions are asked.
+- [ ] Source reliability is shown as 1–3 stars with the word kept for screen readers and in a tooltip.
+- [ ] Everything F12 requires in the HUD is still there and reachable by keyboard.
+- [ ] Nothing overlaps or is cut off at 1366 and 390 wide.
+
+---
+
+## T-038 · Desk objects replace the screen tabs
+
+**Blocked by:** T-037
+**Read first:** docs/specs/requirements.md (F12); docs/specs/decisions.md (Newspaper look for every screen)
+
+**Acceptance criteria**
+- [ ] The Newsroom / Records desk / Fact-check board tabs are replaced by objects along the desk edge (a room key, a manila folder, a corkboard) and by the matching objects in the 3D room.
+- [ ] "Back to newsroom" buttons are replaced by closing the object (folder shut, board down); Esc still pauses.
+- [ ] Publish is a distinct in-world control (for example a typewriter or a "Send to print" spike) and keeps F8's rule.
+- [ ] Number keys 1–3 switch places and each object has a visible label on focus and hover; the tutorial text names the new objects.
+
+---
+
+## T-039 · Reporter career: press pass and badges
+
+**Blocked by:** T-034
+**Read first:** docs/specs/requirements.md (F10, NFR 6); docs/specs/decisions.md (Offline play)
+
+**Acceptance criteria**
+- [ ] A press pass on the Main Menu shows the reporter's name, rank (Intern, Staff, Senior, Editor), stories filed, and badges, saved on this device and working offline.
+- [ ] The engine decides badges from a finished round's result (for example "No retractions", "Three-source story", "Filed early, still accurate"), with unit tests for each.
+- [ ] Rank rises from stories filed and grades, with the thresholds in decisions.md; the tutorial counts once.
+- [ ] A new badge or rank is announced on Results; Settings can reset the career after a confirmation.
