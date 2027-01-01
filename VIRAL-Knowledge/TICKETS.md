@@ -46,7 +46,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-033 | Red-string Fact-Check Board                        | Done        | T-027        | 2027-01-01 |
 | T-034 | Results sequence: press, grade, count-up           | Done        | T-026, T-027 | 2027-01-01 |
 | T-035 | Rumour feed during the round                       | Done        | T-030        | 2027-01-01 |
-| T-036 | Reader reactions after publishing                  | In Progress | T-034, T-035 |            |
+| T-036 | Reader reactions after publishing                  | Done        | T-034, T-035 | 2027-01-01 |
 | T-037 | Diegetic HUD: wall clock, notepad, stars           | Todo        | T-030        |            |
 | T-038 | Desk objects replace the screen tabs               | Todo        | T-037        |            |
 | T-039 | Reporter career: press pass and badges             | Todo        | T-034        |            |
@@ -641,12 +641,12 @@ Rules for every ticket in this phase:
 **Read first:** docs/specs/requirements.md (F9, F10); docs/specs/architecture.md (Scorer)
 
 **Acceptance criteria**
-- [ ] After the grade, the feed reacts to the published page: posts chosen by the engine from each claim's outcome (published true, published false, retracted, both sides, left out).
-- [ ] Scenarios may write their own reaction lines per claim and outcome; otherwise generic lines are used. The ScenarioLoader validates them (test).
-- [ ] The pick is deterministic for the same page (engine test), so a replay and a duel show the same reactions.
-- [ ] A retraction always produces at least one visible "Correction" reaction, so the lesson is not hidden.
+- [x] After the grade, the feed reacts to the published page: posts chosen by the engine from each claim's outcome (published true, published false, retracted, both sides, left out).
+- [x] Scenarios may write their own reaction lines per claim and outcome; otherwise generic lines are used. The ScenarioLoader validates them (test).
+- [x] The pick is deterministic for the same page (engine test), so a replay and a duel show the same reactions.
+- [x] A retraction always produces at least one visible "Correction" reaction, so the lesson is not hidden.
 
-**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Outcomes, order, limit, and the pick are in docs/specs/decisions.md (Reader reactions after publishing). Tests: `engine/src/publish/reactions.test.ts` (outcomes, generic and written lines, the same page gives the same reactions, corrections first and never cut, a real retracted page), `engine/src/scenario/loader.test.ts` (validation), `engine/src/round/view.test.ts` (a duel view carries no reaction lines), and `editor/src/draft.test.ts` (authoring). Checked in the browser at 1366 and 390: reactions wait for the end of the results sequence, a good page and a retracted page (correction first). The duel reveal was checked in a render from two real scored pages, not in a played duel. Only the water advisory and the tutorial have their own lines so far.
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Outcomes, order, limit, and the pick are in docs/specs/decisions.md (Reader reactions after publishing). Tests: `engine/src/publish/reactions.test.ts` (outcomes, generic and written lines, the same page gives the same reactions, corrections first and never cut, a real retracted page), `engine/src/scenario/loader.test.ts` (validation), `engine/src/round/view.test.ts` (a duel view carries no reaction lines), and `editor/src/draft.test.ts` (authoring). Checked in the browser at 1366 and 390: reactions wait for the end of the results sequence, a good page and a retracted page (correction first). The duel reveal was checked in a render from two real scored pages, not in a played duel. Only the water advisory and the tutorial have their own lines so far. The user played it and confirmed the reactions work smoothly (2027-01-01).
 
 ---
 
