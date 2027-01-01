@@ -40,7 +40,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-027 | Stamp slam and new-lead cards                      | Done        | T-025        | 2027-01-01 |
 | T-028 | Typewriter dialogue and paper transitions          | Done        | T-025        | 2027-01-01 |
 | T-029 | Deadline pressure in the last two minutes          | Done        | T-026        | 2027-01-01 |
-| T-030 | Paper you hold, a colourful world                  | Todo        | T-025        |            |
+| T-030 | Paper you hold, a colourful world                  | In Progress | T-025        |            |
 | T-031 | Source expressions per reply                       | Todo        | T-025        |            |
 | T-032 | Interview as a scene                               | Todo        | T-030, T-031 |            |
 | T-033 | Red-string Fact-Check Board                        | Todo        | T-027        |            |
@@ -550,6 +550,8 @@ Rules for every ticket in this phase:
 - [ ] The page behind the round screens is the newsroom world (wall, desk, or room colour), not a paper texture, so paper UI stands out against it.
 - [ ] Text on paper and on the world meets WCAG AA contrast (4.5:1 for body text).
 - [ ] Before/after screenshots at 1366 and 390 wide are saved under `assets/audit/`.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above); contrast checked automatically on 16 screens at both widths (docs/specs/decisions.md, Paper you hold, a colourful world). The screenshots are in `assets/audit/t030-before-1366`, `t030-before-390`, `t030-after-1366`, and `t030-after-390`. The duel's waiting and reveal screens were checked in the stylesheet, not played.
 
 ---
 

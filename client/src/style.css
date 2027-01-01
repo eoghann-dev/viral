@@ -1616,7 +1616,8 @@ button:disabled {
   place-items: center;
   height: 6rem;
   border: 2px dashed var(--rule);
-  color: var(--rule);
+  /* Ink, not the rule colour: 6.2:1 on newsprint (T-030, WCAG AA). */
+  color: var(--ink-soft);
   font-style: italic;
 }
 
@@ -3626,4 +3627,45 @@ body {
   .desk-shout {
     animation: moment-fade 0.15s ease-out both;
   }
+}
+
+/* Paper you hold, a colourful world (T-030). Things the player holds (memo,
+   folders, notepad, index cards, the HUD notebook, the front page) stay sepia
+   paper; the world behind them is the newsroom: a navy wall with teal
+   wallpaper stripes, the room's own colours. Text that sits straight on the
+   wall is cream (7.8:1) or paper grey for quieter lines (6.3:1). */
+
+:root {
+  --world: #33456b;
+  --world-stripe: rgb(63 138 135 / 16%);
+  --world-shade: rgb(12 16 30 / 45%);
+  --on-world: #f4e8c8;
+  --on-world-muted: #ddd1b6;
+  background: var(--world);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 35%, transparent 50%, var(--world-shade)),
+    repeating-linear-gradient(90deg, var(--world-stripe) 0 2px, transparent 2px 48px), var(--world);
+  /* Scrolls with the page: no seam on tall pages, no repaint per scroll on slow PCs. */
+  background-attachment: scroll;
+}
+
+/* Words printed on the wall, not on paper: headings, notes, and hints. */
+.screen > :is(h1, h2, h3, p),
+.interview-talk > p:not(.choices-label),
+.duel-rematch-note {
+  color: var(--on-world);
+}
+
+/* An ink button straight on the wall is only 1.9:1 against navy: a cream edge
+   makes it 3:1 or more as a control (WCAG 1.4.11). */
+.duel-reveal-actions .primary {
+  box-shadow: 0 0 0 2px var(--on-world);
+}
+
+.screen > p.muted,
+.interview-talk > p.muted {
+  color: var(--on-world-muted);
 }
