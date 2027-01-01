@@ -1446,7 +1446,7 @@ button:disabled {
   width: max-content;
   max-width: 11rem;
   padding: 0.2rem 0.55rem 0.25rem;
-  transform: translate(-50%, calc(-100% - 6px));
+  transform: translate(-50%, calc(-100% - 6px - var(--lift, 0px)));
   border: 1px solid var(--ink);
   border-radius: 2px;
   background: var(--typed-paper);
@@ -1457,14 +1457,16 @@ button:disabled {
   pointer-events: auto;
 }
 
-/* A name card on a pin: the tick points down at the person it names. */
+/* A name card on a pin: the tick points down at the person it names. A card
+   moved clear of another (labelLayout.ts) keeps pointing there: the pin
+   stretches by its lift and shifts by its offset. */
 .room-label::after {
   content: '';
   position: absolute;
   top: 100%;
-  left: 50%;
+  left: calc(50% + var(--pin-offset, 0px));
   width: 1px;
-  height: 6px;
+  height: max(0px, calc(6px + var(--lift, 0px)));
   background: var(--ink);
 }
 

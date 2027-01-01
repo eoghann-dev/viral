@@ -9,6 +9,7 @@
  * every frame, which keeps low-end PCs cool. `?fps` in the URL renders every
  * frame and shows the frame rate, for measuring lab PCs.
  */
+import { layoutLabels } from './labelLayout';
 import {
   AmbientLight,
   CapsuleGeometry,
@@ -83,6 +84,8 @@ interface Target {
 }
 
 export class NewsroomScene {
+  /** Each label's size when not pointed at (placeLabels). */
+  private readonly restSizes = new WeakMap<HTMLElement, { width: number; height: number }>();
   /** The canvas and its labels; attach it wherever the room should show. */
   readonly element: HTMLElement;
   readonly quality: GraphicsQuality;
@@ -483,27 +486,38 @@ export class NewsroomScene {
   }
 
   /**
-   * Keeps each HTML label over its object, and inside the room's frame, so a
-   * label near the edge is never cut off on a narrow screen.
+   * Keeps each HTML label over its object, inside the room's frame, and clear
+   * of the others (labelLayout.ts): a card that would cover another moves
+   * sideways or up, its pin stretched to still point at its person.
    */
   private placeLabels(): void {
-    const width = this.element.clientWidth;
-    const height = this.element.clientHeight;
-    const margin = 4;
+    const room = { width: this.element.clientWidth, height: this.element.clientHeight };
     const projected = new Vector3();
-    for (const target of this.targets) {
+    const requests = this.targets.map((target) => {
       projected.copy(target.anchor).project(this.camera);
-      const half = target.label.offsetWidth / 2;
-      const x = ((projected.x + 1) / 2) * width;
-      const y = ((1 - projected.y) / 2) * height;
-      const left = Math.min(
-        Math.max(x, half + margin),
-        Math.max(half + margin, width - half - margin),
-      );
-      const top = Math.max(y, target.label.offsetHeight + margin);
-      target.label.style.left = `${left}px`;
-      target.label.style.top = `${top}px`;
-    }
+      // The size at rest: a card pointed at grows, and must not push the others around.
+      const { label } = target;
+      if (!label.matches('.hover, :focus-visible') || !this.restSizes.has(label)) {
+        this.restSizes.set(label, { width: label.offsetWidth, height: label.offsetHeight });
+      }
+      const size = this.restSizes.get(label) ?? { width: 0, height: 0 };
+      return {
+        x: ((projected.x + 1) / 2) * room.width,
+        y: ((1 - projected.y) / 2) * room.height,
+        ...size,
+      };
+    });
+    layoutLabels(requests, room).forEach((place, i) => {
+      const target = this.targets[i];
+      const request = requests[i];
+      if (!target || !request) return;
+      const { style } = target.label;
+      style.left = `${place.centre}px`;
+      // At the anchor: the transform lifts the card, and its pin spans the lift.
+      style.top = `${request.y}px`;
+      style.setProperty('--lift', `${place.lift}px`);
+      style.setProperty('--pin-offset', `${place.pinOffset}px`);
+    });
   }
 
   /** `?fps`: render every frame and report the frame rate twice a second. */
