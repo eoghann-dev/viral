@@ -60,8 +60,8 @@ export function tutorialNote(
       3,
       'Cross-reference',
       place === 'board'
-        ? 'Press "Cross-reference sources" on the claim two people told you. Two agreeing sources, one of them MEDIUM or HIGH, make it Corroborated.'
-        : 'Two people told you the same claim. Open the Fact-check board and link them with "Cross-reference sources".',
+        ? "Tie a red string between the two people who told you the claim: drag from one photo's pin to the other, or select one photo and then the other. Cross-referencing is free. Two agreeing sources, one of them MEDIUM or HIGH, make it Corroborated; LOW plus LOW does not."
+        : 'Two people told you the same claim. Open the Fact-check board and tie a red string between their photos.',
     );
   }
   if (!documented) {

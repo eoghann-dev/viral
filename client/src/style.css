@@ -556,20 +556,6 @@ button:disabled {
   margin: 0;
 }
 
-.sources {
-  margin: 0;
-  padding-left: 1.25rem;
-  font-size: 0.95rem;
-}
-
-.linked {
-  padding: 0 0.4rem;
-  border-radius: 999px;
-  background: var(--corroborated-pad);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
 .sub-option {
   margin-left: 1.75rem;
   font-size: 0.95rem;
@@ -1608,12 +1594,6 @@ button:disabled {
   transform: rotate(-3deg);
 }
 
-/* Neutral sources: mention a claim, do not back it (T-022) */
-.sources .mention-only {
-  color: var(--ink-soft);
-  font-style: italic;
-}
-
 /* Newspaper (T-023): the Publish Screen and the Results front page */
 
 .publish,
@@ -2295,7 +2275,7 @@ body {
 /* Fact-Check Board: a corkboard of pinned index cards */
 
 .board {
-  max-width: 56rem;
+  max-width: 64rem;
 }
 
 .board-claims,
@@ -2310,12 +2290,13 @@ body {
 }
 
 .board-claims {
-  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
   gap: 1.5rem;
 }
 
 .board-claim {
   position: relative;
+  align-content: start;
   padding: 1.4rem 1.1rem 1rem;
   border: 0;
   border-radius: 0;
@@ -2349,15 +2330,278 @@ body {
   font-weight: 700;
 }
 
-.board-claim .sources {
-  font-family: var(--font-typewriter);
-  font-size: 0.88rem;
+/* Red strings (T-033): polaroids of who said it, clipped papers, and the
+   strings tied between testimony on the same claim. */
+
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
 }
 
-.board .linked {
+.board-head h1 {
+  color: var(--on-world);
+}
+
+.board-help {
+  position: relative;
+}
+
+.board-help summary {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-headline);
+  font-size: 1.1rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.board-help summary::-webkit-details-marker {
+  display: none;
+}
+
+.board-help[open] summary {
+  background: var(--amber);
+}
+
+.board-help-text {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 5;
+  width: min(30rem, calc(100vw - 3rem));
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--ink);
+  background: #ecd38c;
+  box-shadow: 4px 4px 0 rgb(29 20 12 / 35%);
+  font-family: var(--font-typewriter);
+  font-size: 0.88rem;
+  transform: rotate(-0.6deg);
+}
+
+.board-help-text p {
+  margin: 0 0 0.5rem;
+}
+
+.board-help-text p:last-child {
+  margin-bottom: 0;
+}
+
+.said-by {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-typewriter);
+  font-size: 0.85rem;
+}
+
+.pinned {
+  position: relative;
+  width: 100%;
+}
+
+.pinned.tying {
+  cursor: grabbing;
+}
+
+.pinned-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.3rem 1.2rem;
+  margin: 0;
+  padding: 0.9rem 0 0.3rem;
+  list-style: none;
+}
+
+.strings {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.string {
+  fill: none;
+  stroke: #b3261e;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 35%));
+}
+
+.string-live {
+  stroke-dasharray: 7 5;
+}
+
+.polaroid {
+  position: relative;
+  display: grid;
+  gap: 0.1rem;
+  justify-items: center;
+  width: 7.4rem;
+  padding: 0.45rem 0.45rem 0.55rem;
+  border: 0;
   border-radius: 0;
-  background: #b3261e;
-  color: var(--paper);
+  background: #fffdf6;
+  box-shadow: 2px 3px 6px rgb(0 0 0 / 30%);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  transform: rotate(-2deg);
+}
+
+.pinned-items li:nth-child(even) .polaroid,
+.pinned-items li:nth-child(odd) .clip {
+  transform: rotate(1.6deg);
+}
+
+.polaroid:hover {
+  background: #fff;
+}
+
+.polaroid[aria-pressed='true'] {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+  transform: translateY(-3px) rotate(0);
+}
+
+.polaroid-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--newsprint);
+}
+
+.polaroid-picture .portrait {
+  width: 118%;
+  margin: -2% 0 0 -9%;
+}
+
+.polaroid-name {
+  margin-top: 0.25rem;
+  font-family: var(--font-headline);
+  font-size: 0.95rem;
+  line-height: 1.15;
+}
+
+.polaroid-meta,
+.clip-meta {
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  line-height: 1.25;
+}
+
+/* Neutral sources: mention a claim, do not back it (T-022). */
+.polaroid.mention-only .polaroid-meta {
+  font-style: italic;
+}
+
+.polaroid.mention-only .polaroid-picture {
+  opacity: 0.75;
+}
+
+/* The pin is the handle a string is dragged from: 24px to touch, no scrolling. */
+.pin {
+  position: absolute;
+  top: -0.75rem;
+  left: 50%;
+  z-index: 3;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: -0.75rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 45% 40%,
+    #f08a7a 0,
+    #b3261e 0.3rem,
+    #6e140f 0.46rem,
+    transparent 0.5rem
+  );
+  cursor: grab;
+  touch-action: none;
+}
+
+.clip {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+  width: 9rem;
+  min-height: 6rem;
+  padding: 1.1rem 0.65rem 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--newsprint);
+  box-shadow: 2px 3px 6px rgb(0 0 0 / 30%);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  transform: rotate(-1.2deg);
+}
+
+/* A binder clip across the top edge. */
+.clip::before {
+  content: '';
+  position: absolute;
+  top: -0.45rem;
+  left: 50%;
+  width: 2.4rem;
+  height: 0.9rem;
+  margin-left: -1.2rem;
+  border: 2px solid #222;
+  border-radius: 3px 3px 1px 1px;
+  background: #3a3a3a;
+}
+
+.clip:hover {
+  background: var(--paper);
+}
+
+.clip-title {
+  font-family: var(--font-headline);
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+
+.board-result {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* A phone: two photos to a row, so strings run across, not down through faces. */
+@media (max-width: 34rem) {
+  .board-claims {
+    padding: 1.25rem 0.6rem;
+  }
+
+  .board-claim {
+    padding-right: 0.8rem;
+    padding-left: 0.8rem;
+  }
+
+  .pinned-items {
+    gap: 1.2rem 0.7rem;
+  }
+
+  .polaroid,
+  .clip {
+    width: 6.5rem;
+  }
+}
+
+.board-result:empty {
+  display: none;
 }
 
 .board .document-list {

@@ -43,7 +43,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-030 | Paper you hold, a colourful world                  | Done        | T-025        | 2027-01-01 |
 | T-031 | Source expressions per reply                       | Done        | T-025        | 2027-01-01 |
 | T-032 | Interview as a scene                               | Done        | T-030, T-031 | 2027-01-01 |
-| T-033 | Red-string Fact-Check Board                        | Todo        | T-027        |            |
+| T-033 | Red-string Fact-Check Board                        | In Progress | T-027        |            |
 | T-034 | Results sequence: press, grade, count-up           | Todo        | T-026, T-027 |            |
 | T-035 | Rumour feed during the round                       | Todo        | T-030        |            |
 | T-036 | Reader reactions after publishing                  | Todo        | T-034, T-035 |            |
@@ -598,6 +598,8 @@ Rules for every ticket in this phase:
 - [ ] A keyboard and touch path does the same thing (select one testimony, then the other) without dragging.
 - [ ] Strings stay drawn between linked testimonies; the rule paragraph above the board moves to the tutorial and a "?" help note.
 - [ ] Engine behaviour is unchanged: the existing cross-reference tests pass untouched.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). The engine links every heard source of a claim at once, so a string ties them all and the strings are drawn between every linked testimony (docs/specs/decisions.md, Red-string Fact-Check Board). No file under `engine/` or `server/` changed. Checked in the browser at 1366 and 390 with a test scenario for every outcome (same person, document, other claim, LOW plus LOW, already tied, neutral, corroborated) by drag, keyboard, and tap, and in a real round (Ana and Ramon); the duel was not played.
 
 ---
 
