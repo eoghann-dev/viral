@@ -1,6 +1,9 @@
 import {
   ask,
+  badgesFor,
   crossReference,
+  fileStory,
+  gradeOf,
   ethicsWarnings,
   evidenceOf,
   elapsedSeconds,
@@ -45,7 +48,9 @@ import { appearanceFor } from './art/cast';
 import { renderPortrait } from './art/portrait';
 import type { NewsroomScene } from './scene/newsroomScene';
 import { renderTutorialNote, TUTORIAL_ID, tutorialNote } from './tutorial';
-import { MultiplayerFlow, type DuelLink, type DuelStart } from './multiplayer';
+import { MultiplayerFlow, readName, saveName, type DuelLink, type DuelStart } from './multiplayer';
+import { loadCareer, resetCareer, saveCareer } from './career';
+import { renderPressPass } from './ui/pressPass';
 import {
   markOpponentFiled,
   renderDuelOver,
@@ -226,8 +231,19 @@ export class Game {
             graphics: this.graphicsSetting(),
             textSpeed: this.textSpeedSetting(),
             onClose: () => undefined,
+            career: {
+              onReset: () => {
+                resetCareer();
+                this.showMenu();
+              },
+            },
           }),
         onExit: () => this.exit(),
+        pressPass: renderPressPass({
+          career: loadCareer(),
+          name: readName(),
+          onRename: saveName,
+        }),
       }),
     );
   }
@@ -583,6 +599,13 @@ export class Game {
       return;
     }
     const evidence = evidenceOf(this.round);
+    // The press pass (T-039): badges from this page, then the saved career.
+    const career = fileStory(loadCareer(), {
+      grade: gradeOf(result.breakdown).grade,
+      badges: badgesFor(this.full, evidence, result.breakdown, this.round.timeRemaining),
+      tutorial: this.full.id === this.tutorial.id,
+    });
+    saveCareer(career.career);
     this.endRound();
     sound.play('print');
     const screen = renderResults({
@@ -590,6 +613,7 @@ export class Game {
       evidence,
       page: draft,
       breakdown: result.breakdown,
+      career,
       onPlayAgain: () => this.restart(() => this.showBrief()),
       onMainMenu: () => this.restart(() => this.showMenu()),
     });

@@ -12,6 +12,8 @@ export interface MainMenuView {
   readonly onMultiplayer: () => void;
   readonly onSettings: () => void;
   readonly onExit: () => void;
+  /** The reporter's press pass (T-039), beside the ad. */
+  readonly pressPass?: HTMLElement;
 }
 
 /** Filler for the classifieds page around the ad (decorative, hidden from screen readers). */
@@ -115,6 +117,10 @@ export function renderMainMenu(view: MainMenuView): HTMLElement {
   stage.className = 'menu-stage';
   stage.append(ad, circle);
   screen.append(page, stage);
+  if (view.pressPass) {
+    screen.classList.add('has-pass');
+    screen.append(view.pressPass);
+  }
   return screen;
 }
 
