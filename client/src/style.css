@@ -4358,6 +4358,8 @@ body {
 
 .rumour-phone .feed-title {
   margin: 0;
+  padding: 0;
+  border: 0;
   font-family: var(--font-headline);
   font-size: 1rem;
   letter-spacing: 0.04em;
@@ -4478,5 +4480,75 @@ body {
     height: 16rem;
     width: min(100%, 22rem);
     justify-self: center;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Reader reactions (T-036): the same phone, after the page prints. It grows
+   with its posts instead of matching a room, and waits for the grade. */
+
+.rumour-phone.reactions-phone {
+  contain: none;
+  min-height: 0;
+  margin: 1.25rem 0 1rem;
+}
+
+.reactions-phone .feed-posts {
+  flex: none;
+  overflow: visible;
+  border-radius: 0 0 0.9rem 0.9rem;
+}
+
+.feed-about {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0.1rem 0 0.25rem;
+  padding-left: 0.45rem;
+  border-left: 3px solid #b7c0cf;
+  color: #4a5366;
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.feed-post.feed-correction {
+  border: 2px solid var(--pen);
+  background: #fff6f3;
+}
+
+.correction-label {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border-radius: 0.2rem;
+  background: var(--pen);
+  color: #fff;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.feed-correction .feed-text {
+  font-weight: 700;
+}
+
+/* In a duel's reveal, the phone sits on the front page. */
+.duel-page .reactions-phone {
+  margin: 1rem 0;
+}
+
+/* The readers react after the grade and the count. */
+.results.seq-running .reactions-phone {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .results.seq-done .reactions-phone {
+    animation: paper-fade 0.3s ease-out both;
+  }
+
+  .results.seq-done .reactions-phone .feed-post {
+    animation: post-in 0.4s ease-out both;
+    animation-delay: calc(0.25s + var(--i, 0) * 0.35s);
   }
 }

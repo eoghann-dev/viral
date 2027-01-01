@@ -9,10 +9,11 @@ import type {
   ScoreBreakdown,
   SecondaryScores,
 } from '@viral/engine';
-import { gradeOf, SECONDARY_SCORING } from '@viral/engine';
+import { gradeOf, readerReactions, SECONDARY_SCORING } from '@viral/engine';
 import { appearanceFor, type Expression } from '../art/cast';
 import { renderPortrait } from '../art/portrait';
 import { renderBadge } from '../ui/claims';
+import { renderReactions } from '../ui/feed';
 import { leadSource, renderMasthead, renderPhoto } from '../ui/newspaper';
 
 export interface ResultsView {
@@ -217,7 +218,9 @@ export function renderResults(view: ResultsView): HTMLElement {
     toggle.textContent = notes.hidden ? "Read the editor's notes" : "Hide the editor's notes";
   });
 
-  card.append(eyebrow, scoreTitle, verdict, toggle, notes, actions);
+  // The readers react to the printed page (T-036), after the grade.
+  const reactions = renderReactions(scenario, readerReactions(scenario, page, breakdown));
+  card.append(eyebrow, scoreTitle, verdict, reactions, toggle, notes, actions);
   screen.append(sheet, card);
   return screen;
 }

@@ -22,6 +22,7 @@ import {
   newEvidence,
   newNpc,
   newOption,
+  newReaction,
   newRumour,
   removeClaim,
   removeSource,
@@ -201,6 +202,32 @@ describe('Editor backdrops (T-032)', () => {
       const backdrops = (s: typeof scenario) => s.npcs.map((npc) => npc.backdrop);
       expect(backdrops(parseScenario(exported.text))).toEqual(backdrops(scenario));
     }
+  });
+});
+
+describe('Editor reader reactions (T-036)', () => {
+  it('exports lines written for a claim and omits an empty list', () => {
+    const draft = authoredDraft();
+    const claim = draft.claims[0]!;
+    expect(claim.reactions).toEqual([]);
+    const line = newReaction();
+    Object.assign(line, { outcome: 'LEFT_OUT', text: 'Nobody covered this?' });
+    claim.reactions.push(line);
+    const exported = exportScenario(draft);
+    if (!exported.ok) throw new Error(JSON.stringify(exported.issues));
+    const claims = parseScenario(exported.text).claims;
+    expect(claims[0]!.reactions).toEqual([{ outcome: 'LEFT_OUT', text: 'Nobody covered this?' }]);
+    expect(claims.slice(1).every((c) => c.reactions === undefined)).toBe(true);
+  });
+
+  it('reports an outcome the claim can never reach at its path', () => {
+    const draft = authoredDraft();
+    const claim = draft.claims.find((c) => c.truthStatus !== 'CONTESTED')!;
+    const index = draft.claims.indexOf(claim);
+    claim.reactions.push(Object.assign(newReaction(), { outcome: 'PUBLISHED_FALSE', text: 'Hm.' }));
+    expect(draftIssues(draft).map((issue) => issue.path)).toContain(
+      `claims[${index}].reactions[0].outcome`,
+    );
   });
 });
 

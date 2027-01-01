@@ -3,7 +3,14 @@
  * screen, waiting after filing, the head-to-head reveal, and the end of a duel
  * when the opponent leaves.
  */
-import { gradeOf, type Decision, type Scenario, type SecondaryDecision } from '@viral/engine';
+import {
+  gradeOf,
+  readerReactions,
+  type Decision,
+  type Scenario,
+  type SecondaryDecision,
+} from '@viral/engine';
+import { renderReactions } from '../ui/feed';
 import type { OpponentStatus, RevealedPage } from '@viral/server/protocol';
 import {
   renderGradeStamp,
@@ -338,7 +345,13 @@ function renderSide(scenario: Scenario, side: RevealedPage, label: string): HTML
   totalCell.className = 'points';
   totalCell.textContent = String(breakdown.total);
 
-  column.append(who, total, headline, story, claims, score);
+  // The same readers' reactions as singleplayer, from the same page (T-036).
+  const reactions = renderReactions(
+    scenario,
+    readerReactions(scenario, page, breakdown),
+    `reactions-${label === 'You' ? 'you' : 'opponent'}`,
+  );
+  column.append(who, total, headline, story, claims, reactions, score);
   return column;
 }
 

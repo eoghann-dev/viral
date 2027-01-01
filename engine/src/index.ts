@@ -101,6 +101,16 @@ export {
 export { ethicsWarnings, SAFE_RISKS, type EthicsWarning } from './publish/ethics';
 export { elapsedSeconds, postsBy, shareCount, SHARES } from './round/feed';
 export {
+  CORRECTION_AUTHOR,
+  CORRECTION_TEXT,
+  GENERIC_AUTHORS,
+  GENERIC_REACTIONS,
+  outcomeOf,
+  REACTION_LIMIT,
+  readerReactions,
+  type Reaction,
+} from './publish/reactions';
+export {
   bestTotal,
   GRADE_BANDS,
   GRADES,

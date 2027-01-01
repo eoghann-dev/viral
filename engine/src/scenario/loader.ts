@@ -8,6 +8,7 @@
  */
 import {
   BACKDROPS,
+  REACTION_OUTCOMES,
   RUMOUR_AUTHOR_MAX_LENGTH,
   RUMOUR_MAX_LENGTH,
   EXPRESSIONS,
@@ -21,8 +22,10 @@ import {
   type Evidence,
   type NPC,
   type PublishOption,
+  type ReactionLine,
   type Reveals,
   type Rumour,
+  type TruthStatus,
   type Scenario,
   type Stance,
 } from './types';
@@ -265,6 +268,12 @@ function readScenario(r: Reader, input: unknown): Scenario {
 /** A rumour post (T-035): a time within the round and a short text. */
 function readRumour(r: Reader, input: unknown, path: string, deadline: number): Rumour {
   const obj = r.object(input, path);
+  const at = r.integer(obj, 'at', path, 0, Math.max(0, deadline));
+  return { at, ...readPost(r, obj, path) };
+}
+
+/** A post's short text and optional author: rumours (T-035) and reactions (T-036). */
+function readPost(r: Reader, obj: Obj, path: string): { text: string; author?: string } {
   const text = r.string(obj, 'text', path);
   if (text.length > RUMOUR_MAX_LENGTH) {
     r.fail(
@@ -272,12 +281,11 @@ function readRumour(r: Reader, input: unknown, path: string, deadline: number): 
       `must be at most ${RUMOUR_MAX_LENGTH} characters (got ${text.length})`,
     );
   }
-  const rumour = { at: r.integer(obj, 'at', path, 0, Math.max(0, deadline)), text };
   const author = obj['author'];
-  if (author === undefined) return rumour;
+  if (author === undefined) return { text };
   if (typeof author !== 'string' || author.trim() === '') {
     r.fail(fieldPath(path, 'author'), 'must be a non-empty string');
-    return rumour;
+    return { text };
   }
   if (author.length > RUMOUR_AUTHOR_MAX_LENGTH) {
     r.fail(
@@ -285,7 +293,31 @@ function readRumour(r: Reader, input: unknown, path: string, deadline: number): 
       `must be at most ${RUMOUR_AUTHOR_MAX_LENGTH} characters (got ${author.length})`,
     );
   }
-  return { ...rumour, author };
+  return { text, author };
+}
+
+/**
+ * A reader reaction written for a claim (T-036). An outcome the claim's
+ * ground truth can never reach is rejected, so no line is written in vain:
+ * a claim that is really still contested can never be PUBLISHED_TRUE, and
+ * only such a claim can be PUBLISHED_FALSE.
+ */
+function readReaction(r: Reader, input: unknown, path: string, truth: TruthStatus): ReactionLine {
+  const obj = r.object(input, path);
+  const outcome = r.oneOf(obj, 'outcome', path, REACTION_OUTCOMES);
+  if (outcome === 'PUBLISHED_TRUE' && truth === 'CONTESTED') {
+    r.fail(
+      fieldPath(path, 'outcome'),
+      'cannot be PUBLISHED_TRUE: the claim is really still contested, so one side printed alone is never the whole truth',
+    );
+  }
+  if (outcome === 'PUBLISHED_FALSE' && truth !== 'CONTESTED') {
+    r.fail(
+      fieldPath(path, 'outcome'),
+      `cannot be PUBLISHED_FALSE for a ${truth} claim: printing it wrongly is always retracted (use RETRACTED)`,
+    );
+  }
+  return { outcome, ...readPost(r, obj, path) };
 }
 
 function readNpc(r: Reader, input: unknown, path: string): NPC {
@@ -394,13 +426,23 @@ function readDocument(r: Reader, input: unknown, path: string): Document {
 
 function readClaim(r: Reader, input: unknown, path: string): Claim {
   const obj = r.object(input, path);
-  return {
+  const truthStatus = r.oneOf(obj, 'truthStatus', path, TRUTH_STATUSES);
+  const claim = {
     id: r.string(obj, 'id', path),
     text: r.string(obj, 'text', path),
-    truthStatus: r.oneOf(obj, 'truthStatus', path, TRUTH_STATUSES),
+    truthStatus,
     evidence: r.array(obj, 'evidence', path, (item, itemPath) => readEvidence(r, item, itemPath)),
     verificationRequired: r.boolean(obj, 'verificationRequired', path),
   };
+  return withOptional(
+    claim,
+    'reactions',
+    obj['reactions'] === undefined
+      ? undefined
+      : r.array(obj, 'reactions', path, (item, itemPath) =>
+          readReaction(r, item, itemPath, truthStatus),
+        ),
+  );
 }
 
 function readEvidence(r: Reader, input: unknown, path: string): Evidence {

@@ -95,14 +95,43 @@
         { "sourceId": "npc_reyes", "stance": "support", "strength": 2 },
         { "sourceId": "doc_school_memo", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "Grade 10 GC",
+          "text": "OH it is moved to Saturday, not cancelled. Good thing I checked the paper 😅"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@runclub.sta",
+          "text": "So is it on or not? Coach posted something about Saturday but nobody reported it."
+        }
+      ]
     },
     {
       "id": "claim_cancelled",
       "text": "The school fun run is cancelled.",
       "truthStatus": "FALSE",
       "evidence": [{ "sourceId": "npc_mika", "stance": "support", "strength": 1 }],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "RETRACTED",
+          "author": "@mikaaa",
+          "text": "wait the paper said cancelled and now they are correcting it?? I already told my mom 😭"
+        },
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "Grade 10 GC",
+          "text": "so it was never cancelled lol. whoever made that screenshot 🙃"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@runclub.sta",
+          "text": "Glad the paper did not run the \"cancelled\" screenshot. Coach never said that."
+        }
+      ]
     }
   ],
   "publishOptions": [
