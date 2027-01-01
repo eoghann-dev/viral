@@ -47,7 +47,7 @@ Slice rule: every ticket from T-001 on adds one thin behavior a player or author
 | T-034 | Results sequence: press, grade, count-up           | Done        | T-026, T-027 | 2027-01-01 |
 | T-035 | Rumour feed during the round                       | Done        | T-030        | 2027-01-01 |
 | T-036 | Reader reactions after publishing                  | Done        | T-034, T-035 | 2027-01-01 |
-| T-037 | Diegetic HUD: wall clock, notepad, stars           | Todo        | T-030        |            |
+| T-037 | Diegetic HUD: wall clock, notepad, stars           | In Progress | T-030        |            |
 | T-038 | Desk objects replace the screen tabs               | Todo        | T-037        |            |
 | T-039 | Reporter career: press pass and badges             | Todo        | T-034        |            |
 
@@ -660,6 +660,8 @@ Rules for every ticket in this phase:
 - [ ] Source reliability is shown as 1–3 stars with the word kept for screen readers and in a tooltip.
 - [ ] Everything F12 requires in the HUD is still there and reachable by keyboard.
 - [ ] Nothing overlaps or is cut off at 1366 and 390 wide.
+
+**Note:** implemented by Claude at the user's explicit request (an exception to the ledger rule above). Recorded in docs/specs/decisions.md (In-world HUD: wall clock, notepad, stars). Client only; the engine is unchanged. Checked in the browser at 1366 and 390, with reduced motion: the dial and digits, a page torn off when a question is asked, stars with the word for screen readers in the HUD, room labels, interview, and board, every HUD control reached by Tab, no overlap or sideways scroll, contrast at AA. At 360 wide, Pause takes its own row.
 
 ---
 

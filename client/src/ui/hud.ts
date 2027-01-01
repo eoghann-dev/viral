@@ -4,6 +4,7 @@ import type { HudSummary } from '@viral/engine';
 import { progressText } from '../screens/newsroom';
 import { renderBadge } from './claims';
 import { renderClock } from './clock';
+import { renderStars } from './stars';
 
 export type HudPlace = 'newsroom' | 'interview' | 'desk' | 'board' | 'viewer' | 'publish';
 
@@ -40,22 +41,12 @@ export function renderRoundLayout(
   bar.className = 'hud-bar';
   bar.setAttribute('aria-label', 'Newsroom HUD');
 
-  const clock = renderClock(hud.timeRemaining);
+  const clock = renderClock(hud.timeRemaining, false, hud.deadlineSeconds);
 
-  // Questions left as a reporter's notebook: one tick per question, struck once asked.
+  // Questions left as a reporter's notepad (T-037): a page for each, torn off as asked.
   const budget = document.createElement('p');
   budget.className = 'hud-budget';
-  if (hud.budgetTotal <= 12) {
-    const ticks = document.createElement('span');
-    ticks.className = 'hud-ticks';
-    ticks.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < hud.budgetTotal; i += 1) {
-      const tick = document.createElement('span');
-      tick.className = i < hud.budget ? 'hud-tick' : 'hud-tick hud-tick-used';
-      ticks.append(tick);
-    }
-    budget.append(ticks);
-  }
+  budget.append(renderPad(hud.budget, hud.budgetTotal));
   const budgetText = document.createElement('span');
   budgetText.className = 'hud-budget-text';
   budgetText.textContent = `${hud.budget} of ${hud.budgetTotal} questions left`;
@@ -116,7 +107,7 @@ export function renderRoundLayout(
     const name = document.createElement('span');
     name.textContent = npc.name;
     const meta = document.createElement('small');
-    meta.textContent = `${npc.reliability} · ${progressText(npc, sourceNotes)}`;
+    meta.append(renderStars(npc.reliability), ` · ${progressText(npc, sourceNotes)}`);
     text.append(name, meta);
     button.append(avatar, text);
     button.addEventListener('click', () => actions.onInterview(npc.npcId));
@@ -162,4 +153,58 @@ export function renderRoundLayout(
     layout.append(bar, main, side);
   }
   return layout;
+}
+
+/** The notepad's pages drawn at most: past this, the stack keeps its height. */
+const PAD_PAGES = 12;
+/** The budget last drawn, so a page tears off once when a question is asked. */
+let padShown: number | undefined;
+
+/** Forget the notepad between rounds, so a new round's pad does not tear. */
+export function resetPad(): void {
+  padShown = undefined;
+}
+
+/**
+ * The question budget as a notepad (T-037): one page for each question left,
+ * the top one showing how many, and a stub under the spiral for each page torn
+ * off. When a question is asked, the top page flies off (not with reduced
+ * motion). Decorative: the words beside it say the budget.
+ */
+function renderPad(left: number, total: number): HTMLElement {
+  const pad = document.createElement('span');
+  pad.className = left === 0 ? 'pad pad-empty' : 'pad';
+  pad.setAttribute('aria-hidden', 'true');
+  const stack = document.createElement('span');
+  stack.className = 'pad-stack';
+  const pages = Math.min(left, PAD_PAGES);
+  for (let i = pages - 1; i >= 0; i -= 1) {
+    const page = document.createElement('span');
+    page.className = 'pad-page';
+    page.style.setProperty('--depth', String(i));
+    stack.append(page);
+  }
+  const count = document.createElement('span');
+  count.className = 'pad-count';
+  count.textContent = String(left);
+  stack.append(count);
+  pad.append(stack);
+  if (total > left) {
+    const stubs = document.createElement('span');
+    stubs.className = 'pad-stubs';
+    pad.append(stubs);
+  }
+  const rings = document.createElement('span');
+  rings.className = 'pad-rings';
+  pad.append(rings);
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (padShown !== undefined && left < padShown && !still) {
+    const torn = document.createElement('span');
+    torn.className = 'pad-torn';
+    torn.textContent = String(padShown);
+    torn.addEventListener('animationend', () => torn.remove());
+    pad.append(torn);
+  }
+  padShown = left;
+  return pad;
 }

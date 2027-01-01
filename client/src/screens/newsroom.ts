@@ -1,5 +1,6 @@
 import type { HudSummary, NpcStatus, ScenarioView } from '@viral/engine';
 import { renderFeed } from '../ui/feed';
+import { renderStars } from '../ui/stars';
 
 export interface NewsroomView {
   readonly scenario: ScenarioView;
@@ -78,7 +79,7 @@ function renderNewsroomList(view: NewsroomView): HTMLElement[] {
     name.textContent = npc.name;
     const meta = document.createElement('span');
     meta.className = 'muted';
-    meta.textContent = `${npc.reliability} reliability · ${progressText(npc, view.sourceNotes)}`;
+    meta.append(renderStars(npc.reliability), ` · ${progressText(npc, view.sourceNotes)}`);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'secondary';

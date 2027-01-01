@@ -33,7 +33,7 @@ import { renderResults } from './screens/results';
 import { playResultsSequence } from './ui/resultsSequence';
 import { updateClocks } from './ui/clock';
 import { updateFeeds } from './ui/feed';
-import { renderRoundLayout, type HudActions, type HudPlace } from './ui/hud';
+import { renderRoundLayout, resetPad, type HudActions, type HudPlace } from './ui/hud';
 import { resetStamps } from './ui/claims';
 import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from './ui/graphics';
 import { openPauseDialog } from './ui/pause';
@@ -305,7 +305,8 @@ export class Game {
     const npcs = hudSummary(this.scenario, this.round).npcs.map((npc) => ({
       id: npc.npcId,
       name: npc.name,
-      detail: `${npc.reliability} · ${progressText(npc, this.sourceNotes())}`,
+      detail: progressText(npc, this.sourceNotes()),
+      reliability: npc.reliability,
     }));
     const cast = npcs.map((npc) => npc.id).join(' ');
     if (this.room && this.roomCast !== cast) this.disposeRoom();
@@ -749,6 +750,7 @@ export class Game {
     this.lastString = undefined;
     this.pressure.reset();
     resetStamps();
+    resetPad();
     this.lastReveal = undefined;
     this.newQuestions.clear();
     this.draft = this.emptyDraft();
@@ -771,6 +773,7 @@ export class Game {
     this.lastString = undefined;
     this.pressure.reset();
     resetStamps();
+    resetPad();
     this.lastReveal = undefined;
     this.newQuestions.clear();
     this.duel = {
