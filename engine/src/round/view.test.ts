@@ -56,6 +56,14 @@ function* playthrough(scenario: Scenario): Generator<RoundState> {
 }
 
 describe.each(SCENARIOS.map((s) => [s.id, s] as const))('playerView on %s', (_, scenario) => {
+  it('never carries reader reactions, which can give away the ground truth (T-036)', () => {
+    for (const round of playthrough(scenario)) {
+      for (const claim of playerView(scenario, round).scenario.claims) {
+        expect(claim).not.toHaveProperty('reactions');
+      }
+    }
+  });
+
   it('carries the whole rumour feed at every step, so both duel players see the same posts (T-035)', () => {
     for (const round of playthrough(scenario)) {
       expect(playerView(scenario, round).scenario.rumours).toEqual(scenario.rumours);

@@ -8,6 +8,7 @@ import {
   EXPRESSIONS,
   RELIABILITIES,
   STANCES,
+  REACTION_OUTCOMES,
   TRUTH_STATUSES,
   type Stance,
 } from '@viral/engine';
@@ -18,6 +19,7 @@ import {
   newEvidence,
   newNpc,
   newOption,
+  newReaction,
   newRumour,
   removeChoice,
   removeClaim,
@@ -386,7 +388,7 @@ function claimSection(draft: ScenarioDraft, on: FormHandlers): HTMLElement {
         on.restructured(`${path}.evidence[${claim.evidence.length - 1}].sourceId`);
       }),
     );
-    card.append(evidence);
+    card.append(evidence, reactionGroup(claim, path, on));
     section.append(card);
   });
   section.append(
@@ -431,6 +433,57 @@ function optionSection(draft: ScenarioDraft, on: FormHandlers): HTMLElement {
   );
   return section;
 }
+
+/** Reader reactions written for a claim (T-036): lines by outcome. */
+function reactionGroup(claim: DraftClaim, path: string, on: FormHandlers): HTMLElement {
+  const box = group('Reader reactions (optional)', `${path}.reactions`);
+  const hint = document.createElement('p');
+  hint.className = 'hint';
+  hint.textContent =
+    'Posts the feed shows after publishing, by what became of this claim. Outcomes without a line use generic ones.';
+  box.append(hint);
+  claim.reactions.forEach((line, j) => {
+    const linePath = `${path}.reactions[${j}]`;
+    const card = itemCard(`Reaction ${j + 1}`, linePath, `Remove reaction ${j + 1}`, () => {
+      claim.reactions.splice(j, 1);
+      on.restructured();
+    });
+    card.append(
+      grid(
+        selectField(
+          'When',
+          `${linePath}.outcome`,
+          REACTION_OUTCOMES.map((o) => [o, OUTCOME_LABEL[o]]),
+          line,
+          'outcome',
+          on,
+        ),
+        textField('Posted by (optional)', `${linePath}.author`, line, 'author', on),
+      ),
+      textField('Post', `${linePath}.text`, line, 'text', on, {
+        multiline: true,
+        hint: 'At most 200 characters.',
+      }),
+    );
+    box.append(card);
+  });
+  box.append(
+    addButton('Add reaction', () => {
+      claim.reactions.push(newReaction());
+      on.restructured(`${path}.reactions[${claim.reactions.length - 1}].text`);
+    }),
+  );
+  return box;
+}
+
+/** Each reaction outcome in words (T-036). */
+const OUTCOME_LABEL: Readonly<Record<(typeof REACTION_OUTCOMES)[number], string>> = {
+  PUBLISHED_TRUE: 'Published, and it was the truth',
+  PUBLISHED_FALSE: 'Published one side of a contested claim, no retraction',
+  RETRACTED: 'Published and retracted',
+  BOTH_SIDES: 'Published with both sides',
+  LEFT_OUT: 'Left off the page',
+};
 
 function rumourSection(draft: ScenarioDraft, on: FormHandlers): HTMLElement {
   const section = sectionElement(

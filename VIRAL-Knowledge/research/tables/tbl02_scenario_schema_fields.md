@@ -67,6 +67,7 @@ This table specifies the JSON fields of a VIRAL scenario across the five objects
 | `truthStatus` | enum string | Yes | Scenario ground truth: `TRUE`, `FALSE`, or `CONTESTED`. Used only by the scorer. | `"FALSE"` |
 | `evidence` | array of evidence objects | Yes | Evidence links that the VerificationEngine uses. | `[ { "sourceId": "npc_carla", "stance": "support", "strength": 1 } ]` |
 | `verificationRequired` | boolean | Yes | Whether the claim must enter verification before it can earn verification-dependent points. | `true` |
+| `reactions` | array of reaction lines | No | Reader reactions the feed shows after publishing (added in T-036). Each line has `outcome` (`PUBLISHED_TRUE`, `PUBLISHED_FALSE`, `RETRACTED`, `BOTH_SIDES`, or `LEFT_OUT`), `text` (non-empty, at most 200 characters), and an optional `author` (non-empty, at most 40 characters). `PUBLISHED_TRUE` is rejected for a `CONTESTED` claim and `PUBLISHED_FALSE` for any other, since those outcomes can never happen. Outcomes without a line use generic ones. Presentation only. | `[ { "outcome": "LEFT_OUT", "text": "Nobody is asking about this?" } ]` |
 
 ### Claim.evidence[] entry
 

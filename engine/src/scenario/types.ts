@@ -111,6 +111,40 @@ export interface Claim extends ClaimView {
   /** Ground truth; read only by the scorer. */
   readonly truthStatus: TruthStatus;
   readonly verificationRequired: boolean;
+  /**
+   * Reader reactions written for this claim (T-036), by outcome; outcomes
+   * without a line use generic ones. Not in a duel's view: a line can give
+   * away the ground truth.
+   */
+  readonly reactions?: readonly ReactionLine[];
+}
+
+/**
+ * What became of a claim once the page printed (T-036), for reader reactions:
+ * - PUBLISHED_TRUE: published, and what the page said is the ground truth
+ *   (a true claim stated, or a false one published as false);
+ * - PUBLISHED_FALSE: published with no retraction, but what the page said is
+ *   not the ground truth (a still-contested claim printed one-sided without
+ *   the conflict in the player's evidence);
+ * - RETRACTED: published, and a retraction applies;
+ * - BOTH_SIDES: a contested claim published with both sides;
+ * - LEFT_OUT: not on the page.
+ */
+export const REACTION_OUTCOMES = [
+  'PUBLISHED_TRUE',
+  'PUBLISHED_FALSE',
+  'RETRACTED',
+  'BOTH_SIDES',
+  'LEFT_OUT',
+] as const;
+export type ReactionOutcome = (typeof REACTION_OUTCOMES)[number];
+
+/** A reaction a scenario writes for one of its claims (T-036). */
+export interface ReactionLine {
+  readonly outcome: ReactionOutcome;
+  readonly text: string;
+  /** Who posts it; missing means a generic reader. */
+  readonly author?: string;
 }
 
 /**

@@ -73,6 +73,17 @@ export interface DraftClaim {
   truthStatus: string;
   evidence: DraftEvidence[];
   verificationRequired: boolean;
+  /** Reader reactions written for this claim (T-036); none means generic lines. */
+  reactions: DraftReaction[];
+}
+
+/** A reaction line (T-036): an outcome, an optional author, the text. */
+export interface DraftReaction {
+  readonly key: string;
+  outcome: string;
+  /** '' means a generic reader. */
+  author: string;
+  text: string;
 }
 
 export interface DraftOption {
@@ -194,7 +205,12 @@ export function newClaim(draft: ScenarioDraft): DraftClaim {
     truthStatus: 'TRUE',
     evidence: [],
     verificationRequired: true,
+    reactions: [],
   };
+}
+
+export function newReaction(): DraftReaction {
+  return { key: newKey('reaction'), outcome: 'PUBLISHED_TRUE', author: '', text: '' };
 }
 
 export function newEvidence(): DraftEvidence {
@@ -341,6 +357,12 @@ export function draftFromScenario(scenario: Scenario): ScenarioDraft {
         strength: String(evidence.strength),
       })),
       verificationRequired: claim.verificationRequired,
+      reactions: (claim.reactions ?? []).map((line) => ({
+        key: newKey('reaction'),
+        outcome: line.outcome,
+        author: line.author ?? '',
+        text: line.text,
+      })),
     })),
     publishOptions: scenario.publishOptions.map((option) => ({
       key: newKey('option'),
@@ -464,6 +486,16 @@ export function draftToJson(draft: ScenarioDraft): Record<string, unknown> {
           }),
         ),
         verificationRequired: claim.verificationRequired,
+        reactions:
+          claim.reactions.length === 0
+            ? undefined
+            : claim.reactions.map((line) =>
+                compact({
+                  outcome: line.outcome,
+                  author: line.author === '' ? undefined : line.author,
+                  text: line.text,
+                }),
+              ),
       }),
     ),
     publishOptions: draft.publishOptions.map((option) => ({

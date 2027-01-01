@@ -5,7 +5,7 @@
 - **ScenarioLoader:** Parses JSON into `Scenario`, `NPC`, `Claim`, `Document`, and `PublishOption` objects.
 - **InterviewSystem:** Enforces question/interview budgets, updates trust, unlocks claims from dialogue choices, and reveals hidden sources, documents, and questions (T-021).
 - **VerificationEngine:** Pure TypeScript function of a claim and gathered evidence returning the computed verification state.
-- **PublishScorer:** Pure TypeScript function of a submitted front page and scenario returning a score breakdown, including penalties and secondary categories. `gradeOf(breakdown)` (`engine/src/publish/grade.ts`, T-034) turns a breakdown into the editor's grade: A, B, C, D, or Retracted.
+- **PublishScorer:** Pure TypeScript function of a submitted front page and scenario returning a score breakdown, including penalties and secondary categories. `gradeOf(breakdown)` (`engine/src/publish/grade.ts`, T-034) turns a breakdown into the editor's grade: A, B, C, D, or Retracted. `readerReactions(scenario, page, breakdown)` (`engine/src/publish/reactions.ts`, T-036) picks the feed's reactions to the printed page.
 - **RoundController:** Owns round timer and local game state; later coordinates host-client state synchronization.
 - **Scenario editor:** Web form that exports JSON for the loader and imports the rules engine to preview claim states while authoring.
 - **Browser client:** Three.js (WebGL) renders the top-down low-poly newsroom from glTF models made in Blender; HTML/CSS presents interviews, evidence, documents, publishing, results, and settings. Placeholder newsroom art is acceptable while the rules engine is being validated. Packaged as a PWA so single-player works offline after the first load.
@@ -36,7 +36,7 @@ Root scripts: `dev` / `dev:client`, `dev:editor`, `build` (client and editor), `
 - **Scenario:** NPCs, documents, claims, and publish options, and optional rumour posts (each a time into the round, a short text, and an optional author; flavour only, T-035).
 - **NPC:** id, name, reliability (`LOW`/`MEDIUM`/`HIGH`), interview slots, optional `exclusive` (1v1) and `anonymous` (speaks only on condition of anonymity; relying on them alone raises an ethics warning) flags, an optional `backdrop` (where they are interviewed: `newsroom`/`classroom`/`office`/`gym`/`street`/`store`/`home`/`clinic`/`field`; missing means the newsroom; presentation only, T-032), and dialogue choices with angle, reply, trust delta, unlocked claims, risk (any value other than `low` raises an ethics warning when the choice was asked), and an optional `expression` for the reply (`neutral`/`happy`/`nervous`/`defensive`; missing means neutral; presentation only, T-031).
 - **Document:** id, title, text, strength (1-3), and stance map.
-- **Claim:** id, text, ground-truth status (`TRUE`/`FALSE`/`CONTESTED`), evidence references (source id, stance, strength), and verification-required flag.
+- **Claim:** id, text, ground-truth status (`TRUE`/`FALSE`/`CONTESTED`), evidence references (source id, stance, strength), verification-required flag, and optional reader reactions by outcome (T-036; not in a duel player's view, since a line can give away the ground truth).
 - **PublishOption:** headline and claim ids.
 - **Player evidence state:** gathered evidence, verification state, and any chosen side for a contested claim. The chosen side does not change the evidence state.
 - **Front page:** headline, story, selected claims, and which contested claims are published with both sides.

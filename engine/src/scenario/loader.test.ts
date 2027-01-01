@@ -290,6 +290,63 @@ describe('ScenarioLoader: rumour feed (T-035)', () => {
   });
 });
 
+describe('ScenarioLoader: reader reactions (T-036)', () => {
+  const withReactions = (index: number, reactions: unknown) => {
+    const input = validInput() as { claims: Record<string, unknown>[] };
+    input.claims[index] = { ...input.claims[index], reactions };
+    return input;
+  };
+
+  it('keeps lines written for a claim, and leaves them out when missing', () => {
+    expect(loadScenario(validInput()).claims[0]).not.toHaveProperty('reactions');
+    const lines = [
+      { outcome: 'PUBLISHED_TRUE', text: 'Good catch.', author: '@reader' },
+      { outcome: 'LEFT_OUT', text: 'Nothing on this?' },
+    ];
+    expect(loadScenario(withReactions(0, lines)).claims[0]!.reactions).toEqual(lines);
+  });
+
+  it('rejects an unknown outcome, an empty or long text, and a bad author', () => {
+    const issues = issuesOf(
+      withReactions(0, [
+        { outcome: 'VIRAL', text: 'Hm.' },
+        { outcome: 'LEFT_OUT', text: '' },
+        { outcome: 'LEFT_OUT', text: 'x'.repeat(201) },
+        { outcome: 'LEFT_OUT', text: 'Fine.', author: 7 },
+      ]),
+    );
+    expect(issues).toEqual([
+      {
+        path: 'claims[0].reactions[0].outcome',
+        message:
+          'must be one of PUBLISHED_TRUE, PUBLISHED_FALSE, RETRACTED, BOTH_SIDES, LEFT_OUT (got "VIRAL")',
+      },
+      { path: 'claims[0].reactions[1].text', message: 'must not be empty' },
+      { path: 'claims[0].reactions[2].text', message: 'must be at most 200 characters (got 201)' },
+      { path: 'claims[0].reactions[3].author', message: 'must be a non-empty string' },
+    ]);
+  });
+
+  it('rejects an outcome the claim can never reach', () => {
+    const truthOf = (index: number) =>
+      (validInput() as { claims: { truthStatus: string }[] }).claims[index]!.truthStatus;
+    expect(truthOf(0)).not.toBe('CONTESTED');
+    expect(issuesOf(withReactions(0, [{ outcome: 'PUBLISHED_FALSE', text: 'Hm.' }]))).toEqual([
+      {
+        path: 'claims[0].reactions[0].outcome',
+        message: `cannot be PUBLISHED_FALSE for a ${truthOf(0)} claim: printing it wrongly is always retracted (use RETRACTED)`,
+      },
+    ]);
+    const contested = validInput() as { claims: Record<string, unknown>[] };
+    contested.claims[0] = {
+      ...contested.claims[0],
+      truthStatus: 'CONTESTED',
+      reactions: [{ outcome: 'PUBLISHED_TRUE', text: 'Hm.' }],
+    };
+    expect(issuesOf(contested).map((i) => i.path)).toEqual(['claims[0].reactions[0].outcome']);
+  });
+});
+
 describe('ScenarioLoader: references', () => {
   it('rejects a claim id unlocked by dialogue but not defined', () => {
     const input = validInput();

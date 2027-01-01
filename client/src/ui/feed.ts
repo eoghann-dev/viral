@@ -4,7 +4,14 @@
  * Flavour only; nothing here is scored. The clock updates it in place each
  * second (like the clocks), so the 3D room is never redrawn for it.
  */
-import { postsBy, shareCount, type Rumour, type ScenarioView } from '@viral/engine';
+import {
+  postsBy,
+  shareCount,
+  type Reaction,
+  type Rumour,
+  type Scenario,
+  type ScenarioView,
+} from '@viral/engine';
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 
@@ -97,4 +104,57 @@ function renderPost(post: Rumour): HTMLLIElement {
   text.textContent = post.text;
   item.append(text);
   return item;
+}
+
+/**
+ * The feed once the page has printed (T-036): the readers' reactions the
+ * engine picked, each under the claim it answers, corrections first and
+ * marked. `id` names the heading, so two can share a screen (a duel's reveal).
+ */
+export function renderReactions(
+  scenario: Scenario,
+  reactions: readonly Reaction[],
+  id = 'reactions-title',
+): HTMLElement {
+  const panel = document.createElement('section');
+  panel.className = 'rumour-phone reactions-phone';
+  panel.setAttribute('aria-labelledby', id);
+  const head = document.createElement('div');
+  head.className = 'feed-head';
+  const title = document.createElement('h3');
+  title.id = id;
+  title.className = 'feed-title';
+  title.textContent = 'Readers react';
+  const sub = document.createElement('p');
+  sub.className = 'feed-shares';
+  sub.textContent = 'After the paper hit the stands';
+  head.append(title, sub);
+
+  const list = document.createElement('ol');
+  list.className = 'feed-posts';
+  reactions.forEach((reaction, i) => {
+    const item = document.createElement('li');
+    item.className = reaction.kind === 'correction' ? 'feed-post feed-correction' : 'feed-post';
+    item.style.setProperty('--i', String(i));
+    const author = document.createElement('p');
+    author.className = 'feed-author';
+    author.textContent = reaction.author;
+    if (reaction.kind === 'correction') {
+      const label = document.createElement('span');
+      label.className = 'correction-label';
+      label.textContent = 'Correction';
+      author.append(' ', label);
+    }
+    const about = document.createElement('p');
+    about.className = 'feed-about';
+    const claim = scenario.claims.find((c) => c.id === reaction.claimId)?.text ?? reaction.claimId;
+    about.textContent = `On: ${claim}`;
+    const text = document.createElement('p');
+    text.className = 'feed-text';
+    text.textContent = reaction.text;
+    item.append(author, about, text);
+    list.append(item);
+  });
+  panel.append(head, list);
+  return panel;
 }

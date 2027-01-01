@@ -102,7 +102,24 @@
           "strength": 3
         }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@ate.lorna",
+          "text": "So the notice came down before the test. I knew it. Still boiling our water."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@purok3.residents",
+          "text": "First it was lifted early, now the paper takes it back? Who do we believe?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@kuya.jun",
+          "text": "Nobody is asking why the advisory was lifted before the lab test came back?"
+        }
+      ]
     },
     {
       "id": "claim_water_safe",
@@ -120,7 +137,29 @@
           "strength": 1
         }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "BOTH_SIDES",
+          "author": "Barangay Watch",
+          "text": "Good: they said the test is not back yet instead of calling the water safe."
+        },
+        {
+          "outcome": "PUBLISHED_FALSE",
+          "author": "@ate.lorna",
+          "text": "\"Safe to drink\"? The test is not even back. My neighbour is still boiling hers."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@purok3.residents",
+          "text": "They told us the water was safe, and now a correction. My kids drank it all week."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "Barangay Watch",
+          "text": "No word on whether the water is safe yet. Keep boiling it until the test is back."
+        }
+      ]
     }
   ],
   "publishOptions": [
