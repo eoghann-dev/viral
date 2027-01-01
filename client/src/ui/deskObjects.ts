@@ -1,8 +1,8 @@
 /**
  * The round's places as objects on the desk edge (T-038), in place of tabs:
  * the room key (the newsroom), a manila folder (the records desk), and a
- * corkboard (the Fact-Check Board), with keys 1 to 3; and the "Send to print"
- * spike for Publish. Each is a button whose name is its place; the drawing is
+ * corkboard (the Fact-Check Board), with keys 1 to 3; and the spike for
+ * Publish. Each is a button whose name is its place; the drawing is
  * decoration.
  */
 
@@ -79,7 +79,7 @@ export function renderCloseObject(
 
 /**
  * A desk object as a button: the drawing, then its label (shown on hover, on
- * focus, for the open place, and always on touch screens) with its number key.
+ * focus, for the open place, and always on touch screens).
  */
 export function renderDeskObject(
   object: DeskObject,
@@ -93,13 +93,8 @@ export function renderDeskObject(
   const text = document.createElement('span');
   text.className = 'desk-label';
   text.textContent = label;
-  if (options.shortcut) {
-    button.setAttribute('aria-keyshortcuts', options.shortcut);
-    const key = document.createElement('kbd');
-    key.setAttribute('aria-hidden', 'true');
-    key.textContent = options.shortcut;
-    text.append(' ', key);
-  }
+  // The number key still works and is announced, but the label shows the name only.
+  if (options.shortcut) button.setAttribute('aria-keyshortcuts', options.shortcut);
   button.append(text);
   if (options.here) button.setAttribute('aria-current', 'page');
   button.addEventListener('click', options.onClick);
