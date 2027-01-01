@@ -10,7 +10,8 @@ import { loadSoundSettings, saveSoundSettings, type SoundSettings } from './sett
  * call is a silent no-op. If audio is unavailable or blocked, the game stays
  * silent with no errors.
  */
-export type Effect = 'click' | 'key' | 'bell' | 'typewriter' | 'stamp' | 'folder' | 'pin' | 'print';
+export type Effect =
+  'click' | 'key' | 'bell' | 'tick' | 'tock' | 'typewriter' | 'stamp' | 'folder' | 'pin' | 'print';
 
 export interface PlayOptions {
   /** For 'typewriter': how much text is being typed (more text, more keys). */
@@ -97,6 +98,10 @@ class SoundBoard {
         return keyClack(voice, now, 0.45 + Math.random() * 0.3);
       case 'bell':
         return bell(voice, now, 0.16);
+      case 'tick': // the deadline clock in the last two minutes (T-029)
+        return clockTick(voice, now, 1);
+      case 'tock':
+        return clockTick(voice, now, 0.8);
       case 'typewriter':
         return typewriter(voice, now, options.length ?? 40);
       case 'stamp': {
@@ -276,6 +281,18 @@ function typewriter(voice: Voice, at: number, length: number): void {
 function bell(voice: Voice, at: number, level: number): void {
   tone(voice, at, { from: 1760, gain: level, decay: 0.25 });
   tone(voice, at, { from: 2637, gain: level * 0.4, decay: 0.15 });
+}
+
+/** A wall clock: a short woody tick (pitch 1) or a slightly lower tock. */
+function clockTick(voice: Voice, at: number, pitch: number): void {
+  noiseHit(voice, at, {
+    type: 'bandpass',
+    frequency: 3200 * pitch,
+    q: 4,
+    gain: 0.35,
+    decay: 0.006,
+  });
+  tone(voice, at, { from: 1300 * pitch, to: 900 * pitch, glide: 0.02, gain: 0.18, decay: 0.01 });
 }
 
 /** A rubber stamp hitting the desk: a low thud with a papery slap. */

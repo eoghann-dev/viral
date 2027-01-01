@@ -34,6 +34,7 @@ import { renderRoundLayout, type HudActions, type HudPlace } from './ui/hud';
 import { resetStamps } from './ui/claims';
 import { loadGraphics, saveGraphics, webglAvailable, type GraphicsQuality } from './ui/graphics';
 import { openPauseDialog } from './ui/pause';
+import { DeadlinePressure, warmth } from './ui/pressure';
 import { loadTextSpeed, saveTextSpeed, type TextSpeed } from './ui/textSpeed';
 import { sound } from './audio/sound';
 import { clearMoments, queueMoments, type Lead, type Moment } from './ui/moments';
@@ -77,6 +78,10 @@ export class Game {
   private lastReplies = new Map<string, { choiceIndex: number; reply: string }>();
   /** What the last question revealed (T-021), shown once in that interview. */
   private lastReveal: { npcId: string; revealed: Revealed } | undefined;
+  /** Ticks, shouts, and warm light in the last two minutes (T-029). */
+  private readonly pressure = new DeadlinePressure();
+  /** The round screen shown now, if any (the editor does not shout on Publish). */
+  private place: HudPlace | undefined;
   /** Set by a new reply: the next interview drawn types it out (T-028). */
   private typeNextReply = false;
   private textSpeed: TextSpeed = loadTextSpeed();
@@ -287,6 +292,7 @@ export class Game {
     if (this.room && this.roomCast !== cast) this.disposeRoom();
     const attach = (room: NewsroomScene) => {
       room.updateNpcs(npcs);
+      room.setWarmth(warmth(this.round.timeRemaining));
       host.replaceChildren(room.element);
     };
     if (this.room) {
@@ -569,6 +575,7 @@ export class Game {
     };
     draw();
     this.redraw = draw;
+    this.place = place;
     this.announceClaims();
   }
 
@@ -599,6 +606,7 @@ export class Game {
     this.refresh = refresh;
     this.redraw = undefined;
     this.onNewsroom = false;
+    this.place = undefined;
     // Paper motion (T-028) only when the screen changes, not on a redraw of the same one.
     const inner = screen.matches('.screen') ? screen : screen.querySelector<HTMLElement>('.screen');
     const key = inner?.className ?? '';
@@ -614,6 +622,9 @@ export class Game {
       this.round = tick(this.round, 1);
       if (this.refresh) this.refresh();
       else updateClocks(this.root, this.round.timeRemaining);
+      // In a duel the dialog does not stop the clock, but it does silence the pressure.
+      if (!this.paused) this.pressure.second(this.round.timeRemaining, this.place === 'publish');
+      if (this.onNewsroom) this.room?.setWarmth(warmth(this.round.timeRemaining));
       if (this.round.timeRemaining === 0) {
         this.stopClock();
         if (this.duel) this.duelDone('time-up');
@@ -633,6 +644,7 @@ export class Game {
       // The duel clock is the server's: the dialog does not stop it.
       this.paused = true;
       sound.setAmbience(false);
+      this.pressure.stop();
       openPauseDialog({
         graphics: this.graphicsSetting(),
         textSpeed: this.textSpeedSetting(),
@@ -654,6 +666,7 @@ export class Game {
     }
     this.paused = true;
     sound.setAmbience(false);
+    this.pressure.stop();
     this.stopClock();
     updateClocks(this.root, this.round.timeRemaining, true);
     openPauseDialog({
@@ -685,6 +698,7 @@ export class Game {
   private endRound(): void {
     this.inRound = false;
     clearMoments();
+    this.pressure.stop();
     sound.setAmbience(false);
     this.stopClock();
   }
@@ -695,6 +709,7 @@ export class Game {
     this.npcId = undefined;
     this.lastReplies.clear();
     this.claimStates.clear();
+    this.pressure.reset();
     resetStamps();
     this.lastReveal = undefined;
     this.newQuestions.clear();
@@ -715,6 +730,7 @@ export class Game {
     this.npcId = undefined;
     this.lastReplies.clear();
     this.claimStates.clear();
+    this.pressure.reset();
     resetStamps();
     this.lastReveal = undefined;
     this.newQuestions.clear();
