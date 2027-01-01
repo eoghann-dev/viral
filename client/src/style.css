@@ -3422,3 +3422,153 @@ body {
     opacity: 0;
   }
 }
+
+/* Typewriter replies (T-028): the untyped rest is laid out but invisible, so
+   the bubble keeps its size; the questions wait until the reply is shown. */
+
+.said .untyped {
+  visibility: hidden;
+}
+
+.interview-talk.typing .choices-label,
+.interview-talk.typing .choices,
+.interview-talk.typing .unlocks,
+.interview-talk.typing .choices ~ p {
+  visibility: hidden;
+}
+
+/* Paper motion (T-028): each screen arrives like the paper it is, once, when
+   the player moves to it. Transforms and opacity only; none with reduced motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The assignment memo slides up onto the desk. */
+  .screen-enter.brief .memo {
+    animation: paper-slide-up 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  /* Records desk: the folders come out of the drawer one after another. */
+  .screen-enter.documents:not(.viewer) .document-list li {
+    animation: folder-out 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  .screen-enter.documents:not(.viewer) .document-list li:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .screen-enter.documents:not(.viewer) .document-list li:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .screen-enter.documents:not(.viewer) .document-list li:nth-child(n + 4) {
+    animation-delay: 0.15s;
+  }
+
+  /* Document viewer: the folder opens on its top edge. */
+  .screen-enter.viewer .document-text {
+    transform-origin: 50% 0;
+    animation: folder-open 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  /* Fact-Check Board: the corkboard swings on its hook and settles. */
+  .screen-enter.board .board-claims,
+  .screen-enter.board .document-list {
+    transform-origin: 50% -2rem;
+    animation: board-swing 0.6s ease-out both;
+  }
+
+  /* Publish and Results: the front page drops onto the desk. */
+  .screen-enter.publish .newspaper,
+  .screen-enter.results .newspaper {
+    animation: page-drop 0.42s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  }
+
+  /* Interview: the portrait and the notepad slide in from either side. */
+  .screen-enter.interview .portrait-card {
+    animation: paper-from-left 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  .screen-enter.interview .interview-talk {
+    animation: paper-from-right 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) 0.04s both;
+  }
+
+  .screen-enter.newsroom {
+    animation: paper-fade 0.2s ease-out both;
+  }
+}
+
+@keyframes paper-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(45vh) rotate(4deg);
+  }
+}
+
+@keyframes folder-out {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes folder-open {
+  from {
+    opacity: 0.3;
+    transform: perspective(60rem) rotateX(-75deg);
+  }
+}
+
+@keyframes board-swing {
+  0% {
+    opacity: 0;
+    transform: rotate(-7deg) translateY(-1.5rem);
+  }
+
+  45% {
+    opacity: 1;
+    transform: rotate(3deg);
+  }
+
+  75% {
+    transform: rotate(-1deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes page-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-2.5rem) scale(1.06) rotate(-2deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(0.2rem) scale(0.995) rotate(0.3deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes paper-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-3rem) rotate(-2deg);
+  }
+}
+
+@keyframes paper-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(3rem) rotate(1.5deg);
+  }
+}
+
+@keyframes paper-fade {
+  from {
+    opacity: 0;
+  }
+}

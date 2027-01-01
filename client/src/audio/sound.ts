@@ -10,7 +10,7 @@ import { loadSoundSettings, saveSoundSettings, type SoundSettings } from './sett
  * call is a silent no-op. If audio is unavailable or blocked, the game stays
  * silent with no errors.
  */
-export type Effect = 'click' | 'typewriter' | 'stamp' | 'folder' | 'pin' | 'print';
+export type Effect = 'click' | 'key' | 'bell' | 'typewriter' | 'stamp' | 'folder' | 'pin' | 'print';
 
 export interface PlayOptions {
   /** For 'typewriter': how much text is being typed (more text, more keys). */
@@ -93,6 +93,10 @@ class SoundBoard {
     switch (effect) {
       case 'click':
         return keyClack(voice, now, 0.35);
+      case 'key': // one letter of a reply typing out (T-028)
+        return keyClack(voice, now, 0.45 + Math.random() * 0.3);
+      case 'bell':
+        return bell(voice, now, 0.16);
       case 'typewriter':
         return typewriter(voice, now, options.length ?? 40);
       case 'stamp': {
