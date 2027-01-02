@@ -243,7 +243,24 @@
           "strength": 3
         }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "RETRACTED",
+          "author": "@aling.cora",
+          "text": "Akala ko totoo na yung dwende kasi nasa dyaryo na. Ngayon may correction? Na-share ko na sa buong Purok 4 😩"
+        },
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@tito.ben",
+          "text": "Walang dwende. Tao ang may gawa, sabi ng fire investigator. Tigilan na ang paorasyon, linisin na lang ang talahiban."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "Purok 4 Updates",
+          "text": "Walang nabanggit na dwende sa dyaryo. Baka nga wala talaga... 🤔"
+        }
+      ]
     },
     {
       "id": "claim_children",
@@ -281,7 +298,24 @@
           "strength": 3
         }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@aling.cora",
+          "text": "Mga bata pala na may lighter. Pagsasabihan ko na ang mga apo ko, delikado talaga."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "Purok 4 Updates",
+          "text": "Mga bata raw, tapos binawi? Ano ba talaga ang nangyari sa talahiban?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@tito.ben",
+          "text": "May nakakita raw ng mga batang may lighter bago ang sunog. Bakit walang nagsusulat tungkol diyan?"
+        }
+      ]
     },
     {
       "id": "claim_neglect",
@@ -319,7 +353,29 @@
           "strength": 2
         }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "BOTH_SIDES",
+          "author": "@tito.ben",
+          "text": "Nandoon ang reklamo namin at ang sagot ng barangay. Kayo na ang humusga."
+        },
+        {
+          "outcome": "PUBLISHED_FALSE",
+          "author": "Purok 4 Updates",
+          "text": "Isang panig lang ang lumabas. Hindi pa naman malinaw kung sino talaga ang nagpabaya."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@purok4.nanay",
+          "text": "Pinabayaan daw ng barangay, tapos may correction ngayon. Sino na ang paniniwalaan namin?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@tito.ben",
+          "text": "Ilang beses na naming nireklamo ang talahiban. Wala pa ring nagtatanong kung bakit walang umaksyon."
+        }
+      ]
     }
   ],
   "publishOptions": [

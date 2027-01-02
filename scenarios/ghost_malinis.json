@@ -258,7 +258,24 @@
         { "sourceId": "doc_inspection", "stance": "contradict", "strength": 2 },
         { "sourceId": "doc_aom", "stance": "contradict", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "RETRACTED",
+          "author": "@malinis.farmers",
+          "text": "Ni-repost ko pa naman yung \"ghost project.\" Ngayon may correction: may kalsada pala, kulang lang."
+        },
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@malinis.farmers",
+          "text": "Hindi pala ghost project: may kalsada, kulang lang. Sana yun naman ang habulin, kung saan napunta ang bayad."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "Bayan Natin News",
+          "text": "Hindi ginamit ng dyaryo ang salitang \"ghost project.\" May semento naman kasi talaga sa may tulay."
+        }
+      ]
     },
     {
       "id": "claim_overpaid",
@@ -273,7 +290,24 @@
         { "sourceId": "doc_voucher", "stance": "support", "strength": 2 },
         { "sourceId": "doc_aom", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@isko.dc",
+          "text": "30% pa lang ang tapos pero 90% na ang bayad? Kaya pala putik pa rin pagtawid sa tulay."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@malinis.farmers",
+          "text": "Binawi pa yung tungkol sa bayad. E ano ba talaga, tapos na ba o hindi ang kalsada?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@isko.dc",
+          "text": "Ang tanong namin: bakit bayad na halos lahat pero kulang pa ang kalsada? Walang sumagot."
+        }
+      ]
     },
     {
       "id": "claim_kinship",
@@ -285,7 +319,24 @@
         { "sourceId": "npc_robles", "stance": "neutral", "strength": 1 },
         { "sourceId": "doc_registration", "stance": "support", "strength": 2 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "Bayan Natin News",
+          "text": "Bayaw pala ni Mayor ang may-ari ng JMB Builders. Dapat alam ito ng lahat ng botante."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@malinis.watch",
+          "text": "Kamag-anak daw ng mayor ang contractor, tapos may correction. Ano ba talaga?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "Bayan Natin News",
+          "text": "Sino nga ba ang may-ari ng JMB Builders? Walang sumagot sa tanong na yan."
+        }
+      ]
     },
     {
       "id": "claim_rigged",
@@ -298,7 +349,29 @@
         { "sourceId": "npc_robles", "stance": "neutral", "strength": 1 },
         { "sourceId": "doc_bac", "stance": "contradict", "strength": 2 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "BOTH_SIDES",
+          "author": "@malinis.watch",
+          "text": "Pinakita nila ang paratang at ang sagot ng contractor. Hintayin natin ang imbestigasyon."
+        },
+        {
+          "outcome": "PUBLISHED_FALSE",
+          "author": "@isko.dc",
+          "text": "Niluto raw ang bidding, pero may nagsasabing malinis ito. Hindi pa tapos ang kwentong yan."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "Bayan Natin News",
+          "text": "Dinelete ko na ang share ko tungkol sa bidding. Sana sigurado muna bago i-headline."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@malinis.watch",
+          "text": "Wala pang sagot kung niluto ang bidding. Sana may magtanong sa Bids and Awards Committee."
+        }
+      ]
     }
   ],
   "publishOptions": [

@@ -230,7 +230,24 @@
         { "sourceId": "npc_santiago", "stance": "support", "strength": 2 },
         { "sourceId": "doc_medicolegal", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@blockmate.ivan",
+          "text": "Nasa ospital pa siya, pero buhay. Ipagdasal natin siya, at huwag nang i-share ang mga picture."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@sgsu.freedomwall",
+          "text": "Na-ospital daw, tapos binawi? Ano ba talaga ang kalagayan niya?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@blockmate.ivan",
+          "text": "Nasa ospital pa rin ang blockmate namin. Walang nagsusulat kung ano talaga ang nangyari."
+        }
+      ]
     },
     {
       "id": "claim_dead",
@@ -242,7 +259,24 @@
         { "sourceId": "npc_santiago", "stance": "contradict", "strength": 2 },
         { "sourceId": "doc_medicolegal", "stance": "contradict", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "RETRACTED",
+          "author": "@blockmate.ivan",
+          "text": "Isinulat ng dyaryo na patay na siya. Buhay siya. Isipin niyo ang pamilya niyang nakabasa niyan."
+        },
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "SGSU Student Council",
+          "text": "Buhay ang freshman at nagpapagaling. Pakiusap, huwag nang i-share ang mga post na nagsasabing patay na siya."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@blockmate.ivan",
+          "text": "Buti hindi isinulat ang \"patay na.\" Tigilan na natin ang tsismis na yan."
+        }
+      ]
     },
     {
       "id": "claim_hazing",
@@ -257,7 +291,29 @@
         { "sourceId": "doc_medicolegal", "stance": "neutral", "strength": 3 },
         { "sourceId": "doc_resort", "stance": "support", "strength": 2 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "BOTH_SIDES",
+          "author": "@frat.watch",
+          "text": "Nandoon ang sinabi ng dating neophyte at ang \"team-building\" ng Bagwis. Hintayin ang imbestigasyon."
+        },
+        {
+          "outcome": "PUBLISHED_FALSE",
+          "author": "@frat.watch",
+          "text": "Isang panig lang ang lumabas. Hindi pa tapos ang imbestigasyon sa \"final rites.\""
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@sgsu.freedomwall",
+          "text": "Hazing daw, tapos binawi. Kaya lalong hindi nagsasalita ang mga tao."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@frat.watch",
+          "text": "Team-building daw sa resort, hatinggabi? Wala pa ring nagtatanong kung ano talaga ang ginawa."
+        }
+      ]
     },
     {
       "id": "claim_permit",
@@ -268,7 +324,24 @@
         { "sourceId": "npc_guevarra", "stance": "neutral", "strength": 1 },
         { "sourceId": "doc_osa", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "SGSU Student Council",
+          "text": "Walang abiso sa unibersidad, gaya ng hinihingi ng Anti-Hazing Act. Kailangan itong sagutin ng fraternity."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@frat.watch",
+          "text": "Walang abiso daw, tapos may correction. Sino ang tama, ang frat o ang admin?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@frat.watch",
+          "text": "Nagpaalam ba ang frat sa unibersidad bago ang aktibidad? Walang sumagot."
+        }
+      ]
     }
   ],
   "publishOptions": [
