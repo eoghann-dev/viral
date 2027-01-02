@@ -6,8 +6,8 @@ Practice answers for the panel, grouped by topic. Each answer is written to be s
 
 A panelist who has read the manuscript closely could catch these. Fix them, or be ready to answer them.
 
-1. **The scope says no ranks or persistence, but the game has both.** Chapter 1, Scope and Delimitation, says "Accounts, matchmaking services, rankings, and persistence are not included." Chapter 4, Design Goals and Scope, says the duel adds no "accounts, ranks". Since T-039 the singleplayer game has a press pass with ranks and badges, saved on the device. Reword the scope to say what is still excluded: accounts, matchmaking, leaderboards or rankings between players, and saving anything on a server. Then add that a local, singleplayer-only career is included (see question 13).
-2. **The manuscript does not describe several features that are in the game.** The chapters do not mention the rumour feed (the phone), reader reactions, the editor's grade, the press pass and badges, sound, or the Taglish scenarios. Add them to Chapter 4 (User Interface Design, or a new Game Feel section) before the panel asks about something the paper never mentions.
+1. **Resolved (2027-01-02): the scope and the press pass.** Chapter 1, Scope and Delimitation, and Chapter 4, Design Goals and Scope, now exclude only accounts, matchmaking, rankings between players, and server-side storage of player data, and they describe the local singleplayer career. Be ready for question 13 anyway.
+2. **Resolved (2027-01-02): the newer features.** Chapter 4 now has a "Game Feel, Feedback, and Progression" section (in-world interface, interviews and the red-string board, deadline pressure and the rumour feed, the results sequence and reader reactions, the reporter career, and sound, language, and accessibility). The screen list was updated to match. Its new `[CITATION NEEDED]` placeholders join gap 3.
 3. **Every research note is still a placeholder.** Each file in `research/articles/` reserves a slot (`[CITATION NEEDED: …]`) and attributes no findings. Until real sources are retrieved and checked, do not say "research shows…". Say "the design assumes…" and name the kind of source still needed. The answers below do this.
 4. **Mobile phones.** The scope says phones and tablets are not supported targets, but the game does work on a phone-sized screen. Keep the scope as written and use the answer to question 29.
 
@@ -91,7 +91,7 @@ So the career cannot be inflated by replaying the easiest story. The first tutor
 
 ### 13. Your scope says there are no rankings or persistence. Isn't the press pass against your own scope?
 
-Be ready for this one, and fix the wording first (gap 1). The answer: what the scope rules out are accounts, matchmaking, and rankings between players. The press pass is none of these. It is local to one device, singleplayer only, needs no account, sends nothing to a server, and never compares one student with another. Duels do not count towards it. It is a personal record of practice, like a training log, and Settings can reset it after a confirmation.
+Be ready for this one, even though the scope now says so (gap 1). The answer: what the scope rules out are accounts, matchmaking, and rankings between players. The press pass is none of these. It is local to one device, singleplayer only, needs no account, sends nothing to a server, and never compares one student with another. Duels do not count towards it. It is a personal record of practice, like a training log, and Settings can reset it after a confirmation.
 
 ### 14. Why a letter grade (A to D, or Retracted) on top of the points?
 
