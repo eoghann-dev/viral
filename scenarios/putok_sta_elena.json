@@ -250,7 +250,24 @@
         { "sourceId": "doc_blotter", "stance": "contradict", "strength": 3 },
         { "sourceId": "doc_hospital", "stance": "contradict", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "RETRACTED",
+          "author": "@nanay.glenda",
+          "text": "Tatlo raw ang patay, tapos may correction? Halos himatayin ako kanina. Sana hindi na ito maulit."
+        },
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "Sta. Elena Parents' GC",
+          "text": "Salamat sa Diyos, walang namatay. Pakiusap, i-delete na natin ang post na \"tatlo ang patay.\""
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "Sta. Elena Updates",
+          "text": "Hindi inilabas ng dyaryo ang \"tatlong patay.\" Hintayin natin ang opisyal na pahayag ng pulis."
+        }
+      ]
     },
     {
       "id": "claim_accidental",
@@ -263,7 +280,24 @@
         { "sourceId": "doc_blotter", "stance": "support", "strength": 3 },
         { "sourceId": "doc_hospital", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@nanay.glenda",
+          "text": "Aksidente pala, at nadaplisan lang sa binti ang isang bata. Nakahinga na ako. Sana gumaling siya agad."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "Sta. Elena Parents' GC",
+          "text": "Aksidente raw, tapos binawi? Ano ba talaga ang nangyari sa loob ng school?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "Sta. Elena Parents' GC",
+          "text": "Ano ba talaga ang nangyari? Puro \"raw\" pa rin ang naririnig namin."
+        }
+      ]
     },
     {
       "id": "claim_motive",
@@ -275,7 +309,24 @@
         { "sourceId": "npc_castillo", "stance": "neutral", "strength": 1 },
         { "sourceId": "npc_villanueva", "stance": "contradict", "strength": 2 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "RETRACTED",
+          "author": "@gr11.student",
+          "text": "Sinulat nila na plano niyang mamaril. Hindi totoo yun, at ngayon ganoon na ang tingin ng lahat sa kanya."
+        },
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@gr11.student",
+          "text": "Salamat at nilinaw na walang planong mamaril. Kaklase namin siya, hindi halimaw."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "Sta. Elena Updates",
+          "text": "Walang isinulat tungkol sa \"paghihiganti.\" Tama lang: menor de edad ang bata at walang patunay."
+        }
+      ]
     },
     {
       "id": "claim_security",
@@ -288,7 +339,29 @@
         { "sourceId": "doc_memo", "stance": "contradict", "strength": 2 },
         { "sourceId": "doc_logbook", "stance": "support", "strength": 2 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "BOTH_SIDES",
+          "author": "Sta. Elena Parents' GC",
+          "text": "Nandoon ang sinabi ng guard at ng principal. Kailangan pa rin nating pag-usapan ang bag inspection."
+        },
+        {
+          "outcome": "PUBLISHED_FALSE",
+          "author": "@nanay.glenda",
+          "text": "Isang panig lang ang lumabas tungkol sa gate. Hindi pa tapos ang usapang yan."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "Sta. Elena Parents' GC",
+          "text": "Binawi ang tungkol sa gate. Pero ang tanong pa rin: paano nakapasok ang baril?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@nanay.glenda",
+          "text": "Paano nakapasok ang baril sa school? Wala pa ring sumasagot niyan."
+        }
+      ]
     }
   ],
   "publishOptions": [

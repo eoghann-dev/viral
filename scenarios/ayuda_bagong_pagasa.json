@@ -292,7 +292,24 @@
         { "sourceId": "doc_receipt", "stance": "support", "strength": 2 },
         { "sourceId": "doc_blotter", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@bagong.pagasa",
+          "text": "Kaya pala may relief packs sa tindahan habang lugaw lang kami dito sa evacuation center."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "San Gabriel Updates",
+          "text": "Binenta raw sa tindahan, tapos binawi. Nalilito na ang mga evacuee."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@nanay.rosing",
+          "text": "May nakakita raw ng mga kahon namin sa tindahan. Bakit walang sumusulat tungkol diyan?"
+        }
+      ]
     },
     {
       "id": "claim_captain",
@@ -308,7 +325,24 @@
         { "sourceId": "doc_cctv", "stance": "contradict", "strength": 3 },
         { "sourceId": "doc_blotter", "stance": "contradict", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "RETRACTED",
+          "author": "@bagong.pagasa",
+          "text": "Galit na galit kami kay Kapitan kahapon. Ngayon may correction? Nakakahiya sa pamilya niya."
+        },
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@liza.volunteer",
+          "text": "Hindi pala si Kapitan. Sana ganito rin kabilis kumalat ang tamang balita gaya ng post kahapon."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@liza.volunteer",
+          "text": "Walang pangalan ni Kapitan sa dyaryo. Tama lang, wala namang patunay na siya."
+        }
+      ]
     },
     {
       "id": "claim_tanod",
@@ -323,7 +357,24 @@
         { "sourceId": "doc_cctv", "stance": "support", "strength": 3 },
         { "sourceId": "doc_blotter", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@bagong.pagasa",
+          "text": "Isang tanod pala, 40 kahon. Sana maibalik pa ang para sa mga pamilya dito."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@nanay.rosing",
+          "text": "Tanod daw, tapos may correction. Ayokong magbintang, pero sino ba talaga?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@liza.volunteer",
+          "text": "May pirma ang bawat kahong inilabas. Bakit walang nagtatanong kung sino ang pumirma?"
+        }
+      ]
     },
     {
       "id": "claim_shortage",
@@ -337,7 +388,29 @@
         { "sourceId": "doc_inventory", "stance": "contradict", "strength": 2 },
         { "sourceId": "doc_hotline", "stance": "support", "strength": 2 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "BOTH_SIDES",
+          "author": "@liza.volunteer",
+          "text": "Nandoon ang sinabi ng mga evacuee at ng MSWDO. Kailangan pa ring bilangin kung sino ang walang natanggap."
+        },
+        {
+          "outcome": "PUBLISHED_FALSE",
+          "author": "@bagong.pagasa",
+          "text": "Isang panig lang ang lumabas. May mga pamilyang nakatanggap, may hindi. Hindi ganoon kasimple."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@nanay.rosing",
+          "text": "Binawi pa. Pero lugaw pa rin ang hapunan namin kagabi."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@nanay.rosing",
+          "text": "Walang nagtanong sa amin kung nakatanggap ba kami. Gusto lang naming malaman."
+        }
+      ]
     }
   ],
   "publishOptions": [

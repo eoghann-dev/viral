@@ -238,7 +238,24 @@
         { "sourceId": "npc_villaflor", "stance": "contradict", "strength": 2 },
         { "sourceId": "doc_lab", "stance": "contradict", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "RETRACTED",
+          "author": "@suki.ng.palengke",
+          "text": "Plastic daw, tapos may correction? Itinapon ko na lahat ng bigas ko 😭"
+        },
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@tindera.stall12",
+          "text": "Hindi plastic ang bigas namin, sabi mismo ng lab. Sana ganito rin karami ang mag-share nito."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@nanay.jenny",
+          "text": "Walang \"plastic rice\" sa dyaryo. Pero ano nga ba ang nangyari sa bigas?"
+        }
+      ]
     },
     {
       "id": "claim_spoiled",
@@ -252,7 +269,24 @@
         { "sourceId": "doc_seizure", "stance": "support", "strength": 2 },
         { "sourceId": "doc_lab", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@suki.ng.palengke",
+          "text": "Luma at inaamag pala, hindi plastic. Kaya pala amoy kulob ang nabili ko."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@nanay.jenny",
+          "text": "Inaamag daw, tapos binawi? Ano na ang ipapakain ko sa mga anak ko?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@nanay.jenny",
+          "text": "Kung hindi plastic, bakit sumakit ang tiyan ng mga anak ko? Walang sumagot."
+        }
+      ]
     },
     {
       "id": "claim_sick",
@@ -263,7 +297,24 @@
         { "sourceId": "npc_villaflor", "stance": "neutral", "strength": 1 },
         { "sourceId": "doc_healthcenter", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@nanay.jenny",
+          "text": "Salamat at isinulat ang nangyari sa amin. Magaling na ang mga bata, pero hindi na kami bibili doon."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@suki.ng.palengke",
+          "text": "May nagkasakit daw, tapos may correction? Nakakalito na talaga."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@nanay.jenny",
+          "text": "Sumakit ang tiyan ng mga anak ko, at walang nagtanong sa amin."
+        }
+      ]
     },
     {
       "id": "claim_rival",
@@ -275,7 +326,29 @@
         { "sourceId": "npc_rudy", "stance": "contradict", "strength": 1 },
         { "sourceId": "doc_complaints", "stance": "support", "strength": 2 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "BOTH_SIDES",
+          "author": "@suki.ng.palengke",
+          "text": "Pinakita ang panig ng Stall 12 at ng Stall 14. Hindi pa malinaw kung may naninira talaga."
+        },
+        {
+          "outcome": "PUBLISHED_FALSE",
+          "author": "@kabilang.stall",
+          "text": "Agad kaming tinawag na naninira? May sarili rin kaming panig."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@tindera.stall12",
+          "text": "Sinabi nilang sinadya ng karibal, tapos binawi. Ngayon lalo kaming pinag-uusapan sa palengke."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@suki.ng.palengke",
+          "text": "Sino ba talaga ang unang nagpakalat ng \"plastic rice\"? Walang sumagot."
+        }
+      ]
     }
   ],
   "publishOptions": [

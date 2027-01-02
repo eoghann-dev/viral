@@ -248,7 +248,24 @@
         { "sourceId": "doc_manifest", "stance": "contradict", "strength": 3 },
         { "sourceId": "doc_factcheck", "stance": "contradict", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "RETRACTED",
+          "author": "@sgsu.freshie",
+          "text": "Dinukot daw ng van, tapos may correction? Ilang gabi kaming hindi lumabas ng dorm sa takot."
+        },
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@dorm.b.resident",
+          "text": "Walang dumukot kay Andrea. Pakidelete na ang mga share tungkol sa puting van."
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@andrea.s.friend",
+          "text": "Buti walang \"puting van\" sa dyaryo. Sana tumigil na rin ang pag-share."
+        }
+      ]
     },
     {
       "id": "claim_home",
@@ -263,7 +280,24 @@
         { "sourceId": "doc_cctv", "stance": "support", "strength": 2 },
         { "sourceId": "doc_manifest", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@andrea.s.friend",
+          "text": "Ligtas si Andrea, nasa probinsya lang! Salamat sa Diyos. Bigyan natin siya ng privacy, please."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@sgsu.freshie",
+          "text": "Ligtas daw si Andrea, tapos binawi? Lalo kaming kinabahan. Ano ba talaga?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@andrea.s.friend",
+          "text": "May balita na ba kay Andrea? Puro takot pa rin ang laman ng feed."
+        }
+      ]
     },
     {
       "id": "claim_hoax",
@@ -274,7 +308,24 @@
         { "sourceId": "npc_cruz", "stance": "support", "strength": 2 },
         { "sourceId": "doc_factcheck", "stance": "support", "strength": 3 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "PUBLISHED_TRUE",
+          "author": "@dorm.b.resident",
+          "text": "Recycled hoax pala yung van, 2019 pa. Ise-send ko sa lahat ng nag-share."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@sgsu.freshie",
+          "text": "Hoax daw yung van, tapos binawi. Lalabas na ba kami o hindi?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@dorm.b.resident",
+          "text": "Sigurado akong nakita ko na yung picture ng van dati. Wala bang nag-check kung luma na ito?"
+        }
+      ]
     },
     {
       "id": "claim_police_wait",
@@ -285,7 +336,29 @@
         { "sourceId": "npc_cruz", "stance": "contradict", "strength": 2 },
         { "sourceId": "doc_blotter", "stance": "contradict", "strength": 2 }
       ],
-      "verificationRequired": true
+      "verificationRequired": true,
+      "reactions": [
+        {
+          "outcome": "BOTH_SIDES",
+          "author": "@andrea.s.friend",
+          "text": "Nandoon ang kwento ng nanay ni Andrea at ang sagot ng pulis. Sana malinaw kung kailangan bang maghintay ng 24 oras."
+        },
+        {
+          "outcome": "PUBLISHED_FALSE",
+          "author": "SGSU Confessions",
+          "text": "Isang panig lang ang sinulat tungkol sa pulis. Iba ang kwento ng ibang nag-report."
+        },
+        {
+          "outcome": "RETRACTED",
+          "author": "@sgsu.freshie",
+          "text": "Pinaghintay raw ng pulis, tapos binawi. Kung may mawala sa amin, saan kami pupunta?"
+        },
+        {
+          "outcome": "LEFT_OUT",
+          "author": "@sgsu.freshie",
+          "text": "Kailangan ba talagang maghintay ng 24 oras bago mag-report? Walang sumagot niyan."
+        }
+      ]
     }
   ],
   "publishOptions": [
